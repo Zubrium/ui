@@ -7,115 +7,41 @@ export { useColorTheme } from './hooks/useColorTheme'
 export { useDocumentMeta } from './hooks/useDocumentMeta'
 export type { DocumentMeta } from './hooks/useDocumentMeta'
 
-export { Button, ButtonLink, buttonVariants } from './ui/button'
-export { Badge, badgeVariants } from './ui/badge'
-export {
-  Breadcrumb,
-  BreadcrumbList,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-  BreadcrumbEllipsis,
-} from './ui/breadcrumb'
-export {
-  Card,
-  CardHeader,
-  CardFooter,
-  CardTitle,
-  CardAction,
-  CardDescription,
-  CardContent,
-} from './ui/card'
-export { Checkbox, CheckboxGroup } from './ui/checkbox'
-export {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogPortal,
-  DialogTitle,
-  DialogTrigger,
-} from './ui/dialog'
-export {
-  DropdownMenu,
-  DropdownMenuPortal,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuItem,
-  DropdownMenuCheckboxItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-} from './ui/dropdown-menu'
-export { Input } from './ui/input'
-export { Label } from './ui/label'
-export { RadioGroup, RadioGroupItem } from './ui/radio-group'
-export {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectScrollDownButton,
-  SelectScrollUpButton,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-} from './ui/select'
-export { Separator } from './ui/separator'
-export { Skeleton } from './ui/skeleton'
-export {
-  Table,
-  TableHeader,
-  TableBody,
-  TableFooter,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableCaption,
-} from './ui/table'
-export { Tabs, TabsList, TabsTrigger, TabsContent } from './ui/tabs'
-export { Textarea } from './ui/textarea'
-export {
-  ToastProvider,
-  ToastViewport,
-  ToastRoot,
-  ToastTitle,
-  ToastDescription,
-  ToastAction,
-  ToastClose,
-} from './ui/toast'
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './ui/tooltip'
+export { Button, ButtonLink, buttonVariants } from './ui/primitives/button'
+export { Badge, badgeVariants } from './ui/primitives/badge'
+export { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis } from './ui/primitives/breadcrumb'
+export { Card, CardHeader, CardFooter, CardTitle, CardAction, CardDescription, CardContent } from './ui/primitives/card'
+export { Checkbox, CheckboxGroup } from './ui/primitives/checkbox'
+export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger } from './ui/primitives/dialog'
+export { DropdownMenu, DropdownMenuPortal, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut } from './ui/primitives/dropdown-menu'
+export { Input } from './ui/primitives/input'
+export { Label } from './ui/primitives/label'
+export { RadioGroup, RadioGroupItem } from './ui/primitives/radio-group'
+export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue } from './ui/primitives/select'
+export { Separator } from './ui/primitives/separator'
+export { Skeleton } from './ui/primitives/skeleton'
+export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption } from './ui/primitives/table'
+export { Tabs, TabsList, TabsTrigger, TabsContent } from './ui/primitives/tabs'
+export { Textarea } from './ui/primitives/textarea'
+export { ToastProvider, ToastViewport, ToastRoot, ToastTitle, ToastDescription, ToastAction, ToastClose } from './ui/primitives/toast'
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './ui/primitives/tooltip'
 
-export { PageIntro } from './ui/page-intro'
+export { Container, type ContainerProps } from './ui/layouts/Container'
+export { Stack, type StackProps, type Space } from './ui/layouts/Stack'
+export { Spacer, type SpacerProps } from './ui/layouts/Spacer'
+export { Position, type PositionProps, type PositionType } from './ui/layouts/Position'
+export { Page, type PageProps } from './ui/layouts/Page'
+export { PageIntro, type PageIntroProps } from './ui/layouts/PageIntro'
+export { Section, type SectionProps } from './ui/layouts/Section'
+export { Grid, type GridProps } from './ui/layouts/Grid'
+export { Split, type SplitProps } from './ui/layouts/Split'
+
+export { NavPanel, getNavPanelPresetSizes, defaultNavPanelStyles, type Item, type Props as NavPanelProps, type NavPanelSizes, type NavPanelStyleValues, type SkipLinkConfig, type NavPanelPreset } from './ui/components/NavPanel'
+export { Header, type HeaderProps } from './ui/components/Header'
+export { Footer, type FooterProps, type FooterLink, type FooterMenuSection, type FooterAction } from './ui/components/Footer'
+export { ThemeToggle, type ThemeToggleProps } from './ui/components/ThemeToggle'
+export { getHeaderMetrics, type HeaderMetrics, type HeaderViewport } from './ui/components/headerMetrics'
+export { useHeaderModel, type HeaderModel, type UseHeaderModelOptions } from './ui/components/useHeaderModel'
+export { useHeaderController, type HeaderController, type UseHeaderControllerOptions } from './ui/components/useHeaderController'
+
 export type { ShowcaseItem, ShowcaseFact, ShowcaseKind } from './lib/showcase'
-export {
-  NavPanel,
-  type Item,
-  type Props as NavPanelProps,
-  type NavPanelSizes,
-  type NavPanelStyleValues,
-  type SkipLinkConfig,
-} from './ui/navPanel'
-export { OnixMark, type OnixMarkProps } from './ui/onix-mark'
-export { Logo, type LogoSizes, type Props as LogoProps } from './ui/logo'
-export { Page, type PageProps } from './ui/page'
-export {
-  Container,
-  Position,
-  Spacer,
-  Stack,
-  type StackProps,
-  type SpacerProps,
-  type PositionProps,
-  type PositionType,
-  type ContainerProps,
-  type Space,
-} from './ui/layout'
