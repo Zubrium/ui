@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import type { CSSProperties, ComponentType, Ref, TransitionEvent } from 'react'
 import { Link } from 'react-router'
 import { cn } from '@/lib/utils'
-import { getHeaderMetrics } from './headerMetrics'
+import { getHeaderMetrics } from '../Header/headerMetrics'
 import { NavPanelDropdown, NavPanelSurface } from './NavPanel.styles'
 
 export interface Item {
@@ -356,7 +356,7 @@ export function NavPanel({
     '--nav-item-surface-hover': styles.surfaceItemHover,
     '--nav-item-surface-active': styles.surfaceItemActive,
     '--nav-focus-ring': styles.focusColor,
-    '--surface': 'var(--surface, rgba(255,255,255,0.86))',
+    '--surface': 'var(--surface)',
     '--border-width': 'var(--border-width, 1px)',
   } as CSSProperties
 

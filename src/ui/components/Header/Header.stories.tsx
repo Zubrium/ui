@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Home, Layers3, ShoppingBag, Wrench } from 'lucide-react'
 import { Header } from './Header'
-import type { Item } from './NavPanel'
+import type { Item } from '../NavPanel/NavPanel'
 
 const items: Item[] = [
   { id: 'about', title: 'О нас', to: '/about', icon: Home },

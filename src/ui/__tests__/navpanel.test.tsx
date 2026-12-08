@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { Home, Layers3 } from 'lucide-react'
-import { NavPanel, type Item } from '@/ui/components/NavPanel'
+import { NavPanel, type Item } from '@/ui/components/NavPanel/NavPanel'
 
 const items: Item[] = [
   { id: 'home', title: 'Главная', to: '/', icon: Home },

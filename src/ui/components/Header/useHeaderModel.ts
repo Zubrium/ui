@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router'
-import type { Item } from './NavPanel'
+import type { Item } from '../NavPanel/NavPanel'
 import { getHeaderMetrics, type HeaderMetrics } from './headerMetrics'
 export type { HeaderMetrics }
 
