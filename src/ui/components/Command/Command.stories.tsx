@@ -1,0 +1,69 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useEffect, useState } from 'react'
+import { Calculator, Calendar, CreditCard, Settings, Smile, User } from 'lucide-react'
+import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from './Command'
+import { Button } from '@/ui/primitives/button'
+
+const meta = {
+  title: 'Components/Command',
+  component: Command,
+  parameters: { layout: 'centered' },
+} satisfies Meta<typeof Command>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = {
+  render: () => (
+    <Command className="w-[420px] rounded-lg border shadow-md">
+      <CommandInput placeholder="Введите команду или поиск..." />
+      <CommandList>
+        <CommandEmpty>Ничего не найдено.</CommandEmpty>
+        <CommandGroup heading="Предложения">
+          <CommandItem><Calendar />Календарь</CommandItem>
+          <CommandItem><Smile />Поиск эмодзи</CommandItem>
+          <CommandItem disabled><Calculator />Калькулятор (disabled)</CommandItem>
+        </CommandGroup>
+        <CommandSeparator />
+        <CommandGroup heading="Настройки">
+          <CommandItem><User />Профиль<CommandShortcut>⌘P</CommandShortcut></CommandItem>
+          <CommandItem><CreditCard />Биллинг<CommandShortcut>⌘B</CommandShortcut></CommandItem>
+          <CommandItem><Settings />Настройки<CommandShortcut>⌘S</CommandShortcut></CommandItem>
+        </CommandGroup>
+      </CommandList>
+    </Command>
+  ),
+}
+
+export const CommandPaletteDialog: Story = {
+  render: function DialogDemo() {
+    const [open, setOpen] = useState(false)
+    useEffect(() => {
+      const down = (e: KeyboardEvent) => {
+        if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault()
+          setOpen((o) => !o)
+        }
+      }
+      document.addEventListener('keydown', down)
+      return () => document.removeEventListener('keydown', down)
+    }, [])
+    return (
+      <div className="flex flex-col items-center gap-3">
+        <p className="text-sm text-muted-foreground">Нажмите <kbd className="rounded border bg-muted px-1.5 py-0.5 text-xs">⌘K</kbd> или кнопку</p>
+        <Button variant="outline" onClick={() => setOpen(true)}>Открыть палитру</Button>
+        <CommandDialog open={open} onOpenChange={setOpen}>
+          <CommandInput placeholder="Поиск по действиям..." />
+          <CommandList>
+            <CommandEmpty>Ничего не найдено.</CommandEmpty>
+            <CommandGroup heading="Навигация">
+              <CommandItem onSelect={() => setOpen(false)}><Calendar />Открыть календарь</CommandItem>
+              <CommandItem onSelect={() => setOpen(false)}><User />Профиль</CommandItem>
+              <CommandItem onSelect={() => setOpen(false)}><Settings />Настройки</CommandItem>
+            </CommandGroup>
+          </CommandList>
+        </CommandDialog>
+      </div>
+    )
+  },
+}

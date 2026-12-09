@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import type { CSSProperties, ComponentType, Ref, TransitionEvent } from 'react'
 import { Link } from 'react-router'
 import { cn } from '@/lib/utils'
-import { getHeaderMetrics } from '../Header/headerMetrics'
+import { getHeaderMetrics } from './headerMetrics'
 import { NavPanelDropdown, NavPanelSurface } from './NavPanel.styles'
 
 export interface Item {

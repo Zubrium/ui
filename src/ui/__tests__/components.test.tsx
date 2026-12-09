@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
-import { Footer, NavPanel, ThemeToggle, getNavPanelPresetSizes } from '@/index'
+import { NavPanel, ThemeToggle, getNavPanelPresetSizes } from '@/index'
 import { Home, Layers3 } from 'lucide-react'
 
 const items = [
@@ -30,25 +30,6 @@ describe('components', () => {
     expect(onNavigate).toHaveBeenCalled()
   })
 
-  it('renders Footer with sections and action', () => {
-    render(
-      <MemoryRouter>
-        <Footer
-          brand={<strong>ONIX</strong>}
-          description="Desc"
-          menuSections={[{ ariaLabel: 'Навигация', links: [{ label: 'О нас', href: '/about' }] }]}
-          infoLinks={[{ label: 'Privacy', href: '/privacy' }]}
-          action={{ label: 'Написать', href: 'https://t.me/doc_up' }}
-          copyright="ONIX"
-          secondary={<span>@doc_up</span>}
-        />
-      </MemoryRouter>,
-    )
-    expect(screen.getAllByText('ONIX').length).toBeGreaterThan(0)
-    expect(screen.getByRole('navigation', { name: 'Навигация' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Написать/ })).toHaveAttribute('href', 'https://t.me/doc_up')
-    expect(screen.getByRole('navigation', { name: 'Дополнительная информация' })).toBeInTheDocument()
-  })
 
   it('toggles theme button state', () => {
     document.documentElement.removeAttribute('data-theme')

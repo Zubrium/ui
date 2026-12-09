@@ -25,6 +25,81 @@ export { Tabs, TabsList, TabsTrigger, TabsContent } from './ui/primitives/tabs'
 export { Textarea } from './ui/primitives/textarea'
 export { ToastProvider, ToastViewport, ToastRoot, ToastTitle, ToastDescription, ToastAction, ToastClose } from './ui/primitives/toast'
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './ui/primitives/tooltip'
+export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './ui/primitives/collapsible'
+
+export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from './ui/primitives/popover'
+
+export {
+  Command,
+  CommandDialog,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandShortcut,
+  CommandSeparator,
+} from './ui/components/Command/index'
+export {
+  ContextMenu,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuCheckboxItem,
+  ContextMenuRadioItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuGroup,
+  ContextMenuPortal,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuRadioGroup,
+} from './ui/components/ContextMenu/index'
+export {
+  Sheet,
+  SheetTrigger,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetFooter,
+  SheetTitle,
+  SheetDescription,
+  SheetPortal,
+  SheetOverlay,
+} from './ui/components/Sheet/index'
+export { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent, ChartStyle, useChart, type ChartConfig } from './ui/components/Chart/index'
+export { Calendar, CalendarDayButton } from './ui/components/Calendar/index'
+export { ColorPicker, ColorPickerInput, ColorPickerPanel, ColorSwatch, ColorSwatchList, type ColorPickerProps, type ColorPickerInputProps, type ColorSwatchProps, type ColorSwatchListProps } from './ui/components/ColorPicker/index'
+export { DatePicker, DateRangePicker, type DatePickerProps, type DateRangePickerProps } from './ui/components/Calendar/index'
+export { DataTable, type DataTableProps } from './ui/components/DataTable/index'
+export {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupAction,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInput,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSkeleton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarSeparator,
+  SidebarTrigger,
+  useSidebar,
+} from './ui/components/Sidebar/index'
 
 export { Container, type ContainerProps } from './ui/layouts/Container'
 export { Stack, type StackProps, type Space } from './ui/layouts/Stack'
@@ -37,11 +112,6 @@ export { Grid, type GridProps } from './ui/layouts/Grid'
 export { Split, type SplitProps } from './ui/layouts/Split'
 
 export { NavPanel, getNavPanelPresetSizes, defaultNavPanelStyles, type Item, type Props as NavPanelProps, type NavPanelSizes, type NavPanelStyleValues, type SkipLinkConfig, type NavPanelPreset } from './ui/components/NavPanel/index'
-export { Header, type HeaderProps } from './ui/components/Header/index'
-export { Footer, type FooterProps, type FooterLink, type FooterMenuSection, type FooterAction } from './ui/components/Footer/index'
 export { ThemeToggle, type ThemeToggleProps } from './ui/components/ThemeToggle/index'
-export { getHeaderMetrics, type HeaderMetrics, type HeaderViewport } from './ui/components/Header/index'
-export { useHeaderModel, type HeaderModel, type UseHeaderModelOptions } from './ui/components/Header/index'
-export { useHeaderController, type HeaderController, type UseHeaderControllerOptions } from './ui/components/Header/index'
 
 export type { ShowcaseItem, ShowcaseFact, ShowcaseKind } from './lib/showcase'
