@@ -2,7 +2,7 @@
 
 Отдельный UI-слой ONIX: дизайн-токены, shadcn/Base UI примитивы, layout- и brand-компоненты, а также Storybook.
 
-Репозиторий: https://github.com/onix-fun/ui-kit.git
+Репозиторий: https://github.com/Zubrium/ui.git
 
 ## Структура
 
@@ -29,7 +29,7 @@ npm run build-storybook   # статическая сборка Storybook
 npm run build             # dist/index.js + dist/styles.css + dist/index.d.ts
 ```
 
-Storybook 10 требует Node 20+. Для GitHub Pages используется `STORYBOOK_BASE_PATH=/ui-kit/`.
+Storybook 10 требует Node 22+. Для GitHub Pages используется `STORYBOOK_BASE_PATH=/<repo>/` (в workflow подставляется имя репозитория автоматически, сейчас `/ui/`).
 
 `npm run build` выполняет сборки в порядке JS → CSS → типы. Отдельный CSS-entry
 нужен, чтобы Geist остался внешними `.woff2`-файлами: library-режим Vite
