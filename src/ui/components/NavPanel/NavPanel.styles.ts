@@ -1,4 +1,4 @@
-import styled, { css } from 'styled-components'
+import { css, styled } from 'styled-components'
 
 /**
  * Surface of the nav capsule. The translucent fill is clipped to the padding

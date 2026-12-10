@@ -4,8 +4,8 @@ import * as React from 'react'
 import { HexAlphaColorPicker, HexColorInput, HexColorPicker } from 'react-colorful'
 import { PipetteIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { Button } from '@/ui/primitives/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/ui/primitives/popover'
+import { Button } from '@/ui/primitives/actions/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/ui/primitives/overlays/popover'
 
 type ColorFormat = 'hex'
 
@@ -87,19 +87,11 @@ function ColorSwatch({ color, selected = false, className, style, ...props }: Co
       aria-label={`Цвет ${color}`}
       aria-pressed={selected}
       className={cn(
-        'size-7 rounded-md border border-border/70 shadow-xs outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring',
-        selected && 'ring-2 ring-ring ring-offset-2 ring-offset-background',
+        'ui-color-checker ui-focus size-7 rounded-md border border-border transition-colors duration-(--duration-fast) hover:border-input',
+        selected && 'border-input ring-1 ring-ring',
         className,
       )}
-      /* eslint-disable onix-ui/no-hardcoded-colors -- checkerboard pattern for transparency preview */
-      style={{
-        backgroundImage:
-          'linear-gradient(45deg, rgba(0,0,0,.08) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.08) 75%), linear-gradient(45deg, rgba(0,0,0,.08) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.08) 75%)',
-        backgroundPosition: '0 0, 6px 6px',
-        backgroundSize: '12px 12px',
-        ...style,
-      }}
-      /* eslint-enable onix-ui/no-hardcoded-colors */
+      style={style}
       {...props}
     >
       <span className="block size-full rounded-[5px]" style={{ backgroundColor: color }} />
@@ -108,14 +100,16 @@ function ColorSwatch({ color, selected = false, className, style, ...props }: Co
 }
 
 function ColorSwatchList({ colors, value, onSelect, className }: ColorSwatchListProps) {
+  const selectedColor = value === undefined ? undefined : normalizeHex(value, true)
+
   return (
-    <div data-slot="color-swatch-list" className={cn('grid grid-cols-8 gap-2', className)}>
+    <div data-slot="color-swatch-list" className={cn('grid grid-cols-[repeat(auto-fill,1.75rem)] gap-2', className)}>
       {colors.map((color) => (
         <ColorSwatch
           key={color}
           color={color}
-          selected={normalizeHex(value, true).slice(0, 7) === normalizeHex(color, true).slice(0, 7)}
-          onClick={() => onSelect?.(normalizeHex(color, color.length > 7))}
+          selected={selectedColor === normalizeHex(color, true)}
+          onClick={() => onSelect?.(normalizeHex(color, /^#?(?:[\da-f]{4}|[\da-f]{8})$/i.test(color.trim())))}
         />
       ))}
     </div>
@@ -165,8 +159,8 @@ function ColorPickerPanel({
   }
 
   return (
-    <div data-slot="color-picker-panel" className={cn('w-[280px] space-y-3 p-3', className)}>
-      <div className={cn('onix-color-picker [&_.react-colorful]:w-full [&_.react-colorful]:h-[180px] [&_.react-colorful__saturation]:rounded-md [&_.react-colorful__saturation]:border [&_.react-colorful__saturation]:border-border/60 [&_.react-colorful__hue]:mt-3 [&_.react-colorful__hue]:h-3 [&_.react-colorful__hue]:rounded-full [&_.react-colorful__alpha]:mt-3 [&_.react-colorful__alpha]:h-3 [&_.react-colorful__alpha]:rounded-full [&_.react-colorful__pointer]:size-4 [&_.react-colorful__pointer]:border-2 [&_.react-colorful__pointer]:border-background [&_.react-colorful__pointer]:shadow')}>
+    <div data-slot="color-picker-panel" className={cn('w-[min(18.5rem,calc(100vw-1rem))] space-y-3 p-3', className)}>
+      <div className="onix-color-picker">
         <Picker color={value} onChange={(next) => onChange(normalizeHex(next, alpha))} />
       </div>
 
@@ -179,10 +173,7 @@ function ColorPickerPanel({
               prefixed={false}
               alpha={alpha}
               onChange={(next) => onChange(normalizeHex(`#${next}`, alpha))}
-              className={cn(
-                'border-input bg-transparent text-foreground placeholder:text-muted-foreground flex h-9 w-full min-w-0 rounded-md border px-3 py-1 pl-6 text-sm shadow-xs outline-none transition-[color,box-shadow]',
-                'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
-              )}
+              className="ui-control flex h-9 w-full min-w-0 rounded-md px-3 py-1 pl-6 text-sm text-foreground placeholder:text-muted-foreground"
               aria-label="HEX цвет"
             />
           </div>
@@ -234,14 +225,14 @@ function ColorPicker({
             type="button"
             variant="outline"
             disabled={disabled}
-            className={cn('h-9 w-[180px] justify-start gap-2 px-2.5 font-normal', className)}
+            className={cn('h-9 w-[180px] max-w-full justify-start gap-2 px-2.5 font-normal', className)}
           />
         }
       >
-        <span className="size-5 rounded border border-border/70" style={{ backgroundColor: color }} />
+        <span className="ui-color-checker grid size-5 rounded border border-border" aria-hidden><span className="rounded-[inherit]" style={{ backgroundColor: color }} /></span>
         <span className="truncate font-mono text-xs uppercase">{color}</span>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-0">
+      <PopoverContent align="start" aria-label="Выбор цвета" className="max-h-[var(--available-height,80dvh)] w-auto overflow-auto p-0">
         <ColorPickerPanel
           value={color}
           onChange={setColor}
@@ -277,14 +268,14 @@ function ColorPickerInput({
             <button
               type="button"
               disabled={disabled}
-              className="size-9 shrink-0 rounded-md border border-input p-1 shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              className="ui-control grid size-9 shrink-0 place-items-stretch rounded-md p-1"
               aria-label="Открыть выбор цвета"
             />
           }
         >
-          <span className="block size-full rounded-sm border border-border/50" style={{ backgroundColor: color }} />
+          <span className="ui-color-checker grid size-full rounded-sm border border-border" aria-hidden><span className="rounded-[inherit]" style={{ backgroundColor: color }} /></span>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-auto p-0">
+        <PopoverContent align="start" aria-label="Выбор цвета" className="max-h-[var(--available-height,80dvh)] w-auto overflow-auto p-0">
           <ColorPickerPanel
             value={color}
             onChange={setColor}
@@ -303,11 +294,7 @@ function ColorPickerInput({
           prefixed={false}
           alpha={alpha}
           onChange={(next) => setColor(normalizeHex(`#${next}`, alpha))}
-          className={cn(
-            'border-input bg-transparent text-foreground placeholder:text-muted-foreground flex h-9 w-full min-w-0 rounded-md border px-3 py-1 pl-7 font-mono text-sm uppercase shadow-xs outline-none transition-[color,box-shadow]',
-            'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
-            disabled && 'pointer-events-none opacity-50',
-          )}
+          className="ui-control flex h-9 w-full min-w-0 rounded-md px-3 py-1 pl-7 font-mono text-sm text-foreground uppercase placeholder:text-muted-foreground"
           disabled={disabled}
           placeholder={(placeholder ?? (alpha ? 'RRGGBBAA' : 'RRGGBB')).replace(/^#/, '')}
           aria-label="HEX цвет"

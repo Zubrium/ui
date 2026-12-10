@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ArrowUpDown, MoreHorizontal } from 'lucide-react'
-import { Button } from '@/ui/primitives/button'
-import { Checkbox } from '@/ui/primitives/checkbox'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/ui/primitives/dropdown-menu'
+import { Button } from '@/ui/primitives/actions/button'
+import { Checkbox } from '@/ui/primitives/forms/checkbox'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/ui/primitives/overlays/dropdown-menu'
 import { DataTable, type ColumnDef } from './DataTable'
 
 type Payment = { id: string; amount: number; status: 'pending' | 'processing' | 'success' | 'failed'; email: string }

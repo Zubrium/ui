@@ -1,22 +1,11 @@
 import path from 'node:path'
 import { defineConfig, mergeConfig } from 'vite'
+import packageJson from './package.json' with { type: 'json' }
 import baseConfig from './vite.config.ts'
 
-const external = [
-  'react',
-  'react-dom',
-  'react/jsx-runtime',
-  'react-router',
-  'styled-components',
-  '@base-ui/react/merge-props',
-  '@base-ui/react/use-render',
-  '@base-ui/react/button',
-  '@base-ui/react/input',
-  '@base-ui/react/separator',
-  'class-variance-authority',
-  'clsx',
-  'tailwind-merge',
-  'lucide-react',
+const externalPackages = [
+  ...Object.keys(packageJson.dependencies),
+  ...Object.keys(packageJson.peerDependencies),
 ]
 
 export default mergeConfig(
@@ -35,7 +24,7 @@ export default mergeConfig(
         cssFileName: 'styles',
       },
       rollupOptions: {
-        external,
+        external: (id) => externalPackages.some((name) => id === name || id.startsWith(`${name}/`)),
       },
     },
   }),

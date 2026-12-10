@@ -6,8 +6,8 @@ import { ru } from 'date-fns/locale'
 import { CalendarIcon } from 'lucide-react'
 import type { DateRange } from 'react-day-picker'
 import { cn } from '@/lib/utils'
-import { Button } from '@/ui/primitives/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/ui/primitives/popover'
+import { Button } from '@/ui/primitives/actions/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/ui/primitives/overlays/popover'
 import { Calendar } from './Calendar'
 
 export interface DatePickerProps {
@@ -27,14 +27,14 @@ function DatePicker({ value, onChange, placeholder = 'Выберите дату'
             variant="outline"
             disabled={disabled}
             data-empty={!value}
-            className={cn('w-[280px] justify-start text-left font-normal data-[empty=true]:text-muted-foreground', className)}
+            className={cn('w-[280px] max-w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground', className)}
           />
         }
       >
         <CalendarIcon className="size-4" />
         {value ? format(value, 'PPP', { locale: ru }) : <span>{placeholder}</span>}
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
+      <PopoverContent aria-label="Выбор даты" className="max-h-[var(--available-height,80dvh)] w-auto overflow-auto p-0" align="start">
         <Calendar mode="single" selected={value} onSelect={onChange} autoFocus />
       </PopoverContent>
     </Popover>
@@ -72,14 +72,14 @@ function DateRangePicker({
             variant="outline"
             disabled={disabled}
             data-empty={!label}
-            className={cn('w-[320px] justify-start text-left font-normal data-[empty=true]:text-muted-foreground', className)}
+            className={cn('w-[320px] max-w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground', className)}
           />
         }
       >
         <CalendarIcon className="size-4" />
         {label ?? <span>{placeholder}</span>}
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
+      <PopoverContent aria-label="Выбор периода" className="max-h-[var(--available-height,80dvh)] w-auto overflow-auto p-0" align="start">
         <Calendar mode="range" defaultMonth={value?.from} selected={value} onSelect={onChange} numberOfMonths={numberOfMonths} />
       </PopoverContent>
     </Popover>

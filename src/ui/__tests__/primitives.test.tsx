@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { cn } from '@/lib/utils'
-import { Button } from '@/ui/primitives/button'
-import { Badge } from '@/ui/primitives/badge'
+import { Button } from '@/ui/primitives/actions/button'
+import { Badge } from '@/ui/primitives/display/badge'
 
 describe('ui kit primitives', () => {
   it('merges conditional classes and resolves Tailwind conflicts', () => {

@@ -16,10 +16,10 @@ import {
   type OnChangeFn,
 } from '@tanstack/react-table'
 import { ChevronDownIcon } from 'lucide-react'
-import { Button } from '@/ui/primitives/button'
-import { Input } from '@/ui/primitives/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/primitives/table'
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/ui/primitives/dropdown-menu'
+import { Button } from '@/ui/primitives/actions/button'
+import { Input } from '@/ui/primitives/forms/input'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/primitives/display/table'
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from '@/ui/primitives/overlays/dropdown-menu'
 import { cn } from '@/lib/utils'
 
 export interface DataTableProps<TData, TValue> {
@@ -83,11 +83,12 @@ function DataTable<TData, TValue>({
   const searchCol = searchColumn ? table.getColumn(searchColumn) : null
 
   return (
-    <div className={cn('w-full', className)} data-slot="data-table">
+    <div className={cn('w-full min-w-0', className)} data-slot="data-table">
       {(searchCol || showColumnVisibility) && (
         <div className="flex items-center gap-2 py-4">
           {searchCol ? (
             <Input
+              aria-label={searchPlaceholder}
               placeholder={searchPlaceholder}
               value={(searchCol.getFilterValue() as string) ?? ''}
               onChange={(event) => searchCol.setFilterValue(event.target.value)}
@@ -118,40 +119,38 @@ function DataTable<TData, TValue>({
           ) : null}
         </div>
       )}
-      <div className="overflow-hidden rounded-md border">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                  </TableHead>
+      <Table>
+        <TableHeader>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <TableRow key={headerGroup.id}>
+              {headerGroup.headers.map((header) => (
+                <TableHead key={header.id}>
+                  {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                </TableHead>
+              ))}
+            </TableRow>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {table.getRowModel().rows?.length ? (
+            table.getRowModel().rows.map((row) => (
+              <TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
+                {row.getVisibleCells().map((cell) => (
+                  <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
                 ))}
               </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
-                  {emptyText}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell colSpan={columns.length} className="h-24 text-center">
+                {emptyText}
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
       {showPagination ? (
-        <div className="flex items-center justify-end gap-2 py-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 py-4">
           <div className="flex-1 text-sm text-muted-foreground">
             {table.getFilteredSelectedRowModel().rows.length} из {table.getFilteredRowModel().rows.length} строк выбрано.
           </div>

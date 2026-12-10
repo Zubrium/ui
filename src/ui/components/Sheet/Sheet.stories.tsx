@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Button } from '@/ui/primitives/button'
-import { Input } from '@/ui/primitives/input'
-import { Label } from '@/ui/primitives/label'
+import { Button } from '@/ui/primitives/actions/button'
+import { Input } from '@/ui/primitives/forms/input'
+import { Label } from '@/ui/primitives/forms/label'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from './Sheet'
 
 const meta = {

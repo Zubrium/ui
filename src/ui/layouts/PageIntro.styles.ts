@@ -1,4 +1,4 @@
-import styled from 'styled-components'
+import { styled } from 'styled-components'
 import { BREAKPOINTS } from '@/styles/breakpoints'
 
 export const PageIntroStyles = styled.header`& {

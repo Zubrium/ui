@@ -10,7 +10,7 @@
 @source not "../hooks/__tests__";
 @source not "../ui/__tests__";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *, .dark, .dark *));
 
 /**
  * Tailwind bridge. Maps shadcn-style utility names onto the design-system
@@ -19,18 +19,20 @@
  *   <Button>        uses utilities:  bg-primary  text-primary-foreground
  *   feature CSS     uses the token:  var(--color-accent)
  *
- * Both resolve to `#ffbc0e`. Do NOT redefine brand values here — only wire
- * names together. Change the value in `tokens.css`.
+ * Both resolve to the accent of the current palette.
  */
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
 
-    /* Brand (primary == accent, the golden action color) */
+    /* Accent */
     --color-primary: var(--color-accent);
     --color-primary-foreground: var(--color-on-accent);
     --color-accent: var(--color-accent);
     --color-accent-foreground: var(--color-on-accent);
+    --color-accent-link: var(--color-accent-text);
+    --color-accent-hover: var(--color-accent-hover);
+    --color-accent-active: var(--color-accent-active);
     --color-ink: var(--color-ink);
 
     /* Content */
@@ -38,20 +40,33 @@
     --color-foreground: var(--color-text);
     --color-card: var(--surface-raised);
     --color-card-foreground: var(--color-text);
-    --color-popover: var(--surface-raised);
+    --color-popover: var(--surface-overlay);
     --color-popover-foreground: var(--color-text);
-    --color-muted: var(--surface-raised);
+    --color-muted: var(--surface-subtle);
     --color-muted-foreground: var(--color-text-muted);
-    --color-secondary: var(--surface-raised);
+    --color-secondary: var(--surface-control);
     --color-secondary-foreground: var(--color-text);
+    --color-control: var(--surface-control);
+    --color-control-hover: var(--surface-control-hover);
+    --color-control-active: var(--surface-control-active);
+    --color-surface-hover: var(--surface-hover);
+    --color-scrim: var(--surface-scrim);
+    --color-selection: var(--surface-accent);
+    --color-selection-hover: var(--surface-accent-hover);
 
     /* Lines & focus */
     --color-border: var(--color-hairline);
-    --color-input: var(--color-hairline);
+    --color-input: var(--color-hairline-strong);
     --color-ring: var(--color-focus);
 
     /* Feedback */
-    --color-destructive: oklch(0.577 0.245 27.325);
+    --color-info: var(--color-info);
+    --color-success: var(--color-success);
+    --color-warning: var(--color-warning);
+    --color-destructive: var(--color-destructive);
+    --color-destructive-foreground: var(--color-on-destructive);
+    --color-destructive-surface: var(--surface-destructive);
+    --color-destructive-hover: var(--surface-destructive-hover);
 
     /* Radii — driven by the design-system scale */
     --radius-sm: var(--radius-sm);
@@ -76,22 +91,127 @@
     --color-sidebar-foreground: var(--color-text);
     --color-sidebar-primary: var(--color-accent);
     --color-sidebar-primary-foreground: var(--color-on-accent);
-    --color-sidebar-accent: var(--surface-raised);
+    --color-sidebar-accent: var(--surface-accent);
     --color-sidebar-accent-foreground: var(--color-text);
     --color-sidebar-border: var(--color-hairline);
     --color-sidebar-ring: var(--color-focus);
 
     /* Charts (defaults, can be overridden per ChartContainer) */
-    --color-chart-1: oklch(0.646 0.222 41.116);
-    --color-chart-2: oklch(0.6 0.118 184.704);
-    --color-chart-3: oklch(0.398 0.07 227.392);
-    --color-chart-4: oklch(0.828 0.189 84.429);
-    --color-chart-5: oklch(0.769 0.188 70.08);
+    --color-chart-1: var(--color-chart-1);
+    --color-chart-2: var(--color-chart-2);
+    --color-chart-3: var(--color-chart-3);
+    --color-chart-4: var(--color-chart-4);
+    --color-chart-5: var(--color-chart-5);
+    --color-chart-grid: var(--color-chart-grid);
+}
+
+@utility ui-card-surface {
+    border: var(--border-width) solid transparent;
+    background: linear-gradient(var(--surface-raised), var(--surface-raised)) padding-box,
+        var(--stroke-surface-gradient) border-box;
+    box-shadow: var(--shadow-edge), var(--shadow-card);
+}
+
+@utility ui-overlay-surface {
+    border: var(--border-width) solid transparent;
+    background: linear-gradient(var(--surface-overlay), var(--surface-overlay)) padding-box,
+        var(--stroke-surface-gradient) border-box;
+    box-shadow: var(--shadow-edge), var(--shadow-overlay);
+}
+
+@utility ui-focus {
+    &:focus-visible {
+        outline: var(--focus-width) solid var(--color-focus);
+        outline-offset: var(--focus-offset);
+    }
+}
+
+@utility ui-control {
+    @apply ui-focus border border-input bg-control transition-colors duration-(--duration-fast);
+
+    &:where(:hover:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+        background-color: var(--surface-control-hover);
+    }
+
+    &:where(:disabled, [data-disabled], [aria-disabled='true']) {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    &:where([aria-invalid='true'], [data-invalid]) {
+        border-color: var(--color-destructive);
+        background-color: var(--surface-destructive);
+    }
+}
+
+@utility ui-popup-motion {
+    @apply duration-(--duration-fast) motion-safe:data-open:animate-in motion-safe:data-closed:animate-out
+        data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95;
+}
+
+@utility ui-menu-item {
+    @apply outline-hidden transition-colors duration-(--duration-fast);
+
+    &[data-highlighted] {
+        background-color: var(--surface-accent-hover);
+        color: var(--color-text);
+    }
+
+    &[data-variant='destructive'][data-highlighted] {
+        background-color: var(--surface-destructive);
+        color: var(--color-destructive);
+    }
+
+    &:focus-visible {
+        outline: var(--focus-width) solid var(--color-focus);
+        outline-offset: calc(-1 * var(--focus-width));
+    }
+}
+
+@utility ui-color-checker {
+    background-color: var(--surface-control);
+    background-image: conic-gradient(var(--color-transparency-grid) 25%, transparent 0 50%,
+        var(--color-transparency-grid) 0 75%, transparent 0);
+    background-size: 12px 12px;
+}
+
+/* react-colorful injects unlayered styles, so its palette overrides live outside utilities. */
+.onix-color-picker .react-colorful {
+    width: 100%;
+    height: clamp(9.5rem, 26dvh, 11.25rem);
+}
+
+.onix-color-picker .react-colorful__saturation {
+    border: var(--border-width) solid var(--color-hairline);
+    border-radius: var(--radius-md);
+}
+
+.onix-color-picker :is(.react-colorful__hue, .react-colorful__alpha) {
+    height: 1.5rem;
+    margin-block-start: var(--space-sm);
+    border-radius: var(--radius-pill);
+}
+
+.onix-color-picker .react-colorful__pointer {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--surface-raised);
+    box-shadow: var(--shadow-card);
+}
+
+.onix-color-picker .react-colorful__interactive:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+}
+
+@keyframes ui-progress-indeterminate {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(300%); }
 }
 
 @layer base {
     * {
-        @apply border-border outline-ring/50;
+        @apply border-border;
     }
     body {
         @apply bg-background text-foreground;

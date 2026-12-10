@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { Split } from './Split'
-import { Card, CardContent, CardHeader, CardTitle } from '@/ui/primitives/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/ui/primitives/display/card'
 
 const meta = { title: 'Layouts/Split', component: Split, parameters: { layout: 'padded' } } satisfies Meta<typeof Split>
 export default meta

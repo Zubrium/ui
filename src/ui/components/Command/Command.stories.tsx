@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect, useState } from 'react'
 import { Calculator, Calendar, CreditCard, Settings, Smile, User } from 'lucide-react'
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from './Command'
-import { Button } from '@/ui/primitives/button'
+import { Button } from '@/ui/primitives/actions/button'
 
 const meta = {
   title: 'Components/Command',
@@ -15,8 +15,8 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   render: () => (
-    <Command className="w-[420px] rounded-lg border shadow-md">
-      <CommandInput placeholder="Введите команду или поиск..." />
+    <Command className="w-[min(420px,calc(100vw-2rem))]">
+      <CommandInput aria-label="Поиск команд" placeholder="Введите команду или поиск..." />
       <CommandList>
         <CommandEmpty>Ничего не найдено.</CommandEmpty>
         <CommandGroup heading="Предложения">
@@ -53,7 +53,7 @@ export const CommandPaletteDialog: Story = {
         <p className="text-sm text-muted-foreground">Нажмите <kbd className="rounded border bg-muted px-1.5 py-0.5 text-xs">⌘K</kbd> или кнопку</p>
         <Button variant="outline" onClick={() => setOpen(true)}>Открыть палитру</Button>
         <CommandDialog open={open} onOpenChange={setOpen}>
-          <CommandInput placeholder="Поиск по действиям..." />
+          <CommandInput aria-label="Поиск действий" placeholder="Поиск по действиям..." />
           <CommandList>
             <CommandEmpty>Ничего не найдено.</CommandEmpty>
             <CommandGroup heading="Навигация">

@@ -33,25 +33,53 @@
   --header-burger-bar-offset: 7px;
   --layer-navigation: 1000;
   --layer-cookie-notice: 1100;
+  --layer-modal: 1200;
+  --layer-popover: 1250;
+  --layer-toast: 1300;
 
-  /* ---- Brand (derived from the Onix logo: yellow mark, amber stroke) ---- */
-  --color-accent: #ffbc0e;
-  --color-accent-hover: #f0ad00;
-  /* Accessible accent for small text on internal pages. */
-  --color-accent-text: #875700;
-  --color-on-accent: #1a1a1a;
-  --color-accent-soft: #ffc93c;
-  --color-ink: #1a1a1a;
+  /* ---- Neutral palette ---- */
+  --color-accent: #343438;
+  --color-accent-hover: #49494e;
+  --color-accent-active: color-mix(in srgb, var(--color-accent-hover), var(--color-ink) 18%);
+  --color-accent-text: #46464a;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #b6b6bc;
+  --color-ink: #222224;
 
   /* ---- Surfaces ---- */
-  --surface: rgba(255, 255, 255, 0.86);
-  --surface-solid: #f5f5f5;
-  --surface-hover: rgba(0, 0, 0, 0.05);
+  --surface-solid: #f2f2f3;
   --surface-raised: #ffffff;
+  --surface: color-mix(in srgb, var(--surface-raised) 86%, transparent);
+  --surface-hover: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --surface-subtle: color-mix(in srgb, var(--surface-solid) 68%, var(--surface-raised));
+  --surface-control: var(--surface-subtle);
+  --surface-control-hover: color-mix(in srgb, var(--surface-control), var(--color-ink) 7%);
+  --surface-control-active: color-mix(in srgb, var(--surface-control), var(--color-ink) 12%);
+  --surface-overlay: var(--surface-raised);
+  --surface-scrim: color-mix(in srgb, var(--color-shadow) 42%, transparent);
+  --color-transparency-grid: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  --surface-accent: color-mix(in srgb, var(--color-accent) 9%, var(--surface-raised));
+  --surface-accent-hover: color-mix(in srgb, var(--color-accent) 16%, var(--surface-raised));
 
   /* ---- Text ---- */
   --color-text: var(--color-ink);
-  --color-text-muted: #6b6b6b;
+  --color-text-muted: #626267;
+  --color-chart-grid: var(--color-hairline);
+  --color-text-on-strong: var(--surface-raised);
+
+  /* ---- Feedback and data ---- */
+  --color-info: #2456a0;
+  --color-success: #216241;
+  --color-warning: #85500e;
+  --color-destructive: #a12c32;
+  --color-on-destructive: #ffffff;
+  --surface-destructive: color-mix(in srgb, var(--color-destructive) 8%, var(--surface-raised));
+  --surface-destructive-hover: color-mix(in srgb, var(--color-destructive) 15%, var(--surface-raised));
+  --color-chart-1: #984216;
+  --color-chart-2: #007062;
+  --color-chart-3: #3d5d9c;
+  --color-chart-4: #855600;
+  --color-chart-5: #804b8d;
 
   /* ---- Typography ---- */
   --font-size-caption: 0.75rem;
@@ -67,12 +95,11 @@
   --line-height-tight: 1.08;
 
   /* Onix first-screen tokens mapped from the supplied Figma structure. */
-  --onix-hero-text-primary: #3d3c3a;
-  --onix-hero-text-secondary: #696865;
-  --onix-hero-divider: #dad9d5;
-  --onix-hero-action-background: #ffc93c;
-  --onix-hero-action-shadow: -12.87px 3.41px 13.31px rgba(204, 134, 29, 0.28),
-    -34.32px 9.09px 33.28px rgba(204, 134, 29, 0.12);
+  --onix-hero-text-primary: var(--color-text);
+  --onix-hero-text-secondary: var(--color-text-muted);
+  --onix-hero-divider: var(--color-hairline);
+  --onix-hero-action-background: var(--color-accent);
+  --onix-hero-action-shadow: var(--shadow-md);
   --onix-hero-display-size: 64px;
   --onix-hero-display-line-height: 1.18;
   --onix-hero-display-tracking: -2.5px;
@@ -99,9 +126,11 @@
   --onix-hero-art-top: -80.9%;
 
   /* ---- Borders & focus ---- */
-  --color-hairline: rgba(0, 0, 0, 0.08);
-  --color-hairline-strong: #d1d1d1;
-  --color-focus: #4a4a4a;
+  --color-hairline: color-mix(in srgb, var(--color-ink) 16%, transparent);
+  --color-hairline-strong: #858589;
+  --color-focus: var(--color-ink);
+  --focus-width: 2px;
+  --focus-offset: 3px;
 
   /* ---- Spacing scale ---- */
   --space-xs: 4px;
@@ -129,20 +158,35 @@
   --duration-capsule: 0.45s;
 
   /* ---- Elevation ---- */
+  --color-shadow: #111116;
+  --color-highlight: #ffffff;
+  --shadow-contact-opacity: 8%;
+  --shadow-ambient-opacity: 7%;
+  --shadow-overlay-opacity: 13%;
+  --highlight-opacity: 72%;
+  --edge-light-opacity: 82%;
+  --edge-shadow-opacity: 15%;
+  --shadow-contact-color: color-mix(in srgb, var(--color-shadow) var(--shadow-contact-opacity), transparent);
+  --shadow-ambient-color: color-mix(in srgb, var(--color-shadow) var(--shadow-ambient-opacity), transparent);
+  --shadow-overlay-color: color-mix(in srgb, var(--color-shadow) var(--shadow-overlay-opacity), transparent);
+  --shadow-edge: inset 0 1px color-mix(in srgb, var(--color-highlight) var(--highlight-opacity), transparent);
+  --shadow-card: -1px 2px 4px var(--shadow-contact-color), -5px 8px 18px var(--shadow-ambient-color);
+  --shadow-overlay: -1px 3px 6px var(--shadow-contact-color), -8px 13px 22px var(--shadow-overlay-color),
+    -20px 27px 48px var(--shadow-ambient-color);
+  --stroke-surface-gradient: linear-gradient(
+    225deg,
+    color-mix(in srgb, var(--color-highlight) var(--edge-light-opacity), transparent),
+    var(--color-hairline) 54%,
+    color-mix(in srgb, var(--color-shadow) var(--edge-shadow-opacity), transparent)
+  );
+
+  /* Existing navigation effects also remain available to package consumers. */
   --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.08);
   --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.08);
   --shadow-inset-top: inset 0 1px rgba(255, 255, 255, 0.55);
-
-  /* Capsule elevation: the Onix mark's shadow — black, layered and falling
-     down-left, scaled to the panel. */
   --shadow-capsule: -1px 2px 4px rgba(0, 0, 0, 0.08),
     -6px 9px 11px rgba(0, 0, 0, 0.07),
     -16px 24px 24px rgba(0, 0, 0, 0.035);
-
-  /* ---- Strokes ---- */
-  /* Gradient hairline for translucent panels, taken from the panel's own ink:
-     a barely-there edge at the lit side that deepens towards the contact
-     edge, so the capsule reads as glass in the surface colour. */
   --stroke-panel-gradient: linear-gradient(
     225deg,
     color-mix(in srgb, var(--color-ink) 6%, transparent) 0%,
@@ -158,14 +202,76 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
+  --color-accent: #dedee2;
+  --color-accent-hover: #f2f2f4;
+  --color-accent-text: #e4e4e8;
+  --color-on-accent: #232326;
+  --color-accent-soft: #77777e;
+  --color-ink: #f0f0f2;
+  --surface-solid: #1a1a1d;
+  --surface-raised: #26262a;
+  --color-text-muted: #b2b2b9;
+  --color-text-on-strong: #1a1a1d;
+  --color-hairline-strong: #797980;
+  --color-shadow: #08080b;
+  --shadow-contact-opacity: 38%;
+  --shadow-ambient-opacity: 24%;
+  --shadow-overlay-opacity: 44%;
+  --highlight-opacity: 10%;
+  --edge-light-opacity: 26%;
+  --edge-shadow-opacity: 34%;
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.34);
+  --shadow-inset-top: inset 0 1px rgba(255, 255, 255, 0.09);
+  --shadow-capsule: -1px 2px 4px rgba(0, 0, 0, 0.45),
+    -6px 9px 11px rgba(0, 0, 0, 0.38),
+    -16px 24px 24px rgba(0, 0, 0, 0.28);
+  --stroke-panel-gradient: linear-gradient(
+    225deg,
+    color-mix(in srgb, var(--color-ink) 26%, transparent) 0%,
+    color-mix(in srgb, var(--color-ink) 13%, transparent) 44%,
+    color-mix(in srgb, var(--color-ink) 6%, transparent) 100%
+  );
+  --color-info: #a6cafe;
+  --color-success: #99d8b2;
+  --color-warning: #f5c282;
+  --color-destructive: #ffadb0;
+  --color-on-destructive: #391215;
+  --color-chart-1: #f3a375;
+  --color-chart-2: #69d6c6;
+  --color-chart-3: #a2bafb;
+  --color-chart-4: #eec372;
+  --color-chart-5: #d9a1e5;
+}
+
+:root[data-palette='onix'] {
+  --color-accent: #ffbc0e;
+  --color-accent-hover: #f0ad00;
+  --color-accent-text: #875700;
+  --color-on-accent: #1a1a1a;
+  --color-accent-soft: #ffc93c;
+  --color-ink: #1a1a1a;
+  --color-focus: #4a4a4a;
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-solid: #f5f5f5;
+  --surface-raised: #ffffff;
+  --color-text-muted: #6b6b6b;
+
+  --onix-hero-text-primary: #3d3c3a;
+  --onix-hero-text-secondary: #696865;
+  --onix-hero-divider: #dad9d5;
+  --onix-hero-action-background: var(--color-accent-soft);
+  --onix-hero-action-shadow: -12.87px 3.41px 13.31px rgba(204, 134, 29, 0.28),
+    -34.32px 9.09px 33.28px rgba(204, 134, 29, 0.12);
+}
+
+:root[data-palette='onix'][data-theme='dark'] {
   --color-ink: #f1eee7;
   --color-accent-text: #ffd166;
+  --color-focus: #e8e5de;
   --surface: rgba(31, 30, 28, 0.9);
   --surface-solid: #1b1a18;
-  --surface-hover: rgba(255, 255, 255, 0.075);
   --surface-raised: #252421;
-
-  --color-text: var(--color-ink);
   --color-text-muted: #b2ada3;
 
   --onix-hero-text-primary: #f0ede6;
@@ -173,24 +279,14 @@
   --onix-hero-divider: #4a4741;
   --onix-hero-action-shadow: 0 8px 28px rgba(255, 188, 14, 0.2);
 
-  --color-hairline: rgba(255, 255, 255, 0.11);
-  --color-hairline-strong: #4a4a4a;
-  --color-focus: #e8e5de;
+}
 
-  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.24);
-  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.34);
-  --shadow-inset-top: inset 0 1px rgba(255, 255, 255, 0.09);
-
-  --shadow-capsule: -1px 2px 4px rgba(0, 0, 0, 0.45),
-    -6px 9px 11px rgba(0, 0, 0, 0.38),
-    -16px 24px 24px rgba(0, 0, 0, 0.28);
-
-  --stroke-panel-gradient: linear-gradient(
-    225deg,
-    color-mix(in srgb, var(--color-ink) 26%, transparent) 0%,
-    color-mix(in srgb, var(--color-ink) 13%, transparent) 44%,
-    color-mix(in srgb, var(--color-ink) 6%, transparent) 100%
-  );
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 1ms;
+    --duration-base: 1ms;
+    --duration-capsule: 1ms;
+  }
 }
 
 @media (max-width: 1024px) {

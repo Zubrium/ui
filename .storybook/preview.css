@@ -1,0 +1,28 @@
+html {
+  background: var(--surface-solid);
+}
+
+/* Consumer overrides used to check token inheritance, including portals. */
+:root[data-palette='custom'] {
+  --color-accent: #186557;
+  --color-accent-hover: #115446;
+  --color-accent-text: #15574b;
+  --color-accent-soft: #87cabb;
+  --color-on-accent: #ffffff;
+  --color-focus: #185f97;
+  --surface-solid: #eaf2ef;
+  --surface-raised: #f7fffc;
+  --surface-overlay: #f0fff8;
+}
+
+:root[data-palette='custom'][data-theme='dark'] {
+  --color-accent: #9adac8;
+  --color-accent-hover: #baebde;
+  --color-accent-text: #a7e2d5;
+  --color-accent-soft: #32695e;
+  --color-on-accent: #162e26;
+  --color-focus: #97caff;
+  --surface-solid: #152623;
+  --surface-raised: #213430;
+  --surface-overlay: #243f37;
+}

@@ -34,7 +34,7 @@ function ChartContainer({
         data-slot="chart"
         data-chart={chartId}
         className={cn(
-          "flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_line]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_line]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-surface]:outline-hidden",
+          "flex aspect-video min-w-0 justify-center rounded-xl border border-border bg-card p-3 text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line]:stroke-chart-grid [&_.recharts-curve.recharts-tooltip-cursor]:stroke-chart-grid [&_.recharts-dot]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_line]:stroke-chart-grid [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-selection [&_.recharts-reference-line_line]:stroke-chart-grid [&_.recharts-sector]:outline-hidden [&_.recharts-surface]:outline-hidden",
           className,
         )}
         {...props}
@@ -49,12 +49,13 @@ function ChartContainer({
 function ChartStyle({ id, config }: { id: string; config: ChartConfig }) {
   const entries = Object.entries(config).filter(([, value]) => value.color || value.theme)
   if (!entries.length) return null
+  const selector = `[data-chart=${JSON.stringify(id)}]`
 
   return (
     <style
       dangerouslySetInnerHTML={{
         __html: `
-[data-chart=${id}] {
+${selector} {
 ${entries
   .map(([key, item]) => {
     const color = item.color ?? item.theme?.light
@@ -63,7 +64,7 @@ ${entries
   .filter(Boolean)
   .join('\n')}
 }
-.dark [data-chart=${id}], [data-theme="dark"] [data-chart=${id}] {
+.dark ${selector}, [data-theme="dark"] ${selector} {
 ${entries
   .map(([key, item]) => {
     const color = item.theme?.dark ?? item.color
@@ -121,7 +122,7 @@ function ChartTooltipContent({
   })()
 
   return (
-    <div className={cn('grid min-w-[8rem] gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-xs shadow-xl', className)}>
+    <div className={cn('ui-overlay-surface grid min-w-32 gap-1.5 rounded-lg px-3 py-2 text-xs text-popover-foreground', className)}>
       {tooltipLabel}
       <div className="grid gap-1.5">
         {payload.map((item, index) => {
@@ -132,12 +133,12 @@ function ChartTooltipContent({
             <div key={item.dataKey ?? index} className="flex flex-wrap items-center gap-2 [&>svg]:size-2.5 [&>svg]:text-muted-foreground">
               {!hideIndicator ? (
                 <div
-                  className={cn('shrink-0 rounded-[2px] border-[--color-border] bg-[--color-bg]', {
+                  className={cn('shrink-0 rounded-[2px] border-(--chart-indicator) bg-(--chart-indicator)', {
                     'h-2.5 w-2.5': indicator === 'dot',
                     'w-1 h-2.5': indicator === 'line',
                     'w-0 border-[1.5px] border-dashed bg-transparent': indicator === 'dashed',
                   })}
-                  style={{ '--color-bg': indicatorColor, '--color-border': indicatorColor } as React.CSSProperties}
+                  style={{ '--chart-indicator': indicatorColor } as React.CSSProperties}
                 />
               ) : null}
               <div className="flex flex-1 items-center justify-between gap-2 leading-none">
@@ -173,7 +174,7 @@ function ChartLegendContent({
   const { config } = useChart()
   if (!payload?.length) return null
   return (
-    <div className={cn('flex items-center justify-center gap-4', verticalAlign === 'top' ? 'pb-3' : 'pt-3', className)}>
+    <div className={cn('flex flex-wrap items-center justify-center gap-x-4 gap-y-1', verticalAlign === 'top' ? 'pb-3' : 'pt-3', className)}>
       {payload.map((item) => {
         const key = `${nameKey || item.dataKey || 'value'}`
         const itemConfig = config[key]

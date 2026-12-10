@@ -1,5 +1,5 @@
 import { PageIntroStyles } from './PageIntro.styles'
-import { Badge } from '@/ui/primitives/badge'
+import { Badge } from '@/ui/primitives/display/badge'
 
 export interface PageIntroProps {
   eyebrow: string

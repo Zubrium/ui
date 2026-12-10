@@ -5,7 +5,7 @@ import {
   SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuSub,
   SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarRail, SidebarSeparator, SidebarTrigger,
 } from './Sidebar'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/ui/primitives/collapsible'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/ui/primitives/display/collapsible'
 
 const meta = {
   title: 'Components/Sidebar',

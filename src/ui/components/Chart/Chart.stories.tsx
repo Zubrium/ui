@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts'
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from './Chart'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/primitives/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/primitives/display/card'
 
 const data = [
   { month: 'Янв', desktop: 186, mobile: 80 },
@@ -13,8 +13,8 @@ const data = [
 ]
 
 const chartConfig = {
-  desktop: { label: 'Desktop', color: 'var(--color-chart-1, oklch(0.646 0.222 41.116))' },
-  mobile: { label: 'Mobile', color: 'var(--color-chart-2, oklch(0.6 0.118 184.704))' },
+  desktop: { label: 'Desktop', color: 'var(--color-chart-1)' },
+  mobile: { label: 'Mobile', color: 'var(--color-chart-2)' },
 } satisfies ChartConfig
 
 const meta = {

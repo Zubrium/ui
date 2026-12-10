@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { NavPanel, ThemeToggle, getNavPanelPresetSizes } from '@/index'
+import { ColorSwatchList, NavPanel, SidebarMenuSkeleton, ThemeToggle, getNavPanelPresetSizes } from '@/index'
 import { Home, Layers3 } from 'lucide-react'
 
 const items = [
@@ -30,6 +31,25 @@ describe('components', () => {
     expect(onNavigate).toHaveBeenCalled()
   })
 
+
+  it('renders the same initial Sidebar placeholder markup each time', () => {
+    const renders = Array.from({ length: 5 }, () => renderToStaticMarkup(<SidebarMenuSkeleton showIcon />))
+    expect(new Set(renders).size).toBe(1)
+  })
+
+  it('distinguishes swatches of the same color with different alpha values', () => {
+    // eslint-disable-next-line onix-ui/no-hardcoded-colors -- hex values are the input under test
+    const [shortHex, expandedHex, opaqueHex] = ['#f008', '#ff000088', '#ff0000ff']
+    const onSelect = vi.fn()
+    render(<ColorSwatchList colors={[shortHex, opaqueHex]} value={expandedHex} onSelect={onSelect} />)
+
+    const translucent = screen.getByRole('button', { name: `Цвет ${shortHex}` })
+    const opaque = screen.getByRole('button', { name: `Цвет ${opaqueHex}` })
+    expect(opaque).toHaveAttribute('aria-pressed', 'false')
+    expect(translucent).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(translucent)
+    expect(onSelect).toHaveBeenCalledWith(expandedHex)
+  })
 
   it('toggles theme button state', () => {
     document.documentElement.removeAttribute('data-theme')
