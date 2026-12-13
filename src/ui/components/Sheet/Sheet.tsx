@@ -1,5 +1,6 @@
 'use client'
 
+import { usePortalTheme } from '@/styles/theme'
 import * as React from 'react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { XIcon } from 'lucide-react'
@@ -19,7 +20,7 @@ function SheetClose({ ...props }: DialogPrimitive.Close.Props) {
 }
 
 function SheetPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="sheet-portal" {...props} />
+  return <DialogPrimitive.Portal {...usePortalTheme()} data-slot="sheet-portal" {...props} />
 }
 
 function SheetOverlay(props: DialogPrimitive.Backdrop.Props) {
@@ -58,7 +59,7 @@ function SheetContent({
         {showCloseButton ? (
           <DialogPrimitive.Close
             data-slot="sheet-close"
-            className="ui-focus absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-(--duration-fast) hover:bg-surface-hover hover:text-foreground"
+            className="absolute top-4 right-4 ui-dismiss"
             aria-label="Закрыть"
           >
             <XIcon className="size-4" />

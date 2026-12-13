@@ -8,7 +8,7 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [&:any-link]:hover:bg-accent-hover",
+        default: "shadow-(--shadow-inset-top) bg-primary text-primary-foreground [&:any-link]:hover:bg-accent-hover",
         secondary:
           "bg-selection text-foreground [&:any-link]:hover:bg-selection-hover",
         destructive:

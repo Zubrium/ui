@@ -37,7 +37,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "test:browser": "node test/browser.mjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -73,11 +74,14 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "axe-core": "^4.14.0",
     "csstype": "3.2.3",
     "eslint": "^10.13.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.13.0",
     "jsdom": "^29.1.1",
+    "playwright-core": "^1.63.0",
+    "pngjs": "^7.0.0",
     "shadcn": "^4.22.1",
     "storybook": "^10.6.8",
     "tailwindcss": "^4.3.3",

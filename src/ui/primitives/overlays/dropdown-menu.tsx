@@ -1,5 +1,6 @@
 'use client'
 
+import { usePortalTheme } from '@/styles/theme'
 import * as React from 'react'
 import { Menu as MenuPrimitive } from '@base-ui/react/menu'
 import { CheckIcon, CircleIcon } from 'lucide-react'
@@ -10,7 +11,7 @@ function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
 }
 
 function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
-  return <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
+  return <MenuPrimitive.Portal {...usePortalTheme()} data-slot="dropdown-menu-portal" {...props} />
 }
 
 function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
@@ -24,7 +25,7 @@ function DropdownMenuContent({
   ...props
 }: MenuPrimitive.Popup.Props & Pick<MenuPrimitive.Positioner.Props, 'sideOffset' | 'align'>) {
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal {...usePortalTheme()}>
       <MenuPrimitive.Positioner sideOffset={sideOffset} align={align} className="z-(--layer-popover)">
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
@@ -55,7 +56,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-md px-4 py-2 ui-menu-item text-sm select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8 data-[variant=destructive]:text-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "ui-menu-item px-4",
         className,
       )}
       {...props}
@@ -73,7 +74,7 @@ function DropdownMenuCheckboxItem({
     <MenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-md py-2 pr-4 pl-8 ui-menu-item text-sm select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "ui-menu-item pl-8 pr-4",
         className,
       )}
       checked={checked}
@@ -98,7 +99,7 @@ function DropdownMenuRadioItem({ className, children, ...props }: MenuPrimitive.
     <MenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-md py-2 pr-4 pl-8 ui-menu-item text-sm select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "ui-menu-item pl-8 pr-4",
         className,
       )}
       {...props}

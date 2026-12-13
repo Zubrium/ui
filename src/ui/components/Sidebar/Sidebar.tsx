@@ -1,5 +1,7 @@
 'use client'
 
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { BREAKPOINTS } from '@/styles/breakpoints'
 import * as React from 'react'
 import { PanelLeftIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -12,9 +14,9 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/ui/p
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state'
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
-const SIDEBAR_WIDTH = '16rem'
-const SIDEBAR_WIDTH_MOBILE = '18rem'
-const SIDEBAR_WIDTH_ICON = '3rem'
+const SIDEBAR_WIDTH = 'var(--sidebar-expanded)'
+const SIDEBAR_WIDTH_MOBILE = 'var(--sidebar-mobile)'
+const SIDEBAR_WIDTH_ICON = 'var(--sidebar-compact)'
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b'
 
 type SidebarContextProps = {
@@ -35,19 +37,6 @@ function useSidebar() {
   return context
 }
 
-function useIsMobile(mobileBreakpoint = 768) {
-  const subscribe = React.useCallback((onChange: () => void) => {
-    const mql = window.matchMedia(`(max-width: ${mobileBreakpoint - 1}px)`)
-    mql.addEventListener('change', onChange)
-    return () => mql.removeEventListener('change', onChange)
-  }, [mobileBreakpoint])
-  return React.useSyncExternalStore(
-    subscribe,
-    () => window.innerWidth < mobileBreakpoint,
-    () => false,
-  )
-}
-
 function SidebarProvider({
   defaultOpen = true,
   open: openProp,
@@ -61,7 +50,7 @@ function SidebarProvider({
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }) {
-  const isMobile = useIsMobile()
+  const isMobile = useMediaQuery(`(width < ${BREAKPOINTS.md})`)
   const [openMobile, setOpenMobile] = React.useState(false)
   const [_open, _setOpen] = React.useState(defaultOpen)
   const open = openProp ?? _open
@@ -78,6 +67,8 @@ function SidebarProvider({
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat) return
+      if (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable=true]')) return
       if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
         event.preventDefault()
         toggleSidebar()
@@ -167,9 +158,9 @@ function Sidebar({
 }
 
 function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, isMobile, openMobile, open } = useSidebar()
   return (
-    <Button data-sidebar="trigger" data-slot="sidebar-trigger" variant="ghost" size="icon" className={cn('size-7', className)} onClick={(event) => { onClick?.(event); toggleSidebar() }} {...props}>
+    <Button aria-expanded={isMobile ? openMobile : open} data-sidebar="trigger" data-slot="sidebar-trigger" variant="ghost" size="icon" className={cn('size-(--control-sm)', className)} onClick={(event) => { onClick?.(event); if (!event.defaultPrevented) toggleSidebar() }} {...props}>
       <PanelLeftIcon />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
@@ -199,7 +190,7 @@ function SidebarGroupLabel({ className, asChild = false, children, ...props }: R
   return <div data-slot="sidebar-group-label" data-sidebar="group-label" className={classes} {...props}>{children}</div>
 }
 function SidebarGroupAction({ className, asChild = false, children, ...props }: React.ComponentProps<'button'> & { asChild?: boolean }) {
-  const classes = cn('absolute top-3.5 right-3 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground ui-focus transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0', 'after:absolute after:-inset-2 md:after:hidden', 'group-data-[collapsible=icon]:hidden', className)
+  const classes = cn('absolute top-3.5 right-3 flex aspect-square w-6 items-center justify-center rounded-md p-0 text-sidebar-foreground ui-focus transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0', 'after:absolute after:-inset-2 md:after:hidden', 'group-data-[collapsible=icon]:hidden', className)
   if (asChild && React.isValidElement(children)) return React.cloneElement(children as React.ReactElement<Record<string, unknown>>, { 'data-slot': 'sidebar-group-action', 'data-sidebar': 'group-action', className: cn(classes, ((children as React.ReactElement<Record<string, unknown>>).props.className as string | undefined)), ...(props as Record<string, unknown>) })
   return <button data-slot="sidebar-group-action" data-sidebar="group-action" className={classes} {...props}>{children}</button>
 }
@@ -208,10 +199,10 @@ function SidebarMenu({ className, ...props }: React.ComponentProps<'ul'>) { retu
 function SidebarMenuItem({ className, ...props }: React.ComponentProps<'li'>) { return <li data-slot="sidebar-menu-item" data-sidebar="menu-item" className={cn('group/menu-item relative', className)} {...props} /> }
 
 const sidebarMenuButtonVariants = ({ variant = 'default', size = 'default' }: { variant?: 'default' | 'outline'; size?: 'default' | 'sm' | 'lg' } = {}) => cn(
-  'peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm ui-focus transition-[width,height,padding,background-color,color] duration-(--duration-fast) hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0',
+  'peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-full data-[active=true]:ui-raised p-2 text-left text-sm ui-focus transition-[width,height,padding,background-color,color] duration-(--duration-fast) hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0',
   variant === 'outline' && 'border border-sidebar-border bg-card hover:border-input',
-  size === 'sm' && 'h-7 text-xs',
-  size === 'default' && 'h-8 text-sm',
+  size === 'sm' && 'h-(--control-sm) text-xs',
+  size === 'default' && 'h-(--control-md) text-sm',
   size === 'lg' && 'h-12 text-sm group-data-[collapsible=icon]:p-0!',
 )
 
@@ -227,7 +218,7 @@ function SidebarMenuButton({ asChild = false, isActive = false, variant = 'defau
 }
 
 function SidebarMenuAction({ className, asChild = false, showOnHover = false, children, ...props }: React.ComponentProps<'button'> & { asChild?: boolean; showOnHover?: boolean }) {
-  const classes = cn('absolute top-1.5 right-1 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground ui-focus transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground peer-hover/menu-button:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0', 'after:absolute after:-inset-2 md:after:hidden', 'peer-data-[size=sm]/menu-button:top-1', 'peer-data-[size=default]/menu-button:top-1.5', 'peer-data-[size=lg]/menu-button:top-2.5', 'group-data-[collapsible=icon]:hidden', showOnHover && 'group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-[state=open]:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground md:opacity-0', className)
+  const classes = cn('absolute top-1.5 right-1 flex aspect-square w-6 items-center justify-center rounded-md p-0 text-sidebar-foreground ui-focus transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground peer-hover/menu-button:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0', 'after:absolute after:-inset-2 md:after:hidden', 'peer-data-[size=sm]/menu-button:top-1', 'peer-data-[size=default]/menu-button:top-1.5', 'peer-data-[size=lg]/menu-button:top-2.5', 'group-data-[collapsible=icon]:hidden', showOnHover && 'group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-[state=open]:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground md:opacity-0', className)
   if (asChild && React.isValidElement(children)) return React.cloneElement(children as React.ReactElement<Record<string, unknown>>, { 'data-slot': 'sidebar-menu-action', 'data-sidebar': 'menu-action', className: cn(classes, ((children as React.ReactElement<Record<string, unknown>>).props.className as string | undefined)), ...(props as Record<string, unknown>) })
   return <button data-slot="sidebar-menu-action" data-sidebar="menu-action" className={classes} {...props}>{children}</button>
 }

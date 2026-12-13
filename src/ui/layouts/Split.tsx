@@ -6,14 +6,10 @@ import type { CSSProperties, ElementType, ReactNode } from 'react'
 import type { Space } from './Stack'
 import { cn } from '@/lib/utils'
 
-const SPACE = {
-  none: '0',
-  xs: 'var(--space-xs)',
-  sm: 'var(--space-sm)',
-  md: 'var(--space-md)',
-  lg: 'var(--space-lg)',
-  xl: 'var(--space-xl)',
-} as const
+import { SPACE } from './spacing'
+import { BREAKPOINTS } from '@/styles/breakpoints'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { layoutsEqual, readStoredLayout, writeStoredLayout } from './panels'
 
 type Ratio = '1/1' | '1/2' | '2/1' | '2/3' | '3/2'
 type Collapse = 'md' | 'lg' | 'never'
@@ -72,43 +68,8 @@ const COLLAPSE = { md: '20rem', lg: '28rem', never: '0px' } as const
 const ALIGN = { start: 'start', center: 'center', end: 'end', stretch: 'stretch' } as const
 
 function useIsCollapsed(collapse: Collapse): boolean {
-  const query = collapse === 'md' ? '(max-width: 768px)' : collapse === 'lg' ? '(max-width: 1024px)' : null
-  const subscribe = React.useCallback((onChange: () => void) => {
-    if (!query || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {}
-    const mql = window.matchMedia(query)
-    mql.addEventListener('change', onChange)
-    return () => mql.removeEventListener('change', onChange)
-  }, [query])
-  return React.useSyncExternalStore(
-    subscribe,
-    () => (query && typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false),
-    () => false,
-  )
-}
-
-function readStoredLayout(storageKey: string | undefined): Layout | undefined {
-  if (!storageKey || typeof window === 'undefined') return undefined
-  try {
-    const raw = localStorage.getItem(`onix-layout:${storageKey}`)
-    if (!raw) return undefined
-    const parsed = JSON.parse(raw) as unknown
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return undefined
-    return parsed as Layout
-  } catch {
-    return undefined
-  }
-}
-function writeStoredLayout(storageKey: string | undefined, layout: Layout) {
-  if (!storageKey || typeof window === 'undefined') return
-  try { localStorage.setItem(`onix-layout:${storageKey}`, JSON.stringify(layout)) } catch { /* ignore */ }
-}
-function layoutsEqual(a: Layout | undefined, b: Layout | undefined): boolean {
-  if (a === b) return true
-  if (!a || !b) return false
-  const ak = Object.keys(a)
-  const bk = Object.keys(b)
-  if (ak.length !== bk.length) return false
-  return ak.every((k) => Math.abs((a[k] ?? 0) - (b[k] ?? 0)) < 0.01)
+  const query = collapse === 'md' ? `(max-width: ${BREAKPOINTS.md})` : collapse === 'lg' ? `(max-width: ${BREAKPOINTS.xl})` : null
+  return useMediaQuery(query)
 }
 
 const SplitPanelMarker = ({ children }: SplitPanelProps) => <>{children}</>
@@ -128,7 +89,7 @@ function SplitHandleView({ variant = 'line', disabled, className }: SplitHandleP
     <Separator
       disabled={disabled}
       className={cn(
-        'group relative flex shrink-0 items-center justify-center bg-border outline-none data-[separator=hover]:bg-primary/40 data-[separator=active]:bg-primary/60',
+        'group relative flex shrink-0 items-center justify-center bg-input ui-focus data-[separator=hover]:bg-primary/40 data-[separator=active]:bg-primary/60',
         'data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=horizontal]:cursor-row-resize',
         'data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px data-[orientation=vertical]:cursor-col-resize',
         'after:absolute after:content-[""] data-[orientation=horizontal]:after:inset-x-0 data-[orientation=horizontal]:after:-inset-y-1 data-[orientation=vertical]:after:inset-y-0 data-[orientation=vertical]:after:-inset-x-1',
@@ -137,7 +98,7 @@ function SplitHandleView({ variant = 'line', disabled, className }: SplitHandleP
       )}
     >
       {variant === 'grip' ? (
-        <div className="z-10 flex h-4 w-3 items-center justify-center rounded-sm border bg-border group-data-[orientation=horizontal]:rotate-90">
+        <div className="z-10 flex h-4 w-3 items-center justify-center rounded-full border bg-card shadow-(--shadow-sm) group-data-[orientation=horizontal]:rotate-90">
           <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" className="text-muted-foreground" aria-hidden="true">
             <circle cx="2" cy="2" r="1" /><circle cx="6" cy="2" r="1" /><circle cx="2" cy="5" r="1" /><circle cx="6" cy="5" r="1" /><circle cx="2" cy="8" r="1" /><circle cx="6" cy="8" r="1" />
           </svg>

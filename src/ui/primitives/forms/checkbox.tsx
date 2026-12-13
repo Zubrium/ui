@@ -11,7 +11,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={withStateClassName(
-        'ui-control group/checkbox peer inline-grid size-4 shrink-0 place-items-center rounded-[4px] data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground',
+        'ui-control group/checkbox peer inline-grid size-(--target-min) shrink-0 place-items-center rounded-sm data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground',
         className,
       )}
       {...props}

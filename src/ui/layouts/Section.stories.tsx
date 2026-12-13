@@ -13,8 +13,8 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   render: () => (
     <Section>
-      <h2 style={{ margin: 0 }}>Секция</h2>
-      <p>Стандартные отступы и контейнер.</p>
+      <h2 className="text-2xl font-semibold tracking-tight">Секция</h2>
+      <p className="mt-2 text-muted-foreground">Ширина контейнера и отступы меняются вместе с экраном.</p>
     </Section>
   ),
 }
@@ -22,7 +22,7 @@ export const Default: Story = {
 export const Muted: Story = {
   render: () => (
     <Section tone="muted" paddingY="xl" size="md">
-      <h2 style={{ margin: 0 }}>Muted section</h2>
+      <h2 className="text-2xl font-semibold tracking-tight">Дополнительная секция</h2>
     </Section>
   ),
 }

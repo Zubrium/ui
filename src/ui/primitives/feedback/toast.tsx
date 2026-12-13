@@ -27,7 +27,7 @@ function ToastRoot({ className, ...props }: Toast.Root.Props) {
     <Toast.Root
       data-slot="toast"
       className={cn(
-        'ui-overlay-surface group/toast grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-lg p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-(--duration-base) data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-safe:data-[starting-style]:translate-y-2 motion-safe:data-[ending-style]:translate-y-2',
+        'ui-overlay-surface group/toast grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-2xl p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-(--duration-base) data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 motion-safe:data-[starting-style]:translate-y-2 motion-safe:data-[ending-style]:translate-y-2',
         className,
       )}
       {...props}
@@ -64,7 +64,7 @@ function ToastClose({ className, ...props }: Toast.Close.Props) {
     <Toast.Close
       data-slot="toast-close"
       className={cn(
-        'ui-focus inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-(--duration-fast) hover:bg-surface-hover hover:text-foreground',
+        'ui-dismiss',
         className,
       )}
       aria-label="Закрыть"

@@ -4,9 +4,9 @@ export type ContainerSize = 'sm' | 'md' | 'lg' | 'page'
 export type ContainerGutter = 'none' | 'sm' | 'md' | 'page'
 
 const MAX_WIDTH: Record<ContainerSize, string> = {
-  sm: '640px',
-  md: '960px',
-  lg: '1200px',
+  sm: 'var(--layout-width-sm)',
+  md: 'var(--layout-width-md)',
+  lg: 'var(--layout-width-lg)',
   page: 'var(--page-max-width)',
 }
 

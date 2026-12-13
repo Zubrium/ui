@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/ui/primitives/actions/button'
 
 export interface ThemeToggleProps {
+  initialTheme?: 'light' | 'dark'
   visible?: boolean
   className?: string
   lightLabel?: string
@@ -11,12 +12,13 @@ export interface ThemeToggleProps {
 }
 
 export function ThemeToggle({
+  initialTheme,
   visible = true,
   className,
   lightLabel = 'Включить светлую тему',
   darkLabel = 'Включить тёмную тему',
 }: ThemeToggleProps) {
-  const { theme, toggleTheme } = useColorTheme()
+  const { theme, toggleTheme } = useColorTheme(initialTheme)
   const nextThemeLabel = theme === 'dark' ? lightLabel : darkLabel
   const Icon = theme === 'dark' ? Sun : Moon
 

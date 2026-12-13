@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
-const alertVariants = cva('relative grid gap-1 rounded-lg border px-4 py-3 text-sm', {
+const alertVariants = cva('relative grid gap-1 rounded-2xl border px-5 py-4 shadow-(--shadow-edge) text-sm', {
   variants: {
     variant: {
       default: 'border-border bg-muted text-foreground',

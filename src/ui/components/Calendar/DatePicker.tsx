@@ -27,7 +27,7 @@ function DatePicker({ value, onChange, placeholder = 'Выберите дату'
             variant="outline"
             disabled={disabled}
             data-empty={!value}
-            className={cn('w-[280px] max-w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground', className)}
+            className={cn('w-[280px] max-w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground data-[empty=true]:aria-expanded:text-foreground', className)}
           />
         }
       >
@@ -72,7 +72,7 @@ function DateRangePicker({
             variant="outline"
             disabled={disabled}
             data-empty={!label}
-            className={cn('w-[320px] max-w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground', className)}
+            className={cn('w-[320px] max-w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground data-[empty=true]:aria-expanded:text-foreground', className)}
           />
         }
       >

@@ -1,5 +1,6 @@
 'use client'
 
+import { usePortalTheme } from '@/styles/theme'
 import * as React from 'react'
 import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
@@ -30,7 +31,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "ui-control flex w-full min-w-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm whitespace-nowrap aria-expanded:bg-control-active data-[size=default]:h-10 data-[size=sm]:h-8 *:data-[slot=select-value]:truncate",
+        "ui-entry flex items-center justify-between gap-2 whitespace-nowrap aria-expanded:bg-control-active data-[size=default]:h-(--control-md) data-[size=sm]:h-(--control-sm) *:data-[slot=select-value]:truncate",
         className,
       )}
       {...props}
@@ -48,7 +49,7 @@ function SelectContent({
   ...props
 }: SelectPrimitive.Popup.Props & { position?: 'item-aligned' | 'popper' }) {
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal {...usePortalTheme()}>
       <SelectPrimitive.Positioner
         sideOffset={8}
         alignItemWithTrigger={position === 'item-aligned'}
@@ -86,7 +87,7 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "ui-menu-item relative flex w-full cursor-default items-center gap-2 rounded-md py-2 pr-8 pl-4 text-sm select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-selected:not-data-highlighted:bg-selection [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "ui-menu-item pr-8 pl-4 data-selected:not-data-highlighted:bg-selection w-full",
         className,
       )}
       {...props}

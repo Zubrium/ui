@@ -1,5 +1,6 @@
 'use client'
 
+import { usePortalTheme } from '@/styles/theme'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { cn } from '@/lib/utils'
 
@@ -18,12 +19,12 @@ function PopoverContent({
   ...props
 }: PopoverPrimitive.Popup.Props & Pick<PopoverPrimitive.Positioner.Props, 'align' | 'sideOffset'>) {
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal {...usePortalTheme()}>
       <PopoverPrimitive.Positioner sideOffset={sideOffset} align={align} className="z-(--layer-popover)">
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            'ui-overlay-surface ui-popup-motion w-72 max-w-[calc(100vw-1rem)] rounded-lg p-4 text-popover-foreground outline-hidden',
+            'ui-overlay-surface ui-popup-motion w-72 max-w-[calc(100vw-1rem)] rounded-2xl p-4 text-popover-foreground outline-hidden',
             className,
           )}
           {...props}

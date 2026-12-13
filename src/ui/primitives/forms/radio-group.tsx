@@ -14,7 +14,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
     <RadioPrimitive.Root
       data-slot="radio-group-item"
       className={withStateClassName(
-        'ui-control inline-grid size-4 shrink-0 place-items-center rounded-full text-primary data-checked:border-primary data-checked:bg-selection',
+        'ui-control inline-grid size-(--target-min) shrink-0 place-items-center rounded-full text-primary-foreground data-checked:border-primary data-checked:bg-primary',
         className,
       )}
       {...props}
@@ -23,7 +23,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
         data-slot="radio-group-indicator"
         className="flex items-center justify-center"
       >
-        <CircleIcon aria-hidden className="size-2 fill-current" />
+        <CircleIcon aria-hidden className="size-2.5 fill-current" />
       </RadioPrimitive.Indicator>
     </RadioPrimitive.Root>
   )

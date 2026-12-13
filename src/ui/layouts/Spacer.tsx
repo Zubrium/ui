@@ -1,15 +1,8 @@
 import type { ElementType } from 'react'
 
-const SPACE = {
-  none: '0',
-  xs: 'var(--space-xs)',
-  sm: 'var(--space-sm)',
-  md: 'var(--space-md)',
-  lg: 'var(--space-lg)',
-  xl: 'var(--space-xl)',
-  xxl: 'var(--space-2xl)',
-  header: 'var(--header-spacer)',
-} as const
+import { SPACE as scale } from './spacing'
+
+const SPACE = { ...scale, xxl: 'var(--space-2xl)', header: 'var(--header-spacer-height)' } as const
 
 export type SpacerSize = keyof typeof SPACE
 

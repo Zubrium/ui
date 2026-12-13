@@ -1,5 +1,6 @@
 'use client'
 
+import { ru } from 'react-day-picker/locale'
 import * as React from 'react'
 import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react'
 import { DayPicker, getDefaultClassNames, type DayButton } from 'react-day-picker'
@@ -22,9 +23,10 @@ function Calendar({
 
   return (
     <DayPicker
+      locale={ru}
       showOutsideDays={showOutsideDays}
       className={cn(
-        'group/calendar rounded-xl border border-border bg-card p-3 [--cell-size:2.25rem] [[data-slot=card-content]_&]:border-transparent [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:border-transparent [[data-slot=popover-content]_&]:bg-transparent',
+        'group/calendar ui-card-surface rounded-2xl p-3 [--cell-size:var(--day-size)] [[data-slot=popover-content]_&]:shadow-none [[data-slot=popover-content]_&]:bg-none [[data-slot=card-content]_&]:shadow-none [[data-slot=card-content]_&]:bg-none [[data-slot=card-content]_&]:border-transparent [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:border-transparent [[data-slot=popover-content]_&]:bg-transparent',
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
         className,
@@ -53,10 +55,10 @@ function Calendar({
         week: cn('mt-2 flex w-full', defaultClassNames.week),
         week_number_header: cn('w-(--cell-size) select-none', defaultClassNames.week_number_header),
         week_number: cn('select-none text-[0.8rem] text-muted-foreground', defaultClassNames.week_number),
-        day: cn('group/day relative aspect-square h-full w-full select-none p-0 text-center [&:first-child[data-selected=true]_button]:rounded-l-md [&:last-child[data-selected=true]_button]:rounded-r-md', defaultClassNames.day),
-        range_start: cn('rounded-l-md bg-selection', defaultClassNames.range_start),
+        day: cn('group/day relative aspect-square h-full w-full select-none p-0 text-center [&:first-child[data-selected=true]_button]:rounded-l-full [&:last-child[data-selected=true]_button]:rounded-r-full', defaultClassNames.day),
+        range_start: cn('rounded-l-full bg-selection', defaultClassNames.range_start),
         range_middle: cn('rounded-none', defaultClassNames.range_middle),
-        range_end: cn('rounded-r-md bg-selection', defaultClassNames.range_end),
+        range_end: cn('rounded-r-full bg-selection', defaultClassNames.range_end),
         today: cn('rounded-md bg-selection text-accent-link data-[selected=true]:rounded-none', defaultClassNames.today),
         outside: cn('text-muted-foreground aria-selected:text-muted-foreground', defaultClassNames.outside),
         disabled: cn('text-muted-foreground opacity-50', defaultClassNames.disabled),
@@ -101,7 +103,7 @@ function CalendarDayButton({ className, day, modifiers, ...props }: React.Compon
       data-range-end={modifiers.range_end}
       data-range-middle={modifiers.range_middle}
       className={cn(
-        'relative flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 leading-none font-normal focus-visible:z-10 data-[range-end=true]:rounded-md data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-selection data-[range-middle=true]:text-foreground data-[range-middle=true]:hover:bg-selection-hover data-[range-start=true]:rounded-md data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground [&>span]:text-xs [&>span]:opacity-70',
+        'relative flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 leading-none font-normal focus-visible:z-10 data-[range-end=true]:rounded-full data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-selection data-[range-middle=true]:text-foreground data-[range-middle=true]:hover:bg-selection-hover data-[range-start=true]:rounded-full data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:ui-raised data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground [&>span]:text-xs [&>span]:opacity-70',
         defaultClassNames.day,
         className,
       )}

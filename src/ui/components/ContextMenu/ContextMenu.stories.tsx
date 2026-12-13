@@ -23,7 +23,7 @@ export const Default: Story = {
     return (
       <ContextMenu>
         <ContextMenuTrigger className="flex h-[180px] w-[320px] max-w-full items-center justify-center rounded-xl border border-dashed border-input bg-card text-sm text-muted-foreground">
-          ПКМ здесь
+          Правый клик или Shift + F10
         </ContextMenuTrigger>
         <ContextMenuContent className="w-56">
           <ContextMenuGroup>

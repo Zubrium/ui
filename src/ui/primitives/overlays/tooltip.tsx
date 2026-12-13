@@ -1,5 +1,6 @@
 'use client'
 
+import { usePortalTheme } from '@/styles/theme'
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
 import { cn } from '@/lib/utils'
 
@@ -22,12 +23,13 @@ function TooltipContent({
   ...props
 }: TooltipPrimitive.Popup.Props & Pick<TooltipPrimitive.Positioner.Props, 'sideOffset'>) {
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal {...usePortalTheme()}>
       <TooltipPrimitive.Positioner sideOffset={sideOffset} className="z-(--layer-popover)">
         <TooltipPrimitive.Popup
+          role="tooltip"
           data-slot="tooltip-content"
           className={cn(
-            'ui-overlay-surface ui-popup-motion max-w-[min(18rem,calc(100vw-1rem))] rounded-md px-3 py-2 text-xs text-popover-foreground',
+            'ui-overlay-surface ui-popup-motion max-w-[min(18rem,calc(100vw-1rem))] rounded-lg px-4 py-2 text-sm text-popover-foreground',
             className,
           )}
           {...props}

@@ -22,9 +22,9 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   render: () => (
     <div style={{ maxWidth: 320 }}><Stack direction="column" gap="sm">
-      <Label>Платформа</Label>
+      <Label htmlFor="platform">Платформа</Label>
       <Select defaultValue="web">
-        <SelectTrigger>
+        <SelectTrigger id="platform" aria-label="Платформа">
           <SelectValue placeholder="Выберите платформу" />
         </SelectTrigger>
         <SelectContent>

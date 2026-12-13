@@ -8,7 +8,7 @@ function Collapsible({ ...props }: CollapsiblePrimitive.Root.Props) {
 }
 
 function CollapsibleTrigger({ className, ...props }: CollapsiblePrimitive.Trigger.Props) {
-  return <CollapsiblePrimitive.Trigger data-slot="collapsible-trigger" className={withStateClassName('ui-focus rounded-md', className)} {...props} />
+  return <CollapsiblePrimitive.Trigger data-slot="collapsible-trigger" className={withStateClassName('ui-focus ui-interactive rounded-full px-4 py-2 hover:bg-control-hover data-open:ui-raised', className)} {...props} />
 }
 
 function CollapsibleContent({ ...props }: CollapsiblePrimitive.Panel.Props) {

@@ -34,7 +34,7 @@ function ChartContainer({
         data-slot="chart"
         data-chart={chartId}
         className={cn(
-          "flex aspect-video min-w-0 justify-center rounded-xl border border-border bg-card p-3 text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line]:stroke-chart-grid [&_.recharts-curve.recharts-tooltip-cursor]:stroke-chart-grid [&_.recharts-dot]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_line]:stroke-chart-grid [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-selection [&_.recharts-reference-line_line]:stroke-chart-grid [&_.recharts-sector]:outline-hidden [&_.recharts-surface]:outline-hidden",
+          "flex aspect-video min-w-0 justify-center ui-card-surface rounded-2xl p-3 text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground! [&_.recharts-cartesian-grid_line]:stroke-chart-grid [&_.recharts-curve.recharts-tooltip-cursor]:stroke-chart-grid [&_.recharts-dot]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_line]:stroke-chart-grid [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-selection [&_.recharts-reference-line_line]:stroke-chart-grid [&_.recharts-sector]:outline-hidden [&_.recharts-surface:focus-visible]:outline-ring",
           className,
         )}
         {...props}
@@ -49,34 +49,13 @@ function ChartContainer({
 function ChartStyle({ id, config }: { id: string; config: ChartConfig }) {
   const entries = Object.entries(config).filter(([, value]) => value.color || value.theme)
   if (!entries.length) return null
-  const selector = `[data-chart=${JSON.stringify(id)}]`
-
-  return (
-    <style
-      dangerouslySetInnerHTML={{
-        __html: `
-${selector} {
-${entries
-  .map(([key, item]) => {
-    const color = item.color ?? item.theme?.light
-    return color ? `  --color-${key}: ${color};` : null
+  const rules = entries.map(([key, item]) => {
+    const light = item.color ?? item.theme?.light
+    const dark = item.theme?.dark ?? item.color
+    if (!light || !dark || !/^[\w-]+$/.test(key) || /[{};<>]/.test(light + dark)) return ''
+    return `--color-${key}: ${light === dark ? light : `light-dark(${light}, ${dark})`};`
   })
-  .filter(Boolean)
-  .join('\n')}
-}
-.dark ${selector}, [data-theme="dark"] ${selector} {
-${entries
-  .map(([key, item]) => {
-    const color = item.theme?.dark ?? item.color
-    return color ? `  --color-${key}: ${color};` : null
-  })
-  .filter(Boolean)
-  .join('\n')}
-}
-`,
-      }}
-    />
-  )
+  return <style>{`[data-chart=${JSON.stringify(id)}] { ${rules.join(' ')} }`}</style>
 }
 
 const ChartTooltip = Recharts.Tooltip

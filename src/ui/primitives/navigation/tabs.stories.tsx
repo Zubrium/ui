@@ -24,23 +24,23 @@ export const Default: Story = {
             <CardTitle>Обзор</CardTitle>
             <CardDescription>Базовая информация о UI kit.</CardDescription>
           </CardHeader>
-          <CardContent>Storybook заменяет Histoire и даёт единый каталог компонентов.</CardContent>
+          <CardContent>Переключайте режим и палитру в панели Storybook.</CardContent>
         </Card>
       </TabsContent>
       <TabsContent value="tokens">
         <Card>
           <CardHeader>
             <CardTitle>Токены</CardTitle>
-            <CardDescription>Отступы используют шкалу 4/8/16/24/32.</CardDescription>
+            <CardDescription>Отступы используют шкалу 4, 8, 16, 24 и 40 пикселей.</CardDescription>
           </CardHeader>
-          <CardContent>Цвета и типографика берутся из `tokens.css`.</CardContent>
+          <CardContent>Цвет и типографику задаёт файл tokens.css.</CardContent>
         </Card>
       </TabsContent>
       <TabsContent value="components">
         <Card>
           <CardHeader>
             <CardTitle>Компоненты</CardTitle>
-            <CardDescription>Новые primitives добавлены в каталог.</CardDescription>
+            <CardDescription>Откройте нужную группу в каталоге.</CardDescription>
           </CardHeader>
           <CardContent>Dialog, Select, Tabs, Tooltip, Toast, Table, Skeleton и другие.</CardContent>
         </Card>

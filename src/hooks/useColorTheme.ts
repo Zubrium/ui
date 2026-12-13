@@ -17,8 +17,8 @@ function getInitialTheme(): ColorTheme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 }
 
-export function useColorTheme() {
-  const [theme, setTheme] = useState<ColorTheme>(getInitialTheme)
+export function useColorTheme(initialTheme?: ColorTheme) {
+  const [theme, setTheme] = useState<ColorTheme>(initialTheme ?? getInitialTheme)
 
   useEffect(() => {
     const root = document.documentElement

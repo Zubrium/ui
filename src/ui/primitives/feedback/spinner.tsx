@@ -11,7 +11,7 @@ function Spinner({ className, label, ...props }: Omit<ComponentProps<'span'>, 'c
       role={label ? 'status' : undefined}
       aria-hidden={label ? undefined : true}
     >
-      <LoaderCircleIcon aria-hidden className="size-full animate-spin motion-reduce:animate-none" />
+      <LoaderCircleIcon aria-hidden className="size-full motion-safe:animate-spin" />
       {label && <span className="sr-only">{label}</span>}
     </span>
   )

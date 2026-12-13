@@ -3,7 +3,7 @@ html {
 }
 
 /* Consumer overrides used to check token inheritance, including portals. */
-:root[data-palette='custom'] {
+:is(:root, [data-ui-scope])[data-palette='custom'] {
   --color-accent: #186557;
   --color-accent-hover: #115446;
   --color-accent-text: #15574b;
@@ -15,7 +15,7 @@ html {
   --surface-overlay: #f0fff8;
 }
 
-:root[data-palette='custom'][data-theme='dark'] {
+:is(:root, [data-ui-scope])[data-palette='custom'][data-theme='dark'] {
   --color-accent: #9adac8;
   --color-accent-hover: #baebde;
   --color-accent-text: #a7e2d5;

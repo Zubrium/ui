@@ -126,3 +126,4 @@ export { NavPanel, getNavPanelPresetSizes, defaultNavPanelStyles, type Item, typ
 export { ThemeToggle, type ThemeToggleProps } from './ui/components/ThemeToggle/index'
 
 export type { ShowcaseItem, ShowcaseFact, ShowcaseKind } from './lib/showcase'
+export { ThemeScope, primaryTokens, usePortalTheme, type ThemeScopeProps, type ThemeTokens, type Primary } from './styles/theme'

@@ -47,7 +47,7 @@ function BreadcrumbLink({
     defaultTagName: "a",
     props: mergeProps<"a">(
       {
-        className: cn("ui-focus rounded-sm transition-colors duration-(--duration-fast) hover:text-accent-link hover:underline underline-offset-4", className),
+        className: cn("ui-focus ui-interactive inline-flex min-h-(--control-sm) items-center rounded-full px-3 hover:bg-card hover:ui-raised hover:text-accent-link", className),
       },
       props
     ),

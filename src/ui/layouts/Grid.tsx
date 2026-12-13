@@ -6,14 +6,10 @@ import type { CSSProperties, ElementType, ReactNode } from 'react'
 import type { Space } from './Stack'
 import { cn } from '@/lib/utils'
 
-const SPACE = {
-  none: '0',
-  xs: 'var(--space-xs)',
-  sm: 'var(--space-sm)',
-  md: 'var(--space-md)',
-  lg: 'var(--space-lg)',
-  xl: 'var(--space-xl)',
-} as const
+import { SPACE } from './spacing'
+import { BREAKPOINTS } from '@/styles/breakpoints'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { layoutsEqual, readStoredLayout, writeStoredLayout } from './panels'
 
 type MinColumnWidth = 'sm' | 'md' | 'lg'
 type Align = 'start' | 'center' | 'end' | 'stretch'
@@ -54,43 +50,6 @@ export interface GridProps {
 const ALIGN = { start: 'start', center: 'center', end: 'end', stretch: 'stretch' } as const
 const MIN = { sm: '16rem', md: '20rem', lg: '24rem' } as const
 
-function useMediaMaxWidth(query: string | null): boolean {
-  const subscribe = React.useCallback((onChange: () => void) => {
-    if (!query || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {}
-    const mql = window.matchMedia(query)
-    mql.addEventListener('change', onChange)
-    return () => mql.removeEventListener('change', onChange)
-  }, [query])
-  return React.useSyncExternalStore(
-    subscribe,
-    () => (query && typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false),
-    () => false,
-  )
-}
-
-function readStoredLayout(storageKey: string | undefined): Layout | undefined {
-  if (!storageKey || typeof window === 'undefined') return undefined
-  try {
-    const raw = localStorage.getItem(`onix-layout:${storageKey}`)
-    if (!raw) return undefined
-    const parsed = JSON.parse(raw) as unknown
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return undefined
-    return parsed as Layout
-  } catch { return undefined }
-}
-function writeStoredLayout(storageKey: string | undefined, layout: Layout) {
-  if (!storageKey || typeof window === 'undefined') return
-  try { localStorage.setItem(`onix-layout:${storageKey}`, JSON.stringify(layout)) } catch { /* ignore */ }
-}
-function layoutsEqual(a: Layout | undefined, b: Layout | undefined): boolean {
-  if (a === b) return true
-  if (!a || !b) return false
-  const ak = Object.keys(a)
-  const bk = Object.keys(b)
-  if (ak.length !== bk.length) return false
-  return ak.every((k) => Math.abs((a[k] ?? 0) - (b[k] ?? 0)) < 0.01)
-}
-
 const GridItemMarker = ({ children }: GridItemProps) => <>{children}</>
 GridItemMarker.displayName = 'GridItem'
 function isItemElement(child: React.ReactNode): child is React.ReactElement<GridItemProps> {
@@ -102,7 +61,7 @@ function GridHandle({ variant = 'line', disabled, className }: { variant?: Handl
     <Separator
       disabled={disabled}
       className={cn(
-        'group relative flex shrink-0 items-center justify-center bg-border outline-none data-[separator=hover]:bg-primary/40 data-[separator=active]:bg-primary/60',
+        'group relative flex shrink-0 items-center justify-center bg-input ui-focus data-[separator=hover]:bg-primary/40 data-[separator=active]:bg-primary/60',
         'h-full w-px cursor-col-resize',
         'after:absolute after:inset-y-0 after:-inset-x-1 after:content-[""]',
         disabled && 'pointer-events-none opacity-50',
@@ -110,7 +69,7 @@ function GridHandle({ variant = 'line', disabled, className }: { variant?: Handl
       )}
     >
       {variant === 'grip' ? (
-        <div className="z-10 flex h-4 w-3 items-center justify-center rounded-sm border bg-border">
+        <div className="z-10 flex h-4 w-3 items-center justify-center rounded-full border bg-card shadow-(--shadow-sm)">
           <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" className="text-muted-foreground" aria-hidden="true">
             <circle cx="2" cy="2" r="1" /><circle cx="6" cy="2" r="1" /><circle cx="2" cy="5" r="1" /><circle cx="6" cy="5" r="1" /><circle cx="2" cy="8" r="1" /><circle cx="6" cy="8" r="1" />
           </svg>
@@ -140,8 +99,8 @@ function GridRoot({
 }: GridProps) {
   const groupRef = useGroupRef()
   const lastAppliedRef = React.useRef<Layout | undefined>(undefined)
-  const isNarrowAutoFit = useMediaMaxWidth(minColumnWidth ? `(max-width: ${minColumnWidth === 'sm' ? 640 : minColumnWidth === 'md' ? 768 : 960}px)` : null)
-  const isNarrowFixed = useMediaMaxWidth('(max-width: 768px)')
+  const isNarrowAutoFit = useMediaQuery(minColumnWidth ? `(max-width: ${minColumnWidth === 'lg' ? BREAKPOINTS.grid : BREAKPOINTS[minColumnWidth]})` : null)
+  const isNarrowFixed = useMediaQuery(`(max-width: ${BREAKPOINTS.md})`)
 
   const canResize = resizable && !minColumnWidth && columns > 1 && !isNarrowFixed
   const collapsed = (!minColumnWidth && columns > 1 && isNarrowFixed) || (!!minColumnWidth && isNarrowAutoFit)

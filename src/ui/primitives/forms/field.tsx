@@ -9,8 +9,8 @@ function FieldLabel({ className, ...props }: FieldPrimitive.Label.Props) {
   return <FieldPrimitive.Label data-slot="field-label" className={withStateClassName('text-sm font-medium data-disabled:opacity-50', className)} {...props} />
 }
 
-function FieldControl(props: FieldPrimitive.Control.Props) {
-  return <FieldPrimitive.Control data-slot="field-control" {...props} />
+function FieldControl({ className, ...props }: FieldPrimitive.Control.Props) {
+  return <FieldPrimitive.Control data-slot="field-control" className={withStateClassName("ui-entry h-(--control-md)", className)} {...props} />
 }
 
 function FieldDescription({ className, ...props }: FieldPrimitive.Description.Props) {

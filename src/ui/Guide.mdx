@@ -1,0 +1,73 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Foundations/Guide" />
+
+# Zubrium UI Kit
+
+В основе системы лежит NavPanel. Его внешний контур задаёт границу группы, а светлая кромка и мягкая тень выделяют выбранное действие. Вкладки используют ту же пару поверхностей. Поля ввода отличаются внутренней тенью, чтобы их было легко узнать рядом с кнопкой.
+
+## Как выбрать тему
+
+В меню **Theme** переключайте освещение. В **Palette** выберите нейтральную палитру, янтарную ONIX или зелёную Custom tokens. **Foundations → Themes → Studio** показывает два режима рядом и позволяет менять цвет, контрастный текст, наведение и радиус через Controls. В **States** собраны недоступные, ошибочные, частично выбранные и доступные только для чтения элементы.
+
+```tsx
+import { Button, ThemeScope, primaryTokens } from '@onix/ui-kit'
+import '@onix/ui-kit/styles.css'
+
+const ocean = {
+  fill: '#214f98', foreground: '#fff', text: '#173e7a',
+  hover: '#173e7a', active: '#102d59',
+}
+
+<ThemeScope mode="light" primary={ocean} tokens={{ '--radius-control': '18px' }}>
+  <Button>Сохранить</Button>
+  <Button style={primaryTokens({
+    fill: '#176451', foreground: '#fff', text: '#104a3d', hover: '#125140',
+  })}>Опубликовать</Button>
+</ThemeScope>
+```
+
+Оборачивайте в ThemeScope весь диалог вместе с триггером. Меню и диалоги получают режим, палитру и токены через React-контекст даже при рендеринге в портале. Для собственных порталов перенесите атрибуты из usePortalTheme на корень содержимого. Фон локального раздела задайте через класс bg-background на его контейнере.
+
+## Уровни настройки
+
+| Область | Способ настройки |
+| --- | --- |
+| Документ | Атрибуты data-theme и data-palette на html |
+| Раздел | ThemeScope с mode, palette, primary и tokens |
+| Тип компонента | CSS по data-slot |
+| Экземпляр | className, style или отдельный ThemeScope |
+| Часть компонента | Вложенный селектор data-slot, например switch-thumb |
+| Состояние | :hover, :focus-visible, :active, aria-selected, aria-invalid или data-checked |
+
+```css
+[data-slot="button"][data-variant="default"] {
+  --color-accent-hover: var(--color-info);
+  --color-on-accent: var(--surface-raised);
+}
+
+.publish[data-slot="switch"][data-checked] [data-slot="switch-thumb"] {
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-inset-top);
+}
+```
+
+## Шкалы
+
+| Назначение | Токены |
+| --- | --- |
+| Geist, подписи и заголовки | --type-compact, --type-control, --font-size-body, --font-size-title, --font-size-section |
+| Интервалы | --space-xs, --space-sm, --space-md, --space-lg, --space-xl, --space-inset |
+| Размеры | --control-xs, --control-sm, --control-md, --control-lg, --target-min |
+| Контур | --radius-control, --radius-panel, --stroke-panel-gradient |
+| Глубина | --shadow-pressed, --shadow-floating, --shadow-card, --shadow-capsule |
+| Движение | --duration-fast, --duration-base, --duration-capsule, --ease-out |
+
+## Проверка взаимодействий
+
+- **Tab и Shift+Tab** перемещают фокус. **Space** переключает Switch и Checkbox. Стрелки меняют значение Slider и выбор RadioGroup.
+- **Tabs** перемещает фокус стрелками. **Enter** активирует вкладку. **Shift+F10** открывает ContextMenu на области вызова.
+- **Escape** закрывает всплывающий слой. В **Dialog → With Select** проверьте возврат фокуса после закрытия вложенного списка.
+- Для графиков задавайте цвета обеих тем в ChartConfig. Отдельно проверяйте различимость рядов и поясняющие подписи.
+- Проверяйте пользовательские цвета во всех состояниях. Обычному тексту нужен контраст 4,5 к 1, крупному тексту и значимым границам элементов управления требуется 3 к 1.
+- Включите системное ограничение движения. Индикаторы загрузки должны сохранять доступное название даже при остановленной анимации.

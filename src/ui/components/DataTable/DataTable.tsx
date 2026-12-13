@@ -85,14 +85,14 @@ function DataTable<TData, TValue>({
   return (
     <div className={cn('w-full min-w-0', className)} data-slot="data-table">
       {(searchCol || showColumnVisibility) && (
-        <div className="flex items-center gap-2 py-4">
+        <div className="flex flex-wrap items-center gap-3 py-4">
           {searchCol ? (
             <Input
               aria-label={searchPlaceholder}
               placeholder={searchPlaceholder}
               value={(searchCol.getFilterValue() as string) ?? ''}
               onChange={(event) => searchCol.setFilterValue(event.target.value)}
-              className="max-w-sm"
+              className="min-w-40 max-w-sm flex-1"
             />
           ) : <div />}
           {showColumnVisibility ? (
@@ -124,7 +124,10 @@ function DataTable<TData, TValue>({
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
+                <TableHead key={header.id}
+                  aria-sort={header.column.getIsSorted() === 'asc' ? 'ascending' :
+                    header.column.getIsSorted() === 'desc' ? 'descending' : undefined}
+                >
                   {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                 </TableHead>
               ))}
@@ -142,7 +145,7 @@ function DataTable<TData, TValue>({
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center">
+              <TableCell colSpan={Math.max(1, table.getVisibleLeafColumns().length)} className="h-24 text-center">
                 {emptyText}
               </TableCell>
             </TableRow>
@@ -151,7 +154,7 @@ function DataTable<TData, TValue>({
       </Table>
       {showPagination ? (
         <div className="flex flex-wrap items-center justify-end gap-2 py-4">
-          <div className="flex-1 text-sm text-muted-foreground">
+          <div role="status" className="min-w-40 flex-1 text-sm text-muted-foreground">
             {table.getFilteredSelectedRowModel().rows.length} из {table.getFilteredRowModel().rows.length} строк выбрано.
           </div>
           <div className="space-x-2">

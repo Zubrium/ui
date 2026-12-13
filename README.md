@@ -50,7 +50,7 @@ Storybook 10 требует Node 22+. Для GitHub Pages используетс
 
 В **Foundations → Surfaces** можно сравнить NavPanel, карточки, поля, кнопки и диалог. Переключатели **Theme** и **Palette** работают независимо. **Custom tokens** показывает пример переопределения цветов, в том числе у открытого диалога.
 
-Поля и переключатели используют плоские поверхности с контуром и явным фокусом. Карточки используют лёгкую тень и блик по кромке. Меню, диалоги и уведомления используют более заметную тень. Порядок всплывающих панелей задают `--layer-modal`, `--layer-popover` и `--layer-toast`.
+Поля используют внутреннюю тень, а переключатели и кнопки выделены светлой кромкой. Фокус обозначен контрастным контуром. Карточки используют лёгкую тень и блик по кромке. Меню, диалоги и уведомления используют более заметную тень. Порядок всплывающих панелей задают `--layer-modal`, `--layer-popover` и `--layer-toast`.
 
 ## Потребители
 
@@ -93,4 +93,34 @@ import { uiKitColorPlugin } from '@onix/ui-kit/eslint'
 }
 ```
 
-Установите `data-palette="studio"`. Для тёмного режима задайте отдельные значения в `:root[data-palette='studio'][data-theme='dark']`. Меняйте акцент вместе с `--color-on-accent` для контраста текста на кнопках. Карточки и диалоги используют `--color-highlight`, `--color-shadow`, `--stroke-surface-gradient`, `--shadow-card` и `--shadow-overlay`. Навигация использует отдельные токены `--stroke-panel-gradient` и `--shadow-capsule`. Полный список находится в `src/styles/tokens.css`.
+Установите `data-palette="studio"`. Для тёмного режима задайте отдельные значения в `:root[data-palette='studio'][data-theme='dark']`. Меняйте акцент вместе с `--color-on-accent` для контраста текста на кнопках. Карточки, навигация и диалоги используют общий контур `--stroke-panel-gradient`. Глубину задают `--shadow-card` и `--shadow-capsule`. Полный список находится в `src/styles/tokens.css`.
+
+## Локальные темы и несколько основных цветов
+
+[Руководство Storybook](src/ui/Guide.mdx) описывает шкалы, клавиатурное управление и настройку состояний. Откройте **Foundations → Themes → Studio** для сравнения двух режимов и **States** для проверки полей.
+
+```tsx
+import { Button, ThemeScope, primaryTokens } from '@onix/ui-kit'
+
+const primary = { fill: '#214f98', foreground: '#ffffff', text: '#173e7a', hover: '#173e7a' }
+const publish = { fill: '#176451', foreground: '#ffffff', text: '#104a3d', active: '#103c32' }
+
+<ThemeScope mode="light" primary={primary} tokens={{ '--radius-control': '18px' }}>
+  <Button>Сохранить</Button>
+  <Button style={primaryTokens(publish)}>Опубликовать</Button>
+</ThemeScope>
+```
+
+Для именованной палитры используйте селектор `:is(:root, [data-ui-scope])[data-palette="studio"]`. Указывайте режим вместе с палитрой при локальной смене освещения. ThemeScope переносит токены в порталы. Стили, заданные только на кнопке открытия, действуют внутри самой кнопки.
+
+## Браузерная проверка
+
+Нужны Node 22.12+ и установленный Chrome. Сначала выполните `npm run build-storybook`. Скрипт сам запускает локальный сервер. Каждый снимок сохраняется в `output/playwright/`.
+
+```bash
+npm run test:browser
+npm run test:browser -- --full
+STORY_FILTER=navpanel npm run test:browser -- --full --reference
+```
+
+Быстрая проверка открывает все истории при ширине 375 px в двух режимах. Полная добавляет 768 и 1440 px, ONIX и Custom. Скрипт проверяет ширину документа, клавиатурные сценарии, состояния кнопок и запускает axe на мобильном размере. Флаг `--reference` сравнивает NavPanel с опубликованным Storybook в нейтральной палитре с допуском в один уровень на канал. Для этой проверки нужен доступ к GitHub Pages. Автоматические тесты дополняют ручную проверку фокуса, контраста и работы со скринридером.

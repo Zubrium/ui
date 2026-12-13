@@ -7,7 +7,7 @@ export type PositionLayer = 'base' | 'navigation' | 'cookie' | 'overlay'
 const INSET: Record<PositionInset, string | undefined> = {
   none: '0px',
   auto: 'auto',
-  headerTop: 'var(--header-top)',
+  headerTop: 'var(--header-top, var(--header-fixed-top))',
   pageInline: 'var(--page-inline)',
 }
 
@@ -15,7 +15,7 @@ const Z: Record<PositionLayer, string | number> = {
   base: 'auto',
   navigation: 'var(--layer-navigation)',
   cookie: 'var(--layer-cookie-notice)',
-  overlay: 1000,
+  overlay: 'var(--layer-modal)',
 }
 
 export interface PositionProps {

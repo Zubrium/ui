@@ -8,8 +8,8 @@ const PADDING: Record<SectionPadding, string> = {
   none: '0',
   sm: 'var(--space-lg)',
   md: 'var(--space-xl)',
-  lg: 'var(--space-2xl)',
-  xl: 'var(--space-3xl)',
+  lg: 'var(--section-gap)',
+  xl: 'var(--section-gap-lg)',
 }
 
 const TONE: Record<SectionTone, string> = {

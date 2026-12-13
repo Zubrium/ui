@@ -1,3 +1,4 @@
+import { usePortalTheme } from '@/styles/theme'
 import type { ComponentProps } from 'react'
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog'
 import { cn, withStateClassName } from '@/lib/utils'
@@ -12,7 +13,7 @@ function AlertDialogTrigger(props: AlertDialogPrimitive.Trigger.Props) {
 
 function AlertDialogContent({ className, ...props }: AlertDialogPrimitive.Popup.Props) {
   return (
-    <AlertDialogPrimitive.Portal>
+    <AlertDialogPrimitive.Portal {...usePortalTheme()}>
       <DialogOverlay data-slot="alert-dialog-overlay" />
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"

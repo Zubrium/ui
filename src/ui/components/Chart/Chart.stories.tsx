@@ -31,7 +31,7 @@ export const BarChartDemo: Story = {
   render: () => (
     <Card className="max-w-3xl">
       <CardHeader>
-        <CardTitle>Bar Chart</CardTitle>
+        <CardTitle>Загрузка по месяцам</CardTitle>
         <CardDescription>Январь — Июнь 2026</CardDescription>
       </CardHeader>
       <CardContent>

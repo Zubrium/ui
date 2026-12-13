@@ -41,14 +41,14 @@ function SliderTrack({ className, ...props }: SliderPrimitive.Track.Props) {
 }
 
 function SliderIndicator({ className, ...props }: SliderPrimitive.Indicator.Props) {
-  return <SliderPrimitive.Indicator data-slot="slider-indicator" className={withStateClassName('rounded-full bg-primary', className)} {...props} />
+  return <SliderPrimitive.Indicator data-slot="slider-indicator" className={withStateClassName('h-full rounded-full bg-primary data-[orientation=vertical]:w-full', className)} {...props} />
 }
 
 function SliderThumb({ className, ...props }: SliderPrimitive.Thumb.Props) {
   return (
     <SliderPrimitive.Thumb
       data-slot="slider-thumb"
-      className={withStateClassName('size-5 rounded-full border border-input bg-card has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-(--focus-offset) has-[:focus-visible]:outline-ring', className)}
+      className={withStateClassName('ui-raised size-(--target-min) rounded-full border border-input bg-card has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-(--focus-offset) has-[:focus-visible]:outline-ring', className)}
       {...props}
     />
   )

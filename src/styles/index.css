@@ -107,16 +107,16 @@
 
 @utility ui-card-surface {
     border: var(--border-width) solid transparent;
-    background: linear-gradient(var(--surface-raised), var(--surface-raised)) padding-box,
-        var(--stroke-surface-gradient) border-box;
+    background: linear-gradient(var(--surface), var(--surface)) padding-box,
+        var(--stroke-panel-gradient) border-box;
     box-shadow: var(--shadow-edge), var(--shadow-card);
 }
 
 @utility ui-overlay-surface {
     border: var(--border-width) solid transparent;
     background: linear-gradient(var(--surface-overlay), var(--surface-overlay)) padding-box,
-        var(--stroke-surface-gradient) border-box;
-    box-shadow: var(--shadow-edge), var(--shadow-overlay);
+        var(--stroke-panel-gradient) border-box;
+    box-shadow: var(--shadow-edge), var(--shadow-capsule);
 }
 
 @utility ui-focus {
@@ -127,9 +127,9 @@
 }
 
 @utility ui-control {
-    @apply ui-focus border border-input bg-control transition-colors duration-(--duration-fast);
+    @apply ui-focus border border-input bg-control ui-interactive;
 
-    &:where(:hover:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+    &:where(:hover:not(:disabled, [data-disabled], [aria-disabled=true], [data-checked], [data-indeterminate], [readonly], [aria-invalid=true], [data-invalid])) {
         background-color: var(--surface-control-hover);
     }
 
@@ -149,10 +149,26 @@
         data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95;
 }
 
+@utility ui-dismiss {
+    @apply ui-focus ui-interactive inline-flex size-(--control-sm) items-center justify-center
+        rounded-full text-muted-foreground hover:bg-surface-hover hover:text-foreground;
+}
+
 @utility ui-menu-item {
+    @apply relative flex cursor-default items-center gap-2 rounded-md py-2 text-sm select-none
+        data-disabled:pointer-events-none data-disabled:opacity-50 data-[inset]:pl-8
+        data-[variant=destructive]:text-destructive;
+
+    & svg {
+        pointer-events: none;
+        flex-shrink: 0;
+        &:not([class*="size-"]) { @apply size-4; }
+    }
     @apply outline-hidden transition-colors duration-(--duration-fast);
 
+    min-height: var(--control-sm);
     &[data-highlighted] {
+        box-shadow: var(--shadow-floating);
         background-color: var(--surface-accent-hover);
         color: var(--color-text);
     }
@@ -218,5 +234,77 @@
     }
     html {
         @apply font-sans;
+    }
+}
+
+@utility ui-interactive {
+    letter-spacing: var(--tracking-control);
+    transition-property: var(--transition-interactive);
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
+    &:where(button:enabled, a[href]):active { scale: var(--press-scale); }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        &:where(button:enabled, a[href]):hover:not(:active) { translate: 0 calc(-1 * var(--header-hover-lift)); }
+    }
+}
+
+@utility ui-raised {
+    box-shadow: var(--shadow-floating);
+    &:enabled:active { box-shadow: var(--shadow-pressed); }
+}
+
+@utility ui-entry {
+    @apply ui-control w-full min-w-0 px-4 py-2 text-base placeholder:text-muted-foreground md:text-sm;
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-pressed);
+    &:focus-visible:not([aria-invalid=true], [data-invalid]) {
+        background-color: var(--surface-raised);
+        border-color: var(--color-focus);
+        box-shadow: var(--shadow-floating);
+    }
+}
+
+@keyframes ui-sheen {
+    50% { opacity: .48; }
+}
+
+@layer components {
+    [data-ui-scope] { color: var(--color-text); }
+    :where([data-slot="field-description"], [data-slot="field-error"], [data-slot="card-description"]) {
+        overflow-wrap: anywhere;
+    }
+    [data-slot="progress-value"], [data-slot="slider-value"] { font-variant-numeric: tabular-nums; }
+    [data-slot="collapsible-content"] {
+        height: var(--collapsible-panel-height);
+        overflow: clip;
+        transition: height var(--duration-base) var(--ease-out), opacity var(--duration-fast);
+    }
+    [data-slot="collapsible-content"]:is([data-starting-style], [data-ending-style]) {
+        height: 0;
+        opacity: 0;
+    }
+    [data-slot="button"][aria-busy=true] { cursor: progress; }
+    [data-slot="chart"] .recharts-surface:focus-visible {
+        outline: var(--focus-width) solid var(--color-focus);
+    }
+    @media (pointer: coarse) {
+        :where([data-slot="button"], [data-slot="select-trigger"], [data-slot="tabs-trigger"], [data-slot="input"]) {
+            min-height: var(--control-md);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :where([data-slot], [data-slot] *, [data-part], [data-part] *) {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+@media (forced-colors: active) {
+    [data-slot]:is([aria-selected=true], [data-checked], [aria-pressed=true]) {
+        outline: var(--focus-width) solid Highlight;
+        outline-offset: calc(-1 * var(--focus-width));
     }
 }
