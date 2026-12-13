@@ -48,7 +48,7 @@ Storybook 10 требует Node 22+. Для GitHub Pages используетс
 | Feedback | Alert, Progress, Skeleton, Spinner, Toast |
 | Display | Badge, Card, Collapsible, Separator, Table |
 
-В **Foundations → Surfaces** можно сравнить NavPanel, карточки, поля, кнопки и диалог. Переключатели **Theme** и **Palette** работают независимо. **Custom tokens** показывает пример переопределения цветов, в том числе у открытого диалога.
+В **Foundations → Material Studio → Editor** можно сравнить NavPanel, карточки, поля, кнопки и диалог. Переключатели **Theme** и **Palette** работают независимо. **Custom tokens** показывает пример переопределения цветов, в том числе у открытого диалога.
 
 Поля используют внутреннюю тень, а переключатели и кнопки выделены светлой кромкой. Фокус обозначен контрастным контуром. Карточки используют лёгкую тень и блик по кромке. Меню, диалоги и уведомления используют более заметную тень. Порядок всплывающих панелей задают `--layer-modal`, `--layer-popover` и `--layer-toast`.
 
@@ -93,11 +93,11 @@ import { uiKitColorPlugin } from '@onix/ui-kit/eslint'
 }
 ```
 
-Установите `data-palette="studio"`. Для тёмного режима задайте отдельные значения в `:root[data-palette='studio'][data-theme='dark']`. Меняйте акцент вместе с `--color-on-accent` для контраста текста на кнопках. Карточки, навигация и диалоги используют общий контур `--stroke-panel-gradient`. Глубину задают `--shadow-card` и `--shadow-capsule`. Полный список находится в `src/styles/tokens.css`.
+Установите `data-palette="studio"`. Для тёмного режима задайте отдельные значения в `:root[data-palette='studio'][data-theme='dark']`. Меняйте акцент вместе с `--color-on-accent` для контраста текста на кнопках. Глубину поверхностей задают токены `--rim`, `--shadow-capsule` и `--shadow-moving` в `src/styles/relief.css`.
 
 ## Локальные темы и несколько основных цветов
 
-[Руководство Storybook](src/ui/Guide.mdx) описывает шкалы, клавиатурное управление и настройку состояний. Откройте **Foundations → Themes → Studio** для сравнения двух режимов и **States** для проверки полей.
+[Руководство Storybook](src/ui/Guide.mdx) описывает шкалы, клавиатурное управление и настройку состояний. Откройте **Foundations → Material Studio → Editor** для настройки материала и **States** для проверки полей.
 
 ```tsx
 import { Button, ThemeScope, primaryTokens } from '@onix/ui-kit'

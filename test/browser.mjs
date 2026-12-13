@@ -34,7 +34,6 @@ const interactions = {
   'primitives-tabs--default': ['ArrowRight', '[role=tab]:nth-child(2)[aria-selected=true]'],
   'primitives-forms-switch--default': ['Space', '[role=switch][aria-checked=false]'],
   'primitives-forms-checkbox--default': ['Space', '[role=checkbox][aria-checked=false]:focus'],
-  'foundations-themes--studio': ['Space', '[data-ui-scope][data-theme=light] [data-slot=popover-content]'],
 }
 for (const { id } of stories) {
   if (id.startsWith('components-sheet--')) interactions[id] = ['Enter', '[role=dialog]']
@@ -122,34 +121,25 @@ async function check(page, { id, width, height, theme, palette }) {
     const css = await readFile(await file.path(), 'utf8')
     if (!css.includes('--glint-strength: 0;') || !css.includes('.alternate')) failures.push([name, 'Incomplete CSS export'])
     await page.getByText('Сравнить', { exact: true }).click()
+    await page.waitForTimeout(500)
+    const finishes = await page.locator('.ms-compare .ms-samples').evaluateAll(samples =>
+      samples.map(row => Array.from(row.querySelectorAll('a[aria-current=page], [role=tab][aria-selected=true]'), element => {
+        const { backgroundColor, color, boxShadow, borderTopWidth } = getComputedStyle(element)
+        return [backgroundColor, color, boxShadow, borderTopWidth]
+      })))
+    for (const pair of finishes) {
+      if (pair.length !== 2 || pair[0].join() !== pair[1].join() ||
+          !pair[0][2].includes('inset') || pair[0][3] !== '0px') {
+        failures.push([name, 'Inconsistent NavPanel and tab material', pair])
+      }
+    }
+    if (finishes.length !== 3 || finishes[0][0]?.[0] === finishes[1][0]?.[0]) failures.push([name, 'Missing tint'])
     await page.screenshot({ path: path('-compare'), fullPage: true })
     await page.getByText('Применить').last().click()
     await sample.locator('[data-slot=select-trigger]').click()
     const matte = await page.getByRole('listbox').evaluate(el => getComputedStyle(el).getPropertyValue('--matte').trim())
     if (matte !== '0.98') failures.push([name, 'Material was lost in portal', matte])
     await page.keyboard.press('Escape')
-  }
-  if (id === 'foundations-materials--comparison-lab') {
-    await page.locator('button[data-accent="amber"]').click()
-    await page.mouse.move(width - 1, height - 1)
-    // NavPanel maintains its own capsule transition, including on color changes.
-    await page.waitForTimeout(500)
-    const finishes = await page.locator('section[data-material]').evaluateAll(rows => rows.map(row =>
-      Array.from(row.querySelectorAll('[data-active=true], a[aria-current=page], [role=tab][aria-selected=true], [data-slot=button][aria-pressed=true]'),
-        element => {
-          const style = getComputedStyle(element)
-          return [style.backgroundColor, style.color, style.boxShadow, style.borderTopWidth]
-        })))
-    for (const controls of finishes) {
-      if (controls.length !== 4 || new Set(controls.map(([fill, ink]) => JSON.stringify([fill, ink]))).size !== 1 ||
-          controls.some(([, , shadow, border]) => border !== '0px' || shadow === 'none') ||
-          controls[1][2] !== controls[2][2] || !controls[1][2].includes('inset') ||
-          controls[0][2] !== controls[3][2] || !controls[0][2].includes('inset') || controls[0][2] === controls[1][2]) {
-        failures.push([name, 'Inconsistent material on selected controls', controls])
-      }
-    }
-    if (finishes.length !== 2 || finishes[0][0][0] === finishes[1][0][0]) failures.push([name, 'Missing tint'])
-    await page.screenshot({ path: path('-amber'), fullPage: true })
   }
   if (id === 'primitives-button--variants') {
     for (const button of await page.getByRole('button').all()) {
@@ -165,7 +155,6 @@ async function check(page, { id, width, height, theme, palette }) {
     const [key, selector] = interactions[id]
     await page.keyboard.press('Tab')
     if (id === 'primitives-forms-radiogroup--default') await page.locator('[role=radio][aria-checked=true]').waitFor()
-    if (id === 'foundations-themes--studio') await page.keyboard.press('Tab')
     if (key) await page.keyboard.press(key)
     if (id === 'primitives-tabs--default') await page.keyboard.press('Enter')
     if (id === 'primitives-forms-radiogroup--default') {

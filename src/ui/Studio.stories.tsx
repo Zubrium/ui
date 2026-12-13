@@ -191,3 +191,26 @@ function Studio() {
 
 export default { title: 'Foundations/Material Studio', parameters: { layout: 'fullscreen' } } satisfies Meta
 export const Editor: StoryObj = { render: () => <Studio /> }
+
+export const States: StoryObj = {
+  render: function States() {
+    const [saved, setSaved] = useState(false)
+    return (
+      <UI.Card className="mx-auto my-6 max-w-md">
+        <UI.CardHeader><UI.CardTitle>Права редактора</UI.CardTitle></UI.CardHeader>
+        <UI.CardContent className="grid gap-5">
+          <UI.Label className="grid gap-2">Проект<UI.Input readOnly value="Линия 04" /></UI.Label>
+          <UI.Label className="grid gap-2">Почта<UI.Input aria-invalid aria-describedby="mail-error" defaultValue="editor@" /></UI.Label>
+          <span id="mail-error" className="text-sm text-destructive">Добавьте домен после @.</span>
+          <UI.Label><UI.Checkbox indeterminate readOnly />Часть файлов доступна</UI.Label>
+          <UI.Label><UI.Checkbox disabled checked />Просмотр</UI.Label>
+          <UI.Label><UI.Switch defaultChecked />Редактирование</UI.Label>
+          <div className="flex flex-wrap gap-3">
+            <UI.Button aria-pressed={saved} onClick={() => setSaved(!saved)}>{saved && <Check />}В избранном</UI.Button>
+            <UI.Button disabled>Отправить</UI.Button>
+          </div>
+        </UI.CardContent>
+      </UI.Card>
+    )
+  },
+}
