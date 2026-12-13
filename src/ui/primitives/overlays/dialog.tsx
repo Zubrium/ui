@@ -6,7 +6,7 @@ import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { XIcon } from 'lucide-react'
 import { cn, withStateClassName } from '@/lib/utils'
 
-const dialogPopupClassName = 'ui-overlay-surface fixed top-1/2 left-1/2 z-(--layer-modal) grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 overflow-auto rounded-2xl p-6 text-popover-foreground outline-none duration-(--duration-fast) sm:max-w-lg motion-safe:data-[open]:animate-in motion-safe:data-[closed]:animate-out data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95'
+const dialogPopupClassName = 'ui-overlay-surface fixed top-1/2 left-1/2 z-(--layer-modal) grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 overflow-auto rounded-2xl p-6 text-popover-foreground outline-none duration-(--duration-base) sm:max-w-lg motion-safe:data-[open]:animate-in motion-safe:data-[closed]:animate-out data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95'
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />

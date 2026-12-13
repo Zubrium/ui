@@ -12,7 +12,7 @@ function TabsList({ className, ...props }: TabsPrimitive.List.Props) {
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={withStateClassName(
-        'inline-flex min-h-10 w-fit max-w-full flex-wrap items-center gap-1 ui-card-surface rounded-2xl p-1.5 text-muted-foreground data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
+        'inline-flex min-h-10 w-fit max-w-full flex-wrap items-center gap-1 ui-matte bg-(--surface-subtle) rounded-[min(var(--panel-radius),1.75rem)] [corner-shape:round] p-1.5 text-muted-foreground data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
         className,
       )}
       {...props}
@@ -25,7 +25,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={withStateClassName(
-        'ui-focus inline-flex min-h-(--control-sm) items-center justify-center rounded-full border border-transparent px-4 py-1 text-sm font-medium ui-interactive hover:bg-surface-hover disabled:pointer-events-none disabled:opacity-50 aria-selected:ui-raised aria-selected:bg-(--surface-selected) aria-selected:text-foreground',
+        'ui-choice ui-focus inline-flex min-h-(--control-sm) items-center justify-center rounded-full px-4 py-1 text-sm font-medium ui-interactive hover:bg-surface-hover disabled:pointer-events-none disabled:opacity-50',
         className,
       )}
       {...props}

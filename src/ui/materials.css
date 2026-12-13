@@ -1,0 +1,42 @@
+.material-study {
+  margin: auto;
+  max-width: 82rem;
+  padding: clamp(1rem, 3vw, 3rem);
+}
+.material-study h1 { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 600; letter-spacing: -.04em; }
+.material-study p { color: var(--color-text-muted); font-size: var(--type-control); }
+.material-tools, .material-tools > *, .material-tools button {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm);
+  font-size: var(--type-control);
+}
+.material-tools { justify-content: space-between; margin-block: var(--space-lg); gap: var(--space-md); }
+.material-tools button {
+  padding: .5rem .85rem; border: 1px solid var(--color-hairline); border-radius: var(--radius-pill); cursor: pointer;
+}
+.material-tools button:is(:hover,[aria-pressed=true]) { background: var(--surface-raised); }
+.material-tools button[aria-pressed=true] { background: var(--surface-selected); color: var(--selected-ink); }
+.material-tools button span { background: var(--material-pigment, var(--color-accent)); border-radius: 50%; width: .8rem; height: .8rem; }
+.material-tools input { accent-color: var(--color-ink); width: 1rem; height: 1rem; }
+.material-list {
+  width: 100%; background: var(--surface-solid);
+  border: 1px solid var(--color-hairline); border-radius: var(--radius-panel);
+}
+.material-list[data-raised=true] { background: var(--surface-raised); }
+.material-list section {
+  display: grid; align-items: center;
+  grid-template-columns: 1fr 1fr minmax(15rem, 1.25fr) auto auto;
+  gap: var(--space-lg); padding: 1.25rem clamp(1rem, 2vw, 2rem);
+}
+.material-list section + section { border-top: 1px solid var(--color-hairline); }
+.material-list h2 { font-weight: 600; letter-spacing: -.025em; font-size: var(--font-size-lead); }
+.material-list header p { margin-top: .25rem; font-size: var(--type-compact); }
+.material-nav { display: flex; justify-content: center; }
+.material-list section > button { justify-self: start; }
+@media (max-width: 68rem) {
+  .material-list section { grid-template-columns: 1fr 1fr; }
+  .material-list header { grid-column: 1 / -1; }
+}
+@media (max-width: 38rem) {
+  .material-list section { grid-template-columns: minmax(0,1fr); justify-items: center; }
+  .material-list header, .material-list section > button { justify-self: center; text-align: center; }
+}

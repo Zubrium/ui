@@ -98,7 +98,7 @@ function SplitHandleView({ variant = 'line', disabled, className }: SplitHandleP
       )}
     >
       {variant === 'grip' ? (
-        <div className="z-10 flex h-4 w-3 items-center justify-center rounded-full border bg-card shadow-(--shadow-sm) group-data-[orientation=horizontal]:rotate-90">
+        <div className="z-10 flex h-4 w-3 items-center justify-center rounded-full border bg-card group-data-[orientation=horizontal]:rotate-90">
           <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" className="text-muted-foreground" aria-hidden="true">
             <circle cx="2" cy="2" r="1" /><circle cx="6" cy="2" r="1" /><circle cx="2" cy="5" r="1" /><circle cx="6" cy="5" r="1" /><circle cx="2" cy="8" r="1" /><circle cx="6" cy="8" r="1" />
           </svg>

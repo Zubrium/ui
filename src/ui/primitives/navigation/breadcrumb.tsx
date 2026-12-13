@@ -47,7 +47,7 @@ function BreadcrumbLink({
     defaultTagName: "a",
     props: mergeProps<"a">(
       {
-        className: cn("ui-focus ui-interactive inline-flex min-h-(--control-sm) items-center rounded-full px-3 hover:bg-card hover:ui-raised hover:text-accent-link", className),
+        className: cn("ui-focus ui-interactive inline-flex min-h-(--control-sm) items-center rounded-full px-3 hover:bg-card hover:text-accent-link", className),
       },
       props
     ),
@@ -65,7 +65,7 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
       role="link"
       aria-disabled="true"
       aria-current="page"
-      className={cn("font-medium text-foreground", className)}
+      className={cn("ui-choice inline-flex min-h-(--control-sm) items-center rounded-full px-3", className)}
       {...props}
     />
   )

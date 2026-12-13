@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 @import "./tokens.css";
+@import "./relief.css";
+@import "./material.css";
 
 /* Tailwind must see primitives in the package even when consumed from outside. */
 @source "../";
@@ -105,18 +107,25 @@
     --color-chart-grid: var(--color-chart-grid);
 }
 
+@utility ui-matte {
+    box-shadow: var(--rim);
+}
+
 @utility ui-card-surface {
-    border: var(--border-width) solid transparent;
-    background: linear-gradient(var(--surface), var(--surface)) padding-box,
-        var(--stroke-panel-gradient) border-box;
-    box-shadow: var(--shadow-edge), var(--shadow-card);
+    box-shadow: var(--shadow-card);
+    background-color: var(--surface-raised);
+    corner-shape: squircle;
+    :where(.ui-card-surface, .ui-overlay-surface) & {
+        box-shadow: none;
+        background-color: transparent;
+    }
 }
 
 @utility ui-overlay-surface {
     border: var(--border-width) solid transparent;
-    background: linear-gradient(var(--surface-overlay), var(--surface-overlay)) padding-box,
-        var(--stroke-panel-gradient) border-box;
-    box-shadow: var(--shadow-edge), var(--shadow-capsule);
+    background-color: var(--surface-overlay);
+    box-shadow: var(--shadow-popout);
+    corner-shape: var(--overlay-corner, squircle);
 }
 
 @utility ui-focus {
@@ -127,6 +136,7 @@
 }
 
 @utility ui-control {
+    @apply ui-matte;
     @apply ui-focus border border-input bg-control ui-interactive;
 
     &:where(:hover:not(:disabled, [data-disabled], [aria-disabled=true], [data-checked], [data-indeterminate], [readonly], [aria-invalid=true], [data-invalid])) {
@@ -144,6 +154,26 @@
     }
 }
 
+/* Selection uses a tonal fill and a distinct glyph. */
+@utility ui-toggle {
+    box-shadow: var(--shadow-bead);
+    &:is([data-slot=switch], [data-disabled], [aria-disabled=true], :active) { box-shadow: var(--rim); }
+    @apply ui-focus ui-interactive shrink-0 cursor-pointer;
+    background-color: var(--surface-toggle);
+
+    &:hover:not([data-disabled], [data-readonly], [aria-disabled=true]) {
+        background-color: var(--surface-toggle-hover);
+    }
+    &:is([data-disabled], [aria-disabled=true]) { cursor: not-allowed; opacity: .5; }
+    &[data-readonly] { cursor: default; }
+    &:is([aria-invalid=true], [data-invalid]):not(:focus-visible) {
+        outline: var(--focus-width) solid var(--color-destructive);
+    }
+    @media (forced-colors: active) {
+        border: var(--border-width) solid ButtonText;
+    }
+}
+
 @utility ui-popup-motion {
     @apply duration-(--duration-fast) motion-safe:data-open:animate-in motion-safe:data-closed:animate-out
         data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95;
@@ -154,8 +184,17 @@
         rounded-full text-muted-foreground hover:bg-surface-hover hover:text-foreground;
 }
 
+/* Concentric arcs keep the gap constant through the corners of a highlighted row. */
+@utility ui-menu-surface {
+    --menu-inset: calc(var(--spacing) * 2);
+    --menu-item-radius: var(--radius-md);
+    border-radius: calc(var(--menu-item-radius) + var(--menu-inset) + var(--border-width));
+    --overlay-corner: round;
+}
+
 @utility ui-menu-item {
-    @apply relative flex cursor-default items-center gap-2 rounded-md py-2 text-sm select-none
+    border-radius: var(--menu-item-radius, var(--radius-md));
+    @apply relative flex cursor-default items-center gap-2 py-2 text-sm select-none
         data-disabled:pointer-events-none data-disabled:opacity-50 data-[inset]:pl-8
         data-[variant=destructive]:text-destructive;
 
@@ -168,7 +207,6 @@
 
     min-height: var(--control-sm);
     &[data-highlighted] {
-        box-shadow: var(--shadow-floating);
         background-color: var(--surface-accent-hover);
         color: var(--color-text);
     }
@@ -240,28 +278,42 @@
 @utility ui-interactive {
     letter-spacing: var(--tracking-control);
     transition-property: var(--transition-interactive);
-    transition-duration: var(--duration-fast);
+    transition-duration: var(--duration-release);
     transition-timing-function: var(--ease-out);
-    &:where(button:enabled, a[href]):active { scale: var(--press-scale); }
+    @media (prefers-reduced-motion: no-preference) {
+        &:where(button:enabled, a[href]):active {
+            transition-duration: var(--duration-press);
+            translate: 0 var(--press-depth);
+            scale: var(--press-scale);
+        }
+    }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-        &:where(button:enabled, a[href]):hover:not(:active) { translate: 0 calc(-1 * var(--header-hover-lift)); }
+        &:where(button:enabled, a[href]):hover:not(:active) { transition-duration: var(--duration-fast); }
     }
 }
 
 @utility ui-raised {
-    box-shadow: var(--shadow-floating);
-    &:enabled:active { box-shadow: var(--shadow-pressed); }
+    @apply ui-matte;
+    &:not(:disabled, [data-disabled], [aria-disabled=true]) {
+        box-shadow: var(--shadow-bead);
+        &:active { box-shadow: var(--shadow-pressed); }
+    }
 }
 
 @utility ui-entry {
     @apply ui-control w-full min-w-0 px-4 py-2 text-base placeholder:text-muted-foreground md:text-sm;
-    border-radius: var(--radius-control);
-    box-shadow: var(--shadow-pressed);
-    &:focus-visible:not([aria-invalid=true], [data-invalid]) {
+    border-radius: var(--field-radius);
+    corner-shape: squircle;
+    border-width: 0;
+    &:is(:focus, [aria-expanded=true]):not([aria-invalid=true], [data-invalid]) {
         background-color: var(--surface-raised);
-        border-color: var(--color-focus);
-        box-shadow: var(--shadow-floating);
+        outline: var(--focus-width) solid var(--selected-ink, var(--color-focus));
+        outline-offset: 1px;
     }
+    &:is([data-invalid], [aria-invalid=true]) {
+        box-shadow: var(--rim), inset 3px 0 var(--color-destructive);
+    }
+    @media (forced-colors: active) { border: 1px solid ButtonText; }
 }
 
 @keyframes ui-sheen {

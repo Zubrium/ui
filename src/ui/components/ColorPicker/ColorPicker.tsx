@@ -87,7 +87,7 @@ function ColorSwatch({ color, selected = false, className, style, ...props }: Co
       aria-label={`Цвет ${color}`}
       aria-pressed={selected}
       className={cn(
-        'ui-color-checker ui-focus ui-raised size-(--control-sm) rounded-full border border-border transition-colors duration-(--duration-fast) hover:border-input',
+        'ui-color-checker ui-focus size-(--control-sm) rounded-full border border-border transition-colors duration-(--duration-fast) hover:border-input',
         selected && 'border-input ring-1 ring-ring',
         className,
       )}

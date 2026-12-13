@@ -60,7 +60,7 @@ function ContextMenuSubTrigger({
       data-slot="context-menu-sub-trigger"
       data-inset={inset}
       className={cn(
-        "ui-menu-item px-4",
+        "ui-choice ui-menu-item px-4",
         className,
       )}
       {...props}
@@ -78,7 +78,7 @@ function ContextMenuSubContent({ className, ...props }: ContextMenuPrimitive.Pop
         <ContextMenuPrimitive.Popup
           data-slot="context-menu-sub-content"
           className={cn(
-            'ui-overlay-surface ui-popup-motion min-w-40 max-w-[calc(100vw-1rem)] max-h-[var(--available-height,80vh)] overflow-auto rounded-lg p-1.5 text-popover-foreground',
+            'ui-overlay-surface ui-popup-motion min-w-40 max-w-[calc(100vw-1rem)] max-h-[var(--available-height,80vh)] overflow-auto ui-menu-surface [--menu-inset:calc(var(--spacing)*1.5)] p-(--menu-inset) text-popover-foreground',
             className,
           )}
           {...props}
@@ -98,7 +98,7 @@ function ContextMenuContent({
         <ContextMenuPrimitive.Popup
           data-slot="context-menu-content"
           className={cn(
-            'ui-overlay-surface ui-popup-motion min-w-48 max-w-[calc(100vw-1rem)] max-h-[var(--available-height,80vh)] overflow-auto rounded-lg p-1.5 text-popover-foreground',
+            'ui-overlay-surface ui-popup-motion min-w-48 max-w-[calc(100vw-1rem)] max-h-[var(--available-height,80vh)] overflow-auto ui-menu-surface [--menu-inset:calc(var(--spacing)*1.5)] p-(--menu-inset) text-popover-foreground',
             className,
           )}
           {...props}
@@ -120,7 +120,7 @@ function ContextMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "ui-menu-item px-4",
+        "ui-choice ui-menu-item px-4",
         className,
       )}
       {...props}
@@ -140,7 +140,7 @@ function ContextMenuCheckboxItem({
       data-slot="context-menu-checkbox-item"
       data-inset={inset}
       className={cn(
-        "ui-menu-item pl-8 pr-4",
+        "ui-choice ui-menu-item pl-8 pr-4",
         className,
       )}
       checked={checked}
@@ -167,7 +167,7 @@ function ContextMenuRadioItem({
       data-slot="context-menu-radio-item"
       data-inset={inset}
       className={cn(
-        "ui-menu-item pl-8 pr-4",
+        "ui-choice ui-menu-item pl-8 pr-4",
         className,
       )}
       {...props}

@@ -74,8 +74,20 @@ async function check(page, { id, width, height, theme, palette }) {
     await page.waitForTimeout(id.startsWith('components-navpanel') ? 450 : 120)
   }
   await load(url)
+  const outlined = await page.locator('.ui-toggle, [data-slot="slider-thumb"]').evaluateAll(controls =>
+    controls.filter(control => getComputedStyle(control).borderTopWidth !== '0px')
+      .map(control => control.dataset.slot))
+  if (outlined.length) failures.push([name, 'Unexpected control border', outlined])
   const shot = await page.screenshot({ path: path(), fullPage: true })
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) failures.push([name, 'horizontal overflow'])
+  if (id === 'components-navpanel--playground') {
+    const shell = await page.locator('nav > div').first().evaluate(el => {
+      const css = getComputedStyle(el)
+      return css.backgroundColor !== 'rgba(0, 0, 0, 0)' && css.boxShadow !== 'none' &&
+        parseFloat(css.borderRadius) >= el.offsetHeight / 2 && css.borderTopWidth !== '0px'
+    })
+    if (!shell) failures.push([name, 'Missing NavPanel capsule'])
+  }
   if (reference && id.startsWith('components-navpanel--') && palette === 'neutral') {
     const published = 'https://zubrium.github.io/ui/'
     try {
@@ -91,6 +103,54 @@ async function check(page, { id, width, height, theme, palette }) {
     return
   }
   if (width === 375) await audit(page, name)
+  if (id === 'foundations-material-studio--editor') {
+    const sample = page.locator('.ms-samples')
+    await page.getByLabel('Плотность').selectOption('spacious')
+    await page.getByLabel('Яркость блика').press('Home')
+    await page.getByLabel('Направление света').press('End')
+    await page.getByLabel('Тонировка').press('End')
+    await page.getByRole('button', { name: 'Тёмный образец' }).click()
+    await page.waitForTimeout(100)
+    const control = await sample.locator('[data-slot=button]').first().evaluate(element => {
+      const css = getComputedStyle(element)
+      return [css.height, css.colorScheme, css.getPropertyValue('--glint-strength'), css.getPropertyValue('--light-angle')]
+    })
+    if (control.join() !== '48px,dark,0,360deg') failures.push([name, 'Unexpected studio values', control])
+    const download = page.waitForEvent('download')
+    await page.getByText('Скачать CSS').click()
+    const file = await download
+    const css = await readFile(await file.path(), 'utf8')
+    if (!css.includes('--glint-strength: 0;') || !css.includes('.alternate')) failures.push([name, 'Incomplete CSS export'])
+    await page.getByText('Сравнить', { exact: true }).click()
+    await page.screenshot({ path: path('-compare'), fullPage: true })
+    await page.getByText('Применить').last().click()
+    await sample.locator('[data-slot=select-trigger]').click()
+    const matte = await page.getByRole('listbox').evaluate(el => getComputedStyle(el).getPropertyValue('--matte').trim())
+    if (matte !== '0.98') failures.push([name, 'Material was lost in portal', matte])
+    await page.keyboard.press('Escape')
+  }
+  if (id === 'foundations-materials--comparison-lab') {
+    await page.locator('button[data-accent="amber"]').click()
+    await page.mouse.move(width - 1, height - 1)
+    // NavPanel maintains its own capsule transition, including on color changes.
+    await page.waitForTimeout(500)
+    const finishes = await page.locator('section[data-material]').evaluateAll(rows => rows.map(row =>
+      Array.from(row.querySelectorAll('[data-active=true], a[aria-current=page], [role=tab][aria-selected=true], [data-slot=button][aria-pressed=true]'),
+        element => {
+          const style = getComputedStyle(element)
+          return [style.backgroundColor, style.color, style.boxShadow, style.borderTopWidth]
+        })))
+    for (const controls of finishes) {
+      if (controls.length !== 4 || new Set(controls.map(([fill, ink]) => JSON.stringify([fill, ink]))).size !== 1 ||
+          controls.some(([, , shadow, border]) => border !== '0px' || shadow === 'none') ||
+          controls[1][2] !== controls[2][2] || !controls[1][2].includes('inset') ||
+          controls[0][2] !== controls[3][2] || !controls[0][2].includes('inset') || controls[0][2] === controls[1][2]) {
+        failures.push([name, 'Inconsistent material on selected controls', controls])
+      }
+    }
+    if (finishes.length !== 2 || finishes[0][0][0] === finishes[1][0][0]) failures.push([name, 'Missing tint'])
+    await page.screenshot({ path: path('-amber'), fullPage: true })
+  }
   if (id === 'primitives-button--variants') {
     for (const button of await page.getByRole('button').all()) {
       const variant = await button.getAttribute('data-variant')

@@ -21,7 +21,8 @@ export const Default: Story = {}
 export const Variants: Story = {
   render: () => (
     <Stack direction="row" gap="md" wrap>
-      <Button>Default</Button>
+      <Button variant="primary">Основная</Button>
+      <Button variant="neutral">Нейтральная</Button>
       <Button variant="outline">Outline</Button>
       <Button variant="secondary">Secondary</Button>
       <Button variant="ghost">Ghost</Button>

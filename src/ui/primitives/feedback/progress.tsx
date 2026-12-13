@@ -5,7 +5,7 @@ function Progress({ className, children, ...props }: ProgressPrimitive.Root.Prop
   return (
     <ProgressPrimitive.Root data-slot="progress" className={withStateClassName('grid gap-2 text-sm', className)} {...props}>
       {children}
-      <ProgressPrimitive.Track data-slot="progress-track" className="h-2 overflow-hidden rounded-full bg-control-active shadow-(--shadow-pressed)">
+      <ProgressPrimitive.Track data-slot="progress-track" className="ui-matte h-2 overflow-hidden rounded-full bg-control-active ">
         <ProgressPrimitive.Indicator
           data-slot="progress-indicator"
           className="h-full rounded-full bg-primary transition-[width] duration-(--duration-base) data-indeterminate:w-1/3 motion-safe:data-indeterminate:animate-[ui-progress-indeterminate_var(--duration-loading)_ease-in-out_infinite]"

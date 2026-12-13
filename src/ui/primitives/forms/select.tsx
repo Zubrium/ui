@@ -58,13 +58,13 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            'ui-overlay-surface ui-popup-motion relative max-h-[min(20rem,var(--available-height,20rem))] min-w-32 max-w-[calc(100vw-1rem)] overflow-hidden rounded-lg text-popover-foreground',
+            'ui-overlay-surface ui-popup-motion relative max-h-[min(20rem,var(--available-height,20rem))] min-w-32 max-w-[calc(100vw-1rem)] overflow-hidden ui-menu-surface text-popover-foreground',
             className,
           )}
           {...props}
         >
           <SelectScrollUpButton />
-          <SelectPrimitive.List className="p-2">{children}</SelectPrimitive.List>
+          <SelectPrimitive.List className="p-(--menu-inset)">{children}</SelectPrimitive.List>
           <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
@@ -87,7 +87,7 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "ui-menu-item pr-8 pl-4 data-selected:not-data-highlighted:bg-selection w-full",
+        "ui-choice ui-menu-item pr-8 pl-4 w-full",
         className,
       )}
       {...props}

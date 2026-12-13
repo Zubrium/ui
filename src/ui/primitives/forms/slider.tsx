@@ -34,7 +34,7 @@ function SliderTrack({ className, ...props }: SliderPrimitive.Track.Props) {
   return (
     <SliderPrimitive.Track
       data-slot="slider-track"
-      className={withStateClassName('relative h-1.5 w-full rounded-full bg-control-active data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5', className)}
+      className={withStateClassName('relative h-2 w-full rounded-full bg-control-active data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2', className)}
       {...props}
     />
   )
@@ -48,7 +48,7 @@ function SliderThumb({ className, ...props }: SliderPrimitive.Thumb.Props) {
   return (
     <SliderPrimitive.Thumb
       data-slot="slider-thumb"
-      className={withStateClassName('ui-raised size-(--target-min) rounded-full border border-input bg-card has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-(--focus-offset) has-[:focus-visible]:outline-ring', className)}
+      className={withStateClassName('size-(--target-min) rounded-full bg-foreground shadow-(--shadow-moving) transition-shadow has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-(--focus-offset) has-[:focus-visible]:outline-ring', className)}
       {...props}
     />
   )

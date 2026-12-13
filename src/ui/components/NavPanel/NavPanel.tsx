@@ -65,10 +65,10 @@ export const defaultNavPanelStyles: NavPanelStyleValues = {
   blur: 'var(--header-panel-blur, 24px)',
   shadowPanel: 'var(--shadow-capsule)',
   stroke: 'var(--stroke-panel-gradient)',
-  shadowItemHover: 'var(--shadow-inset-top), var(--shadow-sm)',
-  shadowItemActive: 'var(--shadow-inset-top), var(--shadow-sm)',
-  surfaceItemHover: 'color-mix(in srgb, var(--color-accent-soft) 24%, var(--surface))',
-  surfaceItemActive: 'color-mix(in srgb, var(--color-accent-soft) 38%, var(--surface))',
+  shadowItemHover: 'none',
+  shadowItemActive: 'var(--shadow-moving)',
+  surfaceItemHover: 'var(--surface-hover)',
+  surfaceItemActive: 'var(--surface-selected)',
   focusColor: 'var(--color-focus)',
   easing: 'var(--ease-out)',
   durationCapsule: 'var(--duration-capsule)',
@@ -253,8 +253,7 @@ function NavLink({
         'hover:bg-[var(--nav-item-surface-hover)] hover:[box-shadow:var(--nav-shadow-item-hover)]',
         'active:scale-[.96]',
         'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--nav-focus-ring)]',
-        active &&
-          'bg-[var(--nav-item-surface-active)] text-[var(--color-ink)] [box-shadow:var(--nav-shadow-item-active)]',
+        'ui-choice',
         hidden && 'pointer-events-none invisible min-w-0 max-w-0 px-0 py-0 opacity-0',
         stacked && 'justify-start gap-3 px-4',
         !stacked && 'justify-start',
@@ -285,7 +284,7 @@ function NavLink({
       </span>
       <span
         className={cn(
-          'overflow-hidden whitespace-nowrap text-sm font-semibold text-[var(--color-ink)]',
+          'overflow-hidden whitespace-nowrap text-sm font-semibold text-inherit',
           stacked ? 'min-w-0 max-w-none pl-0 opacity-100' : 'min-w-0 pl-3',
           !stacked && (labelVisible ? 'max-w-[200px] opacity-100' : 'max-w-0 pl-0 opacity-0'),
         )}
@@ -352,12 +351,10 @@ export function NavPanel({
     '--nav-shadow-panel': styles.shadowPanel,
     '--nav-stroke': styles.stroke,
     '--nav-shadow-item-hover': styles.shadowItemHover,
-    '--nav-shadow-item-active': styles.shadowItemActive,
+    '--choice-shadow': styles.shadowItemActive,
     '--nav-item-surface-hover': styles.surfaceItemHover,
-    '--nav-item-surface-active': styles.surfaceItemActive,
+    '--choice-fill': styles.surfaceItemActive === defaultNavPanelStyles.surfaceItemActive ? undefined : styles.surfaceItemActive,
     '--nav-focus-ring': styles.focusColor,
-    '--surface': 'var(--surface)',
-    '--border-width': 'var(--border-width, 1px)',
   } as CSSProperties
 
   const panelBase = cn(

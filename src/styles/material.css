@@ -1,0 +1,57 @@
+/* Only the pigment changes between finishes. Resolve colors at the control
+   so local Primary tokens, nested color schemes and portaled menus work. */
+:root, [data-material="soft"] { --material-tint: 0%; }
+[data-material="tinted"] { --material-tint: var(--tint-strength); }
+
+[data-accent="auto"] { --material-pigment: initial; --material-ink: initial; }
+[data-accent="graphite"] { --material-pigment: var(--color-ink); --material-ink: var(--color-ink); }
+[data-accent="blue"] { --material-pigment: #356be0; --material-ink: light-dark(#123e90, #c0d8ff); }
+[data-accent="green"] { --material-pigment: #008976; --material-ink: light-dark(#004e41, #aff6e5); }
+[data-accent="berry"] { --material-pigment: #c44469; --material-ink: light-dark(#801138, #ffcede); }
+[data-accent="amber"] { --material-pigment: #efaa16; --material-ink: light-dark(#643900, #ffe2a1); }
+
+:root, [data-ui-scope], [data-material], [data-accent], .ui-choice, .ui-choice-row {
+  --surface-selected: color-mix(in srgb, var(--material-pigment, var(--color-accent)) var(--material-tint), var(--material-base));
+  --selected-ink: var(--material-ink, color-mix(in srgb, var(--color-accent-text), var(--color-ink) 45%));
+  --selected-hover: color-mix(in srgb, var(--surface-selected), var(--color-ink) 3%);
+}
+
+@layer utilities {
+  .ui-choice[role="tab"] { --choice-shadow: var(--shadow-moving); }
+
+  .ui-choice:is(
+    [aria-current="page"], [aria-checked="true"], [aria-selected="true"], [aria-pressed="true"],
+    [data-active="true"], [data-selected="true"], [data-selected=""],
+    [data-checked], [data-indeterminate], [data-selected-single="true"],
+    [data-range-start="true"], [data-range-end="true"]
+  ):not([data-variant="destructive"]) {
+    color: var(--selected-ink);
+    background-color: var(--choice-fill, var(--surface-selected));
+    background-clip: border-box;
+    box-shadow: var(--choice-shadow, var(--shadow-soft-touch));
+    font-weight: 600;
+
+    &:hover:not(:disabled, [data-disabled], [aria-disabled="true"], [data-readonly]),
+    &[data-highlighted] {
+      background-color: var(--choice-fill, var(--selected-hover));
+    }
+    &:active:not(:disabled, [data-disabled], [aria-disabled="true"], [data-readonly]) {
+      box-shadow: var(--shadow-pressed);
+    }
+    &:is([data-invalid], [aria-invalid="true"]) { border-color: var(--color-destructive); }
+    &:is([data-slot="switch"], :disabled, [data-disabled], [aria-disabled=true]) {
+      box-shadow: var(--rim);
+    }
+    & [data-slot="switch-thumb"] { background-color: currentColor; }
+    & [data-slot="radio-group-indicator"] {
+      background-color: currentColor;
+    }
+  }
+
+  /* Keep continuous selections flat across adjacent rows and dates. */
+  .ui-choice-row[data-state="selected"], .ui-choice[data-range-middle="true"] {
+    background-color: var(--surface-selected);
+    color: var(--selected-ink);
+    &:hover { background-color: var(--selected-hover); }
+  }
+}

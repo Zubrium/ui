@@ -3,20 +3,24 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
+const primaryAction = "ui-raised bg-primary text-primary-foreground hover:bg-accent-hover active:bg-accent-active aria-expanded:bg-accent-active"
+
 const buttonVariants = cva(
-  "ui-focus group/button inline-flex shrink-0 items-center justify-center rounded-(--radius-control) border border-transparent bg-clip-padding text-(length:--type-control) font-medium whitespace-nowrap select-none ui-interactive disabled:pointer-events-none disabled:opacity-50 aria-pressed:shadow-(--shadow-pressed) aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "ui-choice ui-focus group/button inline-flex shrink-0 items-center justify-center rounded-(--radius-control) border-transparent text-(length:--type-control) font-medium whitespace-nowrap select-none ui-interactive disabled:pointer-events-none disabled:opacity-50 aria-invalid:border aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "ui-raised bg-primary text-primary-foreground hover:bg-accent-hover active:bg-accent-active aria-expanded:bg-accent-active",
+        default: primaryAction,
+        primary: primaryAction,
+        neutral: "ui-raised bg-control text-foreground hover:bg-control-hover active:bg-control-active",
         outline:
-          "ui-raised border-border bg-card hover:bg-control-hover active:bg-control-active aria-expanded:bg-control-active",
+          "ui-raised border border-border bg-card hover:bg-control-hover active:bg-control-active aria-expanded:bg-control-active",
         secondary:
-          "ui-raised bg-secondary text-secondary-foreground hover:bg-control-hover active:bg-control-active aria-expanded:bg-control-active",
+          "ui-raised bg-selection text-accent-link hover:bg-selection-hover active:bg-selection-hover aria-expanded:bg-selection-hover",
         ghost:
           "hover:bg-surface-hover active:bg-control-active aria-expanded:bg-control-active",
         destructive:
-          "bg-destructive-surface text-destructive hover:bg-destructive-hover active:bg-destructive-hover",
+          "ui-raised bg-destructive text-destructive-foreground hover:brightness-95 active:brightness-90",
         link: "text-accent-link underline-offset-4 hover:underline",
       },
       size: {

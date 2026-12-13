@@ -30,7 +30,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            'ui-overlay-surface ui-popup-motion min-w-48 max-w-[calc(100vw-1rem)] max-h-[var(--available-height,80vh)] overflow-auto rounded-lg p-2 text-popover-foreground',
+            'ui-overlay-surface ui-popup-motion min-w-48 max-w-[calc(100vw-1rem)] max-h-[var(--available-height,80vh)] overflow-auto ui-menu-surface p-(--menu-inset) text-popover-foreground',
             className,
           )}
           {...props}
@@ -56,7 +56,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "ui-menu-item px-4",
+        "ui-choice ui-menu-item px-4",
         className,
       )}
       {...props}
@@ -74,7 +74,7 @@ function DropdownMenuCheckboxItem({
     <MenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       className={cn(
-        "ui-menu-item pl-8 pr-4",
+        "ui-choice ui-menu-item pl-8 pr-4",
         className,
       )}
       checked={checked}
@@ -99,7 +99,7 @@ function DropdownMenuRadioItem({ className, children, ...props }: MenuPrimitive.
     <MenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       className={cn(
-        "ui-menu-item pl-8 pr-4",
+        "ui-choice ui-menu-item pl-8 pr-4",
         className,
       )}
       {...props}

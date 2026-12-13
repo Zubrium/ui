@@ -1,0 +1,67 @@
+/* Balance: a matte face, a narrow inner rim and separate contact shadows. */
+:root {
+  --light-angle: 35deg;
+  --glint-strength: 1;
+  --glint-width: 2px;
+  --shade-strength: 1;
+  --shade-blur: 4px;
+  --shade-offset: 3.5px;
+  --matte: .82;
+  --edge-weight: .12;
+  --press-depth: 1px;
+  --motion-rate: 1;
+  --field-radius: 16px;
+  --panel-radius: 28px;
+  --tint-strength: 14%;
+}
+:root, [data-density="comfortable"] { --density-step: 0rem; }
+[data-density="compact"] { --density-step: -.375rem; }
+[data-density="spacious"] { --density-step: .375rem; }
+
+:root, [data-ui-scope], [data-density] {
+  --control-xs: max(1.5rem, calc(1.75rem + var(--density-step)));
+  --control-sm: calc(2.125rem + var(--density-step));
+  --control-md: calc(2.625rem + var(--density-step));
+  --control-lg: calc(3rem + var(--density-step));
+  --row-inset: calc(.875rem + var(--density-step));
+  --space-inset: calc(clamp(1rem, 3vw, 1.5rem) + var(--density-step));
+  --radius-panel: var(--panel-radius);
+  --duration-press: calc(90ms * var(--motion-rate));
+  --duration-fast: calc(180ms * var(--motion-rate));
+  --duration-release: calc(220ms * var(--motion-rate));
+  --duration-toggle: calc(280ms * var(--motion-rate));
+  --duration-base: calc(350ms * var(--motion-rate));
+  --duration-capsule: calc(450ms * var(--motion-rate));
+  --dx: calc(-1 * sin(var(--light-angle)));
+  --dy: cos(var(--light-angle));
+  --sx: calc(var(--dx) * var(--shade-offset));
+  --sy: calc(var(--dy) * var(--shade-offset));
+  --reflection: calc(clamp(0, var(--glint-strength), 1.35) * (1 - var(--matte)));
+  --depth-ink: color-mix(in oklab, var(--surface-solid) 34%, black);
+  --material-depth: color-mix(in srgb, var(--depth-ink) calc(var(--shadow-contact-opacity) * var(--shade-strength)), transparent);
+  --moving-depth: color-mix(in srgb, var(--depth-ink) calc(var(--shadow-contact-opacity) * 1.9 * var(--shade-strength)), transparent);
+  --moving-light: color-mix(in srgb, var(--color-highlight) calc(100% * var(--reflection)), transparent);
+  --shadow-contact: calc(var(--sx) * .3) calc(var(--sy) * .3) calc(var(--shade-blur) * .55) -.5px var(--material-depth);
+  --rim: inset calc(var(--dx) * .95px) calc(var(--dy) * .95px) var(--glint-width) light-dark(var(--moving-light), color-mix(in srgb, var(--moving-light) 48%, transparent)),
+    inset calc(var(--dx) * -.85px) calc(var(--dy) * -.85px) var(--glint-width)
+    color-mix(in srgb, var(--depth-ink) calc(100% * var(--edge-weight) * clamp(0, var(--shade-strength), 1)), transparent);
+  --shadow-bead: var(--rim), var(--shadow-contact);
+  --shadow-capsule: var(--rim), 0 var(--shade-offset) calc(var(--shade-blur) * 2.5) -2px var(--material-depth);
+  --shadow-moving: var(--rim), calc(var(--sx) * .7) var(--sy) calc(var(--shade-blur) * 1.45) -1px var(--moving-depth);
+  --shadow-pressed: var(--rim);
+  --shadow-card: var(--rim);
+  --shadow-soft-touch: var(--shadow-bead);
+  --shadow-popout: var(--rim), 0 calc(var(--shade-offset) * 1.6) calc(var(--shade-blur) * 4) -3px
+    color-mix(in srgb, var(--depth-ink) calc(var(--shadow-overlay-opacity) * var(--shade-strength)), transparent);
+  --shadow-overlay: var(--shadow-popout);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root, [data-ui-scope], [data-density] {
+    --duration-fast: 1ms;
+    --duration-base: 1ms;
+    --duration-capsule: 1ms;
+    --duration-press: 1ms;
+    --duration-toggle: 1ms;
+    --duration-release: 1ms;
+  }
+}
