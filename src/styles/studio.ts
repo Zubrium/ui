@@ -70,7 +70,7 @@ export function alternateTokens(s: Settings) {
 export function exportStudio(s: Settings) {
   const rule = (selector: string, values: ThemeTokens) =>
     selector + ' {\n' + Object.entries(values).map(([k, v]) => '  ' + k + ': ' + v + ';').join('\n') + '\n}'
-  return `/* Load after @onix/ui-kit/styles.css.
+  return `/* Load after @zubrium/ui/styles.css.
    <html data-material="${s.material}" data-density="${s.density}" data-accent="auto">
    Use class="alternate" for the second primary color. */\n` +
     rule(':root, :root[data-theme]', { ...studioTokens(s), '--material-tint': s.material === 'soft' ? '0%' : 'var(--tint-strength)',

@@ -35,6 +35,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Release tests
+        run: npm run test:release
+
       - name: Storybook story, interaction and accessibility tests
         run: npm run test:storybook
 
@@ -44,6 +47,9 @@ jobs:
       - name: Build package
         run: npm run build
 
+      - name: Install and verify packed package
+        run: npm run test:package
+
       - name: Story and docs gallery at 320px
         run: npm run test:gallery
 
@@ -52,3 +58,82 @@ jobs:
 
       - name: End-to-end Storybook workflows
         run: npm run test:workflows
+
+      - name: Save verified package build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-package-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  publish:
+    name: Publish to GitHub Packages
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: zubrium-ui-publish
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: '@zubrium'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ui-package-${{ github.sha }}
+          path: dist
+
+      - name: Check current main
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [ "$current_sha" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping an outdated build."
+          fi
+
+      - name: Select version and pack verified build
+        id: release
+        if: steps.current.outputs.current == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: node scripts/prepare-release.mjs
+
+      - name: Publish if main is still current
+        if: steps.current.outputs.current == 'true' && steps.release.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARBALL: ${{ steps.release.outputs.tarball }}
+        run: |
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [ "$current_sha" != "$GITHUB_SHA" ]; then
+            echo "Skipping an outdated build."
+            echo "Publication skipped because main advanced." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          npm publish "$TARBALL" --ignore-scripts --registry=https://npm.pkg.github.com
+          echo "Published @zubrium/ui@${{ steps.release.outputs.version }} from $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/Zubrium/ui/packages" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report skipped release
+        if: steps.current.outputs.current == 'false' || steps.release.outputs.skip == 'true'
+        run: echo "Publication skipped for $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"

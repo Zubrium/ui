@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # Media
 
-`@onix/ui-kit/components/media`
+`@zubrium/ui/components/media`
 
 `Media` is the single public surface for image, audio, video, animation, and embedded content. Select the behavior with `kind`; shared presentation can be customized with ordinary React props.
 
@@ -15,7 +15,7 @@ Provide `src`, intrinsic `width` and `height`, and `alt`. Use `decorative` only 
 For application generated variants, pass `variants={{ asset, load }}`. Keep the loader stable between renders; requests are aborted when the asset changes. `manifestVariants` creates a loader from local metadata. It never uploads or persists an image.
 
 ```tsx
-import { Media, manifestVariants } from '@onix/ui-kit/components/media'
+import { Media, manifestVariants } from '@zubrium/ui/components/media'
 
 <Media kind="image" src="/cover.jpg" width={1280} height={720} alt="Утро над озером"
   sizes="(max-width: 640px) 100vw, 640px" />

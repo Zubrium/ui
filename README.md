@@ -1,4 +1,4 @@
-# @onix/ui-kit
+# @zubrium/ui
 
 Отдельный UI-слой ONIX: дизайн-токены, shadcn/Base UI примитивы, layout- и brand-компоненты, а также Storybook.
 
@@ -43,7 +43,7 @@ Storybook 10 требует Node 22+. Для GitHub Pages используетс
 сохраняет Onest и JetBrains Mono отдельными файлами WOFF2 в dist/assets.
 При ручной поставке копируйте каталог assets рядом со styles.css и сохраняйте
 уведомления из [licenses/fonts](licenses/fonts). При сборке через Vite
-импортируйте `@onix/ui-kit/styles.css` один раз в точке входа приложения.
+импортируйте `@zubrium/ui/styles.css` один раз в точке входа приложения.
 
 ## Типографика
 
@@ -79,18 +79,50 @@ Storybook 10 требует Node 22+. Для GitHub Pages используетс
 
 ## Потребители
 
-Frontend подключает пакет как `file:../ui-kit`:
+Для установки из GitHub Packages добавьте в `.npmrc` проекта
+
+```ini
+@zubrium:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+Передайте в `NODE_AUTH_TOKEN` GitHub токен с доступом к пакетам
+(`read:packages` для локального personal access token). В GitHub Actions
+можно использовать `GITHUB_TOKEN`, если репозиторию предоставлен доступ к пакету.
+Не сохраняйте токен в файлах проекта.
+
+```bash
+npm install @zubrium/ui
+```
+
+Подключение в приложении
 
 ```ts
-import { Button, Card, useDocumentMeta } from "@onix/ui-kit";
-import "@onix/ui-kit/styles.css";
+import { Button, Card } from "@zubrium/ui/primitives";
+import "@zubrium/ui/styles.css";
 ```
 
 Правило против literal-цветов экспортируется для frontend:
 
 ```js
-import { uiKitColorPlugin } from "@onix/ui-kit/eslint";
+import { uiKitColorPlugin } from "@zubrium/ui/eslint";
 ```
+
+## Выпуск пакета
+
+При пуше в `main` workflow `ui-kit` запускает проверки, включая полную
+браузерную матрицу. После успеха он публикует проверенную сборку в GitHub
+Packages. Если `main` уже изменился, устаревший запуск пропускается.
+Публикации выполняются последовательно с правом `packages: write`.
+
+Первый выпуск использует версию из `package.json`. Следующие увеличивают
+patch последней версии в реестре. Для minor или major измените версию в
+`package.json` и `package-lock.json`. Автоматическая версия записывается
+в публикуемый пакет. Повторный запуск для опубликованного коммита пропускается.
+
+После первого выпуска владелец пакета может установить публичную видимость
+в настройках GitHub Packages. Сделать публичный пакет снова приватным нельзя.
+Проверьте связь пакета с `Zubrium/ui` и доступ Actions к нему.
 
 ## Темы и переопределение токенов
 
@@ -102,7 +134,7 @@ import { uiKitColorPlugin } from "@onix/ui-kit/eslint";
 
 `data-theme` принимает `light` или `dark`. `data-palette` можно опустить, чтобы использовать нейтральную палитру. Хук `useColorTheme` переключает режим независимо от палитры.
 
-Для собственной палитры загрузите переопределения после `@onix/ui-kit/styles.css` и задайте их на том же корневом элементе. Порталы меню, диалогов и уведомлений наследуют токены документа.
+Для собственной палитры загрузите переопределения после `@zubrium/ui/styles.css` и задайте их на том же корневом элементе. Порталы меню, диалогов и уведомлений наследуют токены документа.
 
 ```css
 :root[data-palette="studio"] {
@@ -125,7 +157,7 @@ import { uiKitColorPlugin } from "@onix/ui-kit/eslint";
 [Руководство Storybook](src/ui/Guide.mdx) описывает шкалы, клавиатурное управление и настройку состояний. Откройте **Foundations → Material Studio → Editor** для настройки материала и **States** для проверки полей.
 
 ```tsx
-import { Button, ThemeScope, primaryTokens } from '@onix/ui-kit'
+import { Button, ThemeScope, primaryTokens } from '@zubrium/ui'
 
 const primary = { fill: '#214f98', foreground: '#ffffff', text: '#173e7a', hover: '#173e7a' }
 const publish = { fill: '#176451', foreground: '#ffffff', text: '#104a3d', active: '#103c32' }
@@ -171,7 +203,11 @@ STORY_FILTER=navpanel npm run test:browser -- --full --reference
 
 ## Модульные импорты
 
-Корневые импорты сохраняются. Стили подключаются один раз через `import '@onix/ui-kit/styles.css'`. Для каталога доступны три общих входа `/primitives`, `/components` и `/layouts`. Семейства подключаются по владельцу через вложенные пути; приложение устанавливает дополнительные зависимости только для используемых семейств.
+Стили подключаются один раз через `import '@zubrium/ui/styles.css'`. Для каталога доступны три общих входа `/primitives`, `/components` и `/layouts`. Семейства подключаются по владельцу через вложенные пути. Для каждого семейства установите его зависимости из таблицы ниже.
+
+Корневой вход и `/components` статически загружают все семейства. Для их
+использования установите также необязательные peer-зависимости из `package.json`.
+Для подключения одного семейства используйте его вложенный вход.
 
 | Вложенный вход | Единый компонент или layout | Дополнительные зависимости |
 | --- | --- | --- |

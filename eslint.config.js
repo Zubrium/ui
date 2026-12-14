@@ -8,7 +8,7 @@ const colorLiteralPattern = /#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})\b|\b(?:rgba
 
 /**
  * Переиспользуемое правило UI-слоя. Frontend импортирует его через
- * `@onix/ui-kit/eslint`, чтобы не дублировать проверку токенов.
+ * `@zubrium/ui/eslint`, чтобы не дублировать проверку токенов.
  */
 export const uiKitColorPlugin = {
   rules: {
