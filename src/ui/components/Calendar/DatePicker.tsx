@@ -14,11 +14,12 @@ export interface DatePickerProps {
   value?: Date
   onChange?: (date: Date | undefined) => void
   placeholder?: string
+  expandable?: boolean
   disabled?: boolean
   className?: string
 }
 
-function DatePicker({ value, onChange, placeholder = 'Выберите дату', disabled, className }: DatePickerProps) {
+function DatePicker({ expandable,value, onChange, placeholder = 'Выберите дату', disabled, className }: DatePickerProps) {
   return (
     <Popover>
       <PopoverTrigger
@@ -35,7 +36,7 @@ function DatePicker({ value, onChange, placeholder = 'Выберите дату'
         {value ? format(value, 'PPP', { locale: ru }) : <span>{placeholder}</span>}
       </PopoverTrigger>
       <PopoverContent aria-label="Выбор даты" className="max-h-[var(--available-height,80dvh)] w-auto overflow-auto p-0" align="start">
-        <Calendar mode="single" selected={value} onSelect={onChange} autoFocus />
+        <Calendar expandable={expandable} mode="single" selected={value} onSelect={onChange} autoFocus />
       </PopoverContent>
     </Popover>
   )
@@ -45,12 +46,14 @@ export interface DateRangePickerProps {
   value?: DateRange
   onChange?: (range: DateRange | undefined) => void
   placeholder?: string
+  expandable?: boolean
   disabled?: boolean
   className?: string
   numberOfMonths?: number
 }
 
 function DateRangePicker({
+  expandable,
   value,
   onChange,
   placeholder = 'Выберите период',
@@ -80,7 +83,7 @@ function DateRangePicker({
         {label ?? <span>{placeholder}</span>}
       </PopoverTrigger>
       <PopoverContent aria-label="Выбор периода" className="max-h-[var(--available-height,80dvh)] w-auto overflow-auto p-0" align="start">
-        <Calendar mode="range" defaultMonth={value?.from} selected={value} onSelect={onChange} numberOfMonths={numberOfMonths} />
+        <Calendar expandable={expandable} mode="range" defaultMonth={value?.from} selected={value} onSelect={onChange} numberOfMonths={numberOfMonths} />
       </PopoverContent>
     </Popover>
   )

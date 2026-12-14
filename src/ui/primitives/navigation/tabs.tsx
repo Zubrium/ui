@@ -7,16 +7,19 @@ function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
   return <TabsPrimitive.Root data-slot="tabs" className={withStateClassName('flex flex-col gap-4 data-[orientation=vertical]:flex-row', className)} {...props} />
 }
 
-function TabsList({ className, ...props }: TabsPrimitive.List.Props) {
+function TabsList({ children, className, ...props }: TabsPrimitive.List.Props) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={withStateClassName(
-        'inline-flex min-h-10 w-fit max-w-full flex-wrap items-center gap-1 ui-matte bg-(--surface-subtle) rounded-[min(var(--panel-radius),1.75rem)] [corner-shape:round] p-1.5 text-muted-foreground data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
+        'relative isolate inline-flex min-h-10 w-fit max-w-full flex-wrap items-center gap-1 ui-matte bg-(--surface-subtle) rounded-[min(var(--panel-radius),1.75rem)] [corner-shape:round] p-1.5 text-muted-foreground data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      <TabsPrimitive.Indicator data-slot="tabs-indicator" />
+    </TabsPrimitive.List>
   )
 }
 

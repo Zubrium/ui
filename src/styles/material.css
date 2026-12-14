@@ -55,3 +55,30 @@
     &:hover { background-color: var(--selected-hover); }
   }
 }
+
+[data-slot=tabs-indicator] {
+  position:absolute;
+  pointer-events:none;
+  z-index:-1;
+  top:var(--active-tab-top);
+  left:var(--active-tab-left);
+  width:var(--active-tab-width);
+  height:var(--active-tab-height);
+  border-radius:var(--radius-pill);
+  background:var(--surface-selected);
+  box-shadow:var(--shadow-moving);
+}
+@media (prefers-reduced-motion:no-preference) {
+  [data-slot=tabs-indicator] {
+    transition-property:top,left,width,height,background-color;
+    transition-duration:var(--duration-toggle);
+    transition-timing-function:var(--ease-out);
+  }
+}
+[data-slot=tabs-list]:has([data-slot=tabs-indicator]) > [role=tab][aria-selected=true] {
+  background:transparent;
+  box-shadow:none;
+}
+[data-slot=tabs-list]:has([role=tab][aria-selected=true]:hover) > [data-slot=tabs-indicator] {
+  background-color:var(--selected-hover);
+}

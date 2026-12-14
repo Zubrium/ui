@@ -1,0 +1,34 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Media/Files/Guide" />
+
+# Files
+
+`@onix/ui-kit/files`
+
+FilePicker и Dropzone передают File[] через onFiles. Меняйте accept, multiple и label. Диалог доступен с клавиатуры. Ограничения проверяет общая очередь. Ограничения безопасности и проверку содержимого повторяет сервер.
+
+useFileQueue принимает UploadAdapter и Limits. Без транспорта файлы остаются локальными. По умолчанию параллельно выполняются три передачи. Передайте общий queue в FileList, UploadQueue или FileViewer. У FileViewer управляемые id и onSelect. FilePreview использует временный URL на время показа файла. Для собственного списка подпишитесь через useUploadItems. Метод add возвращает отклонённые файлы и причины. Идентификатор сохраняется при сортировке и повторе.
+
+upload получает File и контекст с signal, requestId, report и saveCheckpoint. Пауза появляется после контрольной точки при наличии resume. Повтор с retry(id,true) начинает передачу заново. Отмена через stop отличается от паузы stop(id,true). Для возврата к сохранённой точке передайте повторно выбранный файл и токен в queue.restore, затем вызовите retry для полученного id. Адаптер должен сверять файл с исходным. Хранение сессии между загрузками страницы остаётся у приложения.
+
+MediaCapture запрашивает доступ только после «Подключить». Длительность по умолчанию 120 секунд. Проверьте доступность камеры, звука экрана и поддерживаемых форматов на целевом устройстве. После подтверждения onFile получает файл. В демонстрации отправка имитируется локально.
+
+## Управление
+
+Когда рядом с MediaCapture уже есть зона загрузки, передайте `showFilePicker={false}`. Это убирает дублирующий выбор файла. В отдельной панели кнопка остаётся доступной по умолчанию, в том числе при отказе в доступе к устройству.
+
+## Пример
+
+```tsx
+function Files({ adapter }: { adapter: UploadAdapter }) {
+  const queue = useFileQueue(adapter, { accept: ['image/*'], maxCount: 6 })
+  return <UploadQueue queue={queue} />
+}
+```
+
+## Экспорты
+
+`FilePicker`, `Dropzone`, `FileList`, `FileViewer`, `FilePreview`, `MediaCapture`, `UploadQueue`, `useFileQueue`.
+
+Для проверки контраста используйте Theme и Palette в панели Storybook. Для пакетного подключения импортируйте @onix/ui-kit/styles.css один раз в приложении.

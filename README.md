@@ -11,6 +11,7 @@ src/
   styles/     токены и Tailwind-маппинг (canonical source)
   lib/        утилиты и общие типы
   hooks/      useColorTheme, useDocumentMeta
+  modules/    публичные модули, типы обмена, локальные примеры и Guide.mdx
   ui/         примитивы, layout, составные компоненты и *.stories.tsx
 .storybook/   конфигурация Storybook
 eslint.config.js  переиспользуемые правила UI-слоя
@@ -26,6 +27,9 @@ npm run typecheck
 npm test
 npm run storybook         # Storybook локально
 npm run build-storybook   # статическая сборка Storybook
+npm run test:browser -- --full  # после сборки Storybook
+npm run test:gallery            # после сборки библиотеки и Storybook, экран 320 px
+npm run test:workflows          # Chrome с тестовыми медиаустройствами
 npm run build             # dist/index.js + dist/styles.css + dist/index.d.ts
 ```
 
@@ -113,6 +117,12 @@ const publish = { fill: '#176451', foreground: '#ffffff', text: '#104a3d', activ
 
 Для именованной палитры используйте селектор `:is(:root, [data-ui-scope])[data-palette="studio"]`. Указывайте режим вместе с палитрой при локальной смене освещения. ThemeScope переносит токены в порталы. Стили, заданные только на кнопке открытия, действуют внутри самой кнопки.
 
+## Рабочие области
+
+Панели редакторов, записи, воспроизведения, аналитики и планирования используют общий слой [workspace.css](src/styles/workspace.css). Внутри панели основной фон задаёт `--surface-raised`, рабочее поле использует `--surface-subtle`. Активные инструменты наследуют `--surface-selected` и `--selected-ink`. Тень `--shadow-moving` выделяет подвижные элементы. Вложенным группам инструментов отдельная тень не нужна.
+
+Проверьте последовательность выбора файла, обработки, аннотации и вставки в документ в **Components → Editor → Workflows → Illustration**. В **Media → Files → Playback** доступен путь от записи до воспроизведения. Оба примера работают локально.
+
 ## Браузерная проверка
 
 Нужны Node 22.12+ и установленный Chrome. Сначала выполните `npm run build-storybook`. Скрипт сам запускает локальный сервер. Каждый снимок сохраняется в `output/playwright/`.
@@ -124,3 +134,24 @@ STORY_FILTER=navpanel npm run test:browser -- --full --reference
 ```
 
 Быстрая проверка открывает все истории при ширине 375 px в двух режимах. Полная добавляет 768 и 1440 px, ONIX и Custom. Скрипт проверяет ширину документа, клавиатурные сценарии, состояния кнопок и запускает axe на мобильном размере. Флаг `--reference` сравнивает NavPanel с опубликованным Storybook в нейтральной палитре с допуском в один уровень на канал. Для этой проверки нужен доступ к GitHub Pages. Автоматические тесты дополняют ручную проверку фокуса, контраста и работы со скринридером.
+
+
+## Модульные импорты
+
+Корневые импорты сохраняются. Стили подключаются один раз через `import '@onix/ui-kit/styles.css'`. Для изолированного использования доступны также `/layouts`, `/primitives` и `/components`. Новые функции подключаются через отдельные входы. Приложение устанавливает указанные дополнительные зависимости только для нужных модулей. Диапазоны версий перечислены в peerDependencies пакета.
+
+| Вход после @onix/ui-kit | Возможности | Дополнительные зависимости |
+| --- | --- | --- |
+| [/media](src/modules/media/Guide.mdx) | Photo, MediaPlayer, Embed | lottie-web только для Lottie |
+| [/files](src/modules/files/Guide.mdx) | FileQueue, UploadQueue, MediaCapture | Нет |
+| [/collections](src/modules/collections/Guide.mdx) | Carousel, Pagination, PagedList, InfiniteScroll, VirtualList | embla-carousel-react, @tanstack/react-virtual |
+| [/interactions](src/modules/interactions/Guide.mdx) | команды, Dock, звук, контраст, движение | culori |
+| [/calendar](src/modules/calendar/Guide.mdx) | Calendar, Scheduler | @fullcalendar/core, react, daygrid, interaction, list, luxon3, rrule, timegrid из пространства @fullcalendar, а также luxon и rrule |
+| [/charts](src/modules/charts/Guide.mdx) | AnalyticsChart, CSV | html-to-image для PNG |
+| [/image](src/modules/image/Guide.mdx) | ImageEditor, renderImage | react-easy-crop |
+| [/canvas](src/modules/canvas/Guide.mdx) | Canvas и Scene | Нет |
+| [/editor](src/modules/editor/Guide.mdx) | Tiptap, JSON, HTML, Markdown | dompurify и перечисленные в peerDependencies модули @tiptap |
+
+Для файлов и документов передайте собственные адаптеры. Демо используют временные ресурсы браузера. Сохранение на сервере и управление правами остаются у приложения. Для захвата медиа используйте HTTPS или localhost.
+
+При проверке Storybook можно установить BROWSER_ENGINE=firefox или BROWSER_ENGINE=webkit. По умолчанию используется Chrome. STORY_FILTER принимает регулярное выражение для идентификаторов историй. Тестовые медиаустройства в test:workflows не проверяют физическую камеру или реальное окно запроса разрешений.

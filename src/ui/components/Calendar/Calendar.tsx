@@ -7,7 +7,7 @@ import { DayPicker, getDefaultClassNames, type DayButton } from 'react-day-picke
 import { cn } from '@/lib/utils'
 import { buttonVariants, Button } from '@/ui/primitives/actions/button'
 
-function Calendar({
+function CalendarGrid({
   className,
   classNames,
   showOutsideDays = true,
@@ -110,6 +110,25 @@ function CalendarDayButton({ className, day, modifiers, ...props }: React.Compon
       {...props}
     />
   )
+}
+
+function Calendar({expandable=false,...props}:React.ComponentProps<typeof CalendarGrid> & {expandable?:boolean}) {
+  const [month, setMonth] = React.useState(props.defaultMonth)
+  const [open, setOpen] = React.useState(false)
+  const dialog = React.useRef<HTMLDialogElement>(null)
+  if (!expandable) return <CalendarGrid {...props} />
+  const current = props.month ?? month
+  const onMonthChange = (next:Date) => { setMonth(next); props.onMonthChange?.(next) }
+  return <div>
+    <CalendarGrid {...props} month={current} onMonthChange={onMonthChange} />
+    <Button variant="ghost" onClick={()=>{setOpen(true);dialog.current?.showModal()}}>На весь экран</Button>
+    <dialog ref={dialog} aria-label="Календарь" className="m-0 h-dvh w-screen max-h-none max-w-none bg-background text-foreground" onClose={()=>setOpen(false)}>
+      <div className="grid min-h-full place-content-center justify-items-center gap-3">
+        <Button variant="neutral" onClick={()=>dialog.current?.close()}>Свернуть</Button>
+        {open && <CalendarGrid {...props} id={undefined} month={current} onMonthChange={onMonthChange} className={cn(props.className,'[--cell-size:min(12vw,10dvh)]')} />}
+      </div>
+    </dialog>
+  </div>
 }
 
 export { Calendar, CalendarDayButton }

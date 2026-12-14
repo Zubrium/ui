@@ -1,15 +1,19 @@
 import { mkdir, readFile } from 'node:fs/promises'
-import { chromium } from 'playwright-core'
+import { chromium, firefox, webkit } from 'playwright-core'
 import { PNG } from 'pngjs'
 import { preview } from 'vite'
 
-const output = 'output/playwright'
+const engine = process.env.BROWSER_ENGINE || 'chromium'
+const buildDir = process.env.STORYBOOK_DIR || 'storybook-static'
+const output = engine === 'chromium' ? 'output/playwright' : 'output/playwright/' + engine
 await mkdir(output, { recursive: true })
-const index = JSON.parse(await readFile('storybook-static/index.json', 'utf8'))
+const index = JSON.parse(await readFile(buildDir + '/index.json', 'utf8'))
 const stories = Object.values(index.entries).filter(entry => entry.type === 'story')
-const server = await preview({ configFile: false, build: { outDir: 'storybook-static' }, preview: { host: '127.0.0.1', port: 6189 } })
+const server = await preview({ configFile: false, build: { outDir: buildDir }, preview: { host: '127.0.0.1', port: 6189 } })
 const url = server.resolvedUrls.local[0]
-const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
+const browser = engine === 'chromium'
+  ? await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
+  : await ({ firefox, webkit })[engine].launch()
 const jobs = []
 const failures = []
 const full = process.argv.includes('--full')
@@ -50,9 +54,17 @@ for (const { id } of stories) {
 async function audit(page, name) {
   await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
   const results = await page.evaluate(async () => {
-    const report = await window.axe.run(document.body, {
+    const auditPage = () => window.axe.run(document.body, {
       runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] },
     })
+    let report
+    for (let attempt = 0; ; attempt++) {
+      try { report = await auditPage(); break }
+      catch (error) {
+        if (attempt === 4 || !String(error).includes('Axe is already running')) throw error
+        await new Promise(resolve => setTimeout(resolve, 200))
+      }
+    }
     return report.violations.map(rule => [rule.id, rule.nodes[0].target, rule.nodes[0].failureSummary])
   })
   if (results.length) failures.push([name, results])
@@ -73,6 +85,15 @@ async function check(page, { id, width, height, theme, palette }) {
     await page.waitForTimeout(id.startsWith('components-navpanel') ? 450 : 120)
   }
   await load(url)
+  const error = await page.locator('#error-message').first().textContent({timeout: 200}).catch(() => '')
+  if (error?.trim() && await page.locator('#error-message').first().isVisible()) throw new Error(error)
+  if (id === 'primitives-forms-slider--vertical' &&
+      await page.locator('[data-slot=slider-track]').evaluate(el => el.clientHeight < 120))
+    failures.push([name, 'Vertical track is too short'])
+  const collapsed = await page.locator('.ui-workbench').evaluateAll(nodes =>
+    nodes.filter(el => el.clientWidth < Math.min(240, el.parentElement.clientWidth - 32))
+      .map(el => [el.className, el.clientWidth]))
+  if (collapsed.length) failures.push([name, 'Collapsed workspace', collapsed])
   const outlined = await page.locator('.ui-toggle, [data-slot="slider-thumb"]').evaluateAll(controls =>
     controls.filter(control => getComputedStyle(control).borderTopWidth !== '0px')
       .map(control => control.dataset.slot))
@@ -123,9 +144,9 @@ async function check(page, { id, width, height, theme, palette }) {
     await page.getByText('Сравнить', { exact: true }).click()
     await page.waitForTimeout(500)
     const finishes = await page.locator('.ms-compare .ms-samples').evaluateAll(samples =>
-      samples.map(row => Array.from(row.querySelectorAll('a[aria-current=page], [role=tab][aria-selected=true]'), element => {
+      samples.map(row => Array.from(row.querySelectorAll('a[aria-current=page], [data-slot=tabs-indicator]'), element => {
         const { backgroundColor, color, boxShadow, borderTopWidth } = getComputedStyle(element)
-        return [backgroundColor, color, boxShadow, borderTopWidth]
+        return [backgroundColor, element.matches("[data-slot=tabs-indicator]") ? getComputedStyle(element.parentElement.querySelector("[role=tab][aria-selected=true]")).color : color, boxShadow, borderTopWidth]
       })))
     for (const pair of finishes) {
       if (pair.length !== 2 || pair[0].join() !== pair[1].join() ||
@@ -171,7 +192,7 @@ async function check(page, { id, width, height, theme, palette }) {
 
 const total = jobs.length
 try {
-  await Promise.all(Array.from({ length: 5 }, async () => {
+  await Promise.all(Array.from({ length: engine === 'chromium' ? 5 : 2 }, async () => {
     const page = await browser.newPage({ reducedMotion: 'reduce' })
     page.setDefaultTimeout(5000)
     while (jobs.length) {

@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Components/Collections/Guide" />
+
+# Collections
+
+`@onix/ui-kit/collections`
+
+Carousel принимает slides и label. Начальный вид горизонтальный, один слайд, без цикла. Управляйте index и onIndexChange, передавайте visible, vertical, rtl, loop и thumbnails. minSlideWidth ограничивает число видимых карточек по ширине контейнера. interval задаётся в миллисекундах. Фокус останавливает автодвижение. Кнопки и стрелки заменяют свайп.
+
+Pagination принимает page от единицы, pageSize по умолчанию 20, total или hasNext и onPageChange. Для готовой загрузки с отменой и повтором используйте PagedList с loadPage, queryKey, page, onPageChange, getKey и renderItem. InfiniteScroll использует курсор и стабильный getKey. Смена queryKey прерывает запрос и сбрасывает строки. Верните null для исчерпанного направления. Кнопка работает без IntersectionObserver. Отключайте auto для ручной загрузки.
+
+VirtualList рассчитывает окно строк по высоте. height по умолчанию 400, estimate — 48, overscan — 5. Храните результат onPosition по ключу запроса и передавайте restore при повторном входе. У каждой строки должен быть уникальный ключ.
+
+## Пример
+
+```tsx
+<Carousel label="Времена года" slides={['Зима', 'Весна', 'Лето', 'Осень']} />
+```
+
+## Экспорты
+
+`Carousel`, `Pagination`, `InfiniteScroll`, `VirtualList`.
+
+Для проверки контраста используйте Theme и Palette в панели Storybook. Для пакетного подключения импортируйте @onix/ui-kit/styles.css один раз в приложении.

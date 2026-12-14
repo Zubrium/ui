@@ -23,7 +23,67 @@
     },
     "./styles.css": "./dist/styles.css",
     "./eslint": "./eslint.config.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./layouts": {
+      "types": "./dist/ui/layouts/index.d.ts",
+      "import": "./dist/layouts.js",
+      "default": "./dist/layouts.js"
+    },
+    "./primitives": {
+      "types": "./dist/ui/primitives/index.d.ts",
+      "import": "./dist/primitives.js",
+      "default": "./dist/primitives.js"
+    },
+    "./components": {
+      "types": "./dist/ui/components/index.d.ts",
+      "import": "./dist/components.js",
+      "default": "./dist/components.js"
+    },
+    "./media": {
+      "types": "./dist/modules/media/index.d.ts",
+      "import": "./dist/media.js",
+      "default": "./dist/media.js"
+    },
+    "./files": {
+      "types": "./dist/modules/files/index.d.ts",
+      "import": "./dist/files.js",
+      "default": "./dist/files.js"
+    },
+    "./image": {
+      "types": "./dist/modules/image/index.d.ts",
+      "import": "./dist/image.js",
+      "default": "./dist/image.js"
+    },
+    "./editor": {
+      "types": "./dist/modules/editor/index.d.ts",
+      "import": "./dist/editor.js",
+      "default": "./dist/editor.js"
+    },
+    "./canvas": {
+      "types": "./dist/modules/canvas/index.d.ts",
+      "import": "./dist/canvas.js",
+      "default": "./dist/canvas.js"
+    },
+    "./calendar": {
+      "types": "./dist/modules/calendar/index.d.ts",
+      "import": "./dist/calendar.js",
+      "default": "./dist/calendar.js"
+    },
+    "./charts": {
+      "types": "./dist/modules/charts/index.d.ts",
+      "import": "./dist/charts.js",
+      "default": "./dist/charts.js"
+    },
+    "./collections": {
+      "types": "./dist/modules/collections/index.d.ts",
+      "import": "./dist/collections.js",
+      "default": "./dist/collections.js"
+    },
+    "./interactions": {
+      "types": "./dist/modules/interactions/index.d.ts",
+      "import": "./dist/interactions.js",
+      "default": "./dist/interactions.js"
+    }
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -32,18 +92,45 @@
     "build": "npm run build:js && npm run build:css && npm run build:types",
     "build:js": "vite build --config vite.lib.config.ts",
     "build:css": "vite build --config vite.styles.config.ts",
-    "build:types": "tsc -p tsconfig.build.json",
+    "build:types": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test:browser": "node test/browser.mjs"
+    "test:browser": "node test/browser.mjs",
+    "test:gallery": "node test/gallery.mjs",
+    "test:workflows": "node test/workflows.mjs"
   },
   "peerDependencies": {
+    "@fullcalendar/core": "^6.1.22",
+    "@fullcalendar/daygrid": "^6.1.22",
+    "@fullcalendar/interaction": "^6.1.22",
+    "@fullcalendar/list": "^6.1.22",
+    "@fullcalendar/luxon3": "^6.1.22",
+    "@fullcalendar/react": "^6.1.22",
+    "@fullcalendar/rrule": "^6.1.22",
+    "@fullcalendar/timegrid": "^6.1.22",
+    "@tanstack/react-virtual": "^3.14.34",
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/extension-image": "^3.35.2",
+    "@tiptap/extension-mention": "^3.35.2",
+    "@tiptap/extension-table": "^3.35.2",
+    "@tiptap/extension-typography": "^3.35.2",
+    "@tiptap/markdown": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "culori": "^4.0.2",
+    "dompurify": "^3.5.1",
+    "embla-carousel-react": "^8.6.0",
+    "html-to-image": "^1.11.13",
+    "lottie-web": "^5.13.0",
+    "luxon": "^3.7.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-easy-crop": "^6.2.5",
     "react-router": "^7.0.0",
+    "rrule": "^2.8.1",
     "styled-components": "^6.0.0"
   },
   "dependencies": {
@@ -63,32 +150,138 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@fontsource-variable/geist": "^5.3.0",
+    "@fullcalendar/core": "^6.1.22",
+    "@fullcalendar/daygrid": "^6.1.22",
+    "@fullcalendar/interaction": "^6.1.22",
+    "@fullcalendar/list": "^6.1.22",
+    "@fullcalendar/luxon3": "^6.1.22",
+    "@fullcalendar/react": "^6.1.22",
+    "@fullcalendar/rrule": "^6.1.22",
+    "@fullcalendar/timegrid": "^6.1.22",
     "@storybook/addon-a11y": "^10.6.8",
     "@storybook/addon-docs": "^10.6.8",
     "@storybook/addon-themes": "^10.6.8",
     "@storybook/react-vite": "^10.6.8",
     "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/react-virtual": "^3.14.34",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/extension-image": "^3.35.2",
+    "@tiptap/extension-mention": "^3.35.2",
+    "@tiptap/extension-table": "^3.35.2",
+    "@tiptap/extension-typography": "^3.35.2",
+    "@tiptap/markdown": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "@types/culori": "^4.0.1",
+    "@types/luxon": "^3.7.6",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "axe-core": "^4.14.0",
     "csstype": "3.2.3",
+    "culori": "^4.0.2",
+    "dompurify": "^3.5.1",
+    "embla-carousel-react": "^8.6.0",
     "eslint": "^10.13.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.13.0",
+    "html-to-image": "^1.11.13",
     "jsdom": "^29.1.1",
+    "lottie-web": "^5.13.0",
+    "luxon": "^3.7.2",
     "playwright-core": "^1.63.0",
     "pngjs": "^7.0.0",
+    "prettier": "^3.10.2",
+    "react-easy-crop": "^6.2.5",
+    "rrule": "^2.8.1",
     "shadcn": "^4.22.1",
     "storybook": "^10.6.8",
     "tailwindcss": "^4.3.3",
+    "tsc-alias": "^1.9.12",
     "tw-animate-css": "^1.4.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.71.2",
     "vite": "^8.3.4",
     "vitest": "^4.1.12"
+  },
+  "peerDependenciesMeta": {
+    "@fullcalendar/core": {
+      "optional": true
+    },
+    "@fullcalendar/daygrid": {
+      "optional": true
+    },
+    "@fullcalendar/interaction": {
+      "optional": true
+    },
+    "@fullcalendar/list": {
+      "optional": true
+    },
+    "@fullcalendar/luxon3": {
+      "optional": true
+    },
+    "@fullcalendar/react": {
+      "optional": true
+    },
+    "@fullcalendar/rrule": {
+      "optional": true
+    },
+    "@fullcalendar/timegrid": {
+      "optional": true
+    },
+    "@tanstack/react-virtual": {
+      "optional": true
+    },
+    "@tiptap/core": {
+      "optional": true
+    },
+    "@tiptap/extension-image": {
+      "optional": true
+    },
+    "@tiptap/extension-mention": {
+      "optional": true
+    },
+    "@tiptap/extension-table": {
+      "optional": true
+    },
+    "@tiptap/extension-typography": {
+      "optional": true
+    },
+    "@tiptap/markdown": {
+      "optional": true
+    },
+    "@tiptap/react": {
+      "optional": true
+    },
+    "@tiptap/starter-kit": {
+      "optional": true
+    },
+    "culori": {
+      "optional": true
+    },
+    "dompurify": {
+      "optional": true
+    },
+    "embla-carousel-react": {
+      "optional": true
+    },
+    "html-to-image": {
+      "optional": true
+    },
+    "lottie-web": {
+      "optional": true
+    },
+    "luxon": {
+      "optional": true
+    },
+    "react-easy-crop": {
+      "optional": true
+    },
+    "rrule": {
+      "optional": true
+    }
   }
 }

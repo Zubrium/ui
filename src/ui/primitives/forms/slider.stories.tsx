@@ -36,3 +36,16 @@ export const Range: Story = {
     </Slider>
   ),
 }
+
+export const Vertical: Story = {
+  render: () => <Slider orientation="vertical" min={-10} max={10} step={2} defaultValue={2}>
+    <SliderLabel>Баланс</SliderLabel><SliderValue />
+    <SliderControl className="h-52"><SliderTrack><SliderIndicator /></SliderTrack><SliderThumb /></SliderControl>
+  </Slider>,
+}
+export const Disabled: Story = {
+  render: () => <Slider disabled defaultValue={40}>
+    <SliderLabel>Громкость</SliderLabel><SliderValue />
+    <SliderControl><SliderTrack><SliderIndicator /></SliderTrack><SliderThumb /></SliderControl>
+  </Slider>,
+}

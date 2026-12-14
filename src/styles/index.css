@@ -5,6 +5,7 @@
 @import "./tokens.css";
 @import "./relief.css";
 @import "./material.css";
+@import "./workspace.css";
 
 /* Tailwind must see primitives in the package even when consumed from outside. */
 @source "../";

@@ -6,7 +6,7 @@ function Slider<Value extends number | readonly number[]>({ className, ...props 
   return (
     <SliderPrimitive.Root
       data-slot="slider"
-      className={withStateClassName('grid gap-2 text-sm data-disabled:opacity-50', className)}
+      className={withStateClassName('grid gap-2 text-sm data-disabled:text-muted-foreground data-disabled:[&_[data-slot=slider-control]]:opacity-50', className)}
       {...props}
     />
   )
@@ -24,7 +24,7 @@ function SliderControl({ className, ...props }: SliderPrimitive.Control.Props) {
   return (
     <SliderPrimitive.Control
       data-slot="slider-control"
-      className={withStateClassName('relative flex min-h-8 w-full touch-none cursor-pointer items-center select-none data-disabled:cursor-not-allowed data-[orientation=vertical]:h-full data-[orientation=vertical]:w-8 data-[orientation=vertical]:justify-center', className)}
+      className={withStateClassName('relative flex min-h-8 w-full touch-none cursor-pointer items-center select-none data-disabled:cursor-not-allowed data-[orientation=vertical]:min-h-32 data-[orientation=vertical]:w-8 data-[orientation=vertical]:justify-center', className)}
       {...props}
     />
   )

@@ -18,9 +18,15 @@ export default mergeConfig(
       assetsInlineLimit: 0,
       assetsDir: 'assets',
       lib: {
-        entry: path.resolve(import.meta.dirname, 'src/index.ts'),
+        entry: Object.fromEntries(Object.entries(packageJson.exports)
+          .filter(([, value]) => typeof value === 'object')
+          .map(([key, value]) => {
+            const name = key === '.' ? 'index' : key.slice(2)
+            const source = (value as { types: string }).types.replace('./dist/', 'src/').replace('.d.ts', '.ts')
+            return [name, path.resolve(import.meta.dirname, source)]
+          })),
         formats: ['es'],
-        fileName: 'index',
+        fileName: (_, name) => name + '.js',
         cssFileName: 'styles',
       },
       rollupOptions: {
