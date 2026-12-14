@@ -43,14 +43,14 @@ Storybook 10 требует Node 22+. Для GitHub Pages используетс
 
 Исходники в `src/ui/primitives` и каталог Storybook используют одни группы.
 
-| Группа | Примитивы |
-| --- | --- |
-| Actions | Button, ButtonLink |
-| Forms | Checkbox, Field, Input, Label, RadioGroup, Select, Slider, Switch, Textarea |
-| Navigation | Breadcrumb, Tabs |
-| Overlays | AlertDialog, Dialog, DropdownMenu, Popover, Tooltip |
-| Feedback | Alert, Progress, Skeleton, Spinner, Toast |
-| Display | Badge, Card, Collapsible, Separator, Table |
+| Группа     | Примитивы                                                                   |
+| ---------- | --------------------------------------------------------------------------- |
+| Actions    | Button, ButtonLink                                                          |
+| Forms      | Checkbox, Field, Input, Label, RadioGroup, Select, Slider, Switch, Textarea |
+| Navigation | Breadcrumb, Tabs                                                            |
+| Overlays   | AlertDialog, Dialog, DropdownMenu, Popover, Tooltip                         |
+| Feedback   | Alert, Progress, Skeleton, Spinner, Toast                                   |
+| Display    | Badge, Card, Collapsible, Separator, Table                                  |
 
 В **Foundations → Material Studio → Editor** можно сравнить NavPanel, карточки, поля, кнопки и диалог. Переключатели **Theme** и **Palette** работают независимо. **Custom tokens** показывает пример переопределения цветов, в том числе у открытого диалога.
 
@@ -61,14 +61,14 @@ Storybook 10 требует Node 22+. Для GitHub Pages используетс
 Frontend подключает пакет как `file:../ui-kit`:
 
 ```ts
-import { Button, Card, useDocumentMeta } from '@onix/ui-kit'
-import '@onix/ui-kit/styles.css'
+import { Button, Card, useDocumentMeta } from "@onix/ui-kit";
+import "@onix/ui-kit/styles.css";
 ```
 
 Правило против literal-цветов экспортируется для frontend:
 
 ```js
-import { uiKitColorPlugin } from '@onix/ui-kit/eslint'
+import { uiKitColorPlugin } from "@onix/ui-kit/eslint";
 ```
 
 ## Темы и переопределение токенов
@@ -76,7 +76,7 @@ import { uiKitColorPlugin } from '@onix/ui-kit/eslint'
 По умолчанию действует нейтральная светлая палитра. Чтобы выбрать режим или палитру ONIX, установите атрибуты на `<html>`.
 
 ```html
-<html lang="ru" data-theme="dark" data-palette="onix">
+<html lang="ru" data-theme="dark" data-palette="onix"></html>
 ```
 
 `data-theme` принимает `light` или `dark`. `data-palette` можно опустить, чтобы использовать нейтральную палитру. Хук `useColorTheme` переключает режим независимо от палитры.
@@ -84,7 +84,7 @@ import { uiKitColorPlugin } from '@onix/ui-kit/eslint'
 Для собственной палитры загрузите переопределения после `@onix/ui-kit/styles.css` и задайте их на том же корневом элементе. Порталы меню, диалогов и уведомлений наследуют токены документа.
 
 ```css
-:root[data-palette='studio'] {
+:root[data-palette="studio"] {
   --surface-solid: #eaf2ef;
   --surface-raised: #f7fffc;
   --surface-overlay: #f0fff8;
@@ -123,9 +123,22 @@ const publish = { fill: '#176451', foreground: '#ffffff', text: '#104a3d', activ
 
 Проверьте последовательность выбора файла, обработки, аннотации и вставки в документ в **Components → Editor → Workflows → Illustration**. В **Media → Files → Playback** доступен путь от записи до воспроизведения. Оба примера работают локально.
 
+## Тестирование Storybook
+
+Истории доступны в панели тестов Storybook и запускаются из терминала через Vitest в реальном Chromium. Каждая история получает тест рендера. Истории с `play` выполняют пользовательские действия и утверждения. axe проверяет доступность, а найденное нарушение завершает тест ошибкой. Для изменения существующей истории запустите её тест из панели или выполните полный набор.
+
+```bash
+npx playwright install chromium
+npm run test:storybook:watch
+npm run test:storybook
+npm run test:storybook -- -t "Button"
+```
+
+`npm test` запускает изолированные unit-тесты. `npm run test:storybook` проверяет все истории, play-сценарии и axe в Chromium. `npm run test:gallery` проверяет страницы документации, 17 типов диаграмм и выбранные истории при ширине 320 px. `npm run test:visual` запускает полную матрицу размеров, тем и палитр. `npm run test:all` выполняет полный локальный набор проверок. В CI устанавливается Playwright Chromium, затем запускаются Storybook-тесты, сборки, галерея, визуальная матрица и сквозные сценарии.
+
 ## Браузерная проверка
 
-Нужны Node 22.12+ и установленный Chrome. Сначала выполните `npm run build-storybook`. Скрипт сам запускает локальный сервер. Каждый снимок сохраняется в `output/playwright/`.
+Нужны Node 22.12+ и Playwright Chromium. Установите браузер командой `npx playwright install chromium`. Для системного браузера задайте `BROWSER_CHANNEL=chrome`. Сначала выполните `npm run build-storybook`. Скрипт сам запускает локальный сервер. Каждый снимок сохраняется в `output/playwright/`.
 
 ```bash
 npm run test:browser
@@ -135,23 +148,22 @@ STORY_FILTER=navpanel npm run test:browser -- --full --reference
 
 Быстрая проверка открывает все истории при ширине 375 px в двух режимах. Полная добавляет 768 и 1440 px, ONIX и Custom. Скрипт проверяет ширину документа, клавиатурные сценарии, состояния кнопок и запускает axe на мобильном размере. Флаг `--reference` сравнивает NavPanel с опубликованным Storybook в нейтральной палитре с допуском в один уровень на канал. Для этой проверки нужен доступ к GitHub Pages. Автоматические тесты дополняют ручную проверку фокуса, контраста и работы со скринридером.
 
-
 ## Модульные импорты
 
 Корневые импорты сохраняются. Стили подключаются один раз через `import '@onix/ui-kit/styles.css'`. Для изолированного использования доступны также `/layouts`, `/primitives` и `/components`. Новые функции подключаются через отдельные входы. Приложение устанавливает указанные дополнительные зависимости только для нужных модулей. Диапазоны версий перечислены в peerDependencies пакета.
 
-| Вход после @onix/ui-kit | Возможности | Дополнительные зависимости |
-| --- | --- | --- |
-| [/media](src/modules/media/Guide.mdx) | Photo, MediaPlayer, Embed | lottie-web только для Lottie |
-| [/files](src/modules/files/Guide.mdx) | FileQueue, UploadQueue, MediaCapture | Нет |
-| [/collections](src/modules/collections/Guide.mdx) | Carousel, Pagination, PagedList, InfiniteScroll, VirtualList | embla-carousel-react, @tanstack/react-virtual |
-| [/interactions](src/modules/interactions/Guide.mdx) | команды, Dock, звук, контраст, движение | culori |
-| [/calendar](src/modules/calendar/Guide.mdx) | Calendar, Scheduler | @fullcalendar/core, react, daygrid, interaction, list, luxon3, rrule, timegrid из пространства @fullcalendar, а также luxon и rrule |
-| [/charts](src/modules/charts/Guide.mdx) | AnalyticsChart, CSV | html-to-image для PNG |
-| [/image](src/modules/image/Guide.mdx) | ImageEditor, renderImage | react-easy-crop |
-| [/canvas](src/modules/canvas/Guide.mdx) | Canvas и Scene | Нет |
-| [/editor](src/modules/editor/Guide.mdx) | Tiptap, JSON, HTML, Markdown | dompurify и перечисленные в peerDependencies модули @tiptap |
+| Вход после @onix/ui-kit                             | Возможности                                                  | Дополнительные зависимости                                                                                                          |
+| --------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [/media](src/modules/media/Guide.mdx)               | Photo, MediaPlayer, Embed                                    | lottie-web только для Lottie                                                                                                        |
+| [/files](src/modules/files/Guide.mdx)               | FileQueue, UploadQueue, MediaCapture                         | Нет                                                                                                                                 |
+| [/collections](src/modules/collections/Guide.mdx)   | Carousel, Pagination, PagedList, InfiniteScroll, VirtualList | embla-carousel-react, @tanstack/react-virtual                                                                                       |
+| [/interactions](src/modules/interactions/Guide.mdx) | команды, Dock, звук, контраст, движение                      | culori                                                                                                                              |
+| [/calendar](src/modules/calendar/Guide.mdx)         | Calendar, Scheduler                                          | @fullcalendar/core, react, daygrid, interaction, list, luxon3, rrule, timegrid из пространства @fullcalendar, а также luxon и rrule |
+| [/charts](src/modules/charts/Guide.mdx)             | AnalyticsChart, CSV                                          | html-to-image для PNG                                                                                                               |
+| [/image](src/modules/image/Guide.mdx)               | ImageEditor, renderImage                                     | react-easy-crop                                                                                                                     |
+| [/canvas](src/modules/canvas/Guide.mdx)             | Canvas и Scene                                               | Нет                                                                                                                                 |
+| [/editor](src/modules/editor/Guide.mdx)             | Tiptap, JSON, HTML, Markdown                                 | dompurify и перечисленные в peerDependencies модули @tiptap                                                                         |
 
 Для файлов и документов передайте собственные адаптеры. Демо используют временные ресурсы браузера. Сохранение на сервере и управление правами остаются у приложения. Для захвата медиа используйте HTTPS или localhost.
 
-При проверке Storybook можно установить BROWSER_ENGINE=firefox или BROWSER_ENGINE=webkit. По умолчанию используется Chrome. STORY_FILTER принимает регулярное выражение для идентификаторов историй. Тестовые медиаустройства в test:workflows не проверяют физическую камеру или реальное окно запроса разрешений.
+При проверке Storybook можно установить BROWSER_ENGINE=firefox или BROWSER_ENGINE=webkit. По умолчанию используется Chromium из Playwright. STORY_FILTER принимает регулярное выражение для идентификаторов историй. Тестовые медиаустройства в test:workflows не проверяют физическую камеру или реальное окно запроса разрешений.

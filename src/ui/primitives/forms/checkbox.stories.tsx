@@ -1,18 +1,19 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Checkbox, CheckboxGroup } from './checkbox'
-import { Label } from './label'
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
+import { Checkbox, CheckboxGroup } from "./checkbox";
+import { Label } from "./label";
 
 const meta = {
-  title: 'Primitives/Forms/Checkbox',
+  title: "Primitives/Forms/Checkbox",
   component: Checkbox,
-} satisfies Meta<typeof Checkbox>
+} satisfies Meta<typeof Checkbox>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
-    <CheckboxGroup defaultValue={['design']}>
+    <CheckboxGroup defaultValue={["design"]}>
       <div className="flex items-center gap-3">
         <Checkbox id="design" value="design" />
         <Label htmlFor="design">Дизайн</Label>
@@ -27,4 +28,10 @@ export const Default: Story = {
       </div>
     </CheckboxGroup>
   ),
-}
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const frontend = canvas.getByRole("checkbox", { name: "Frontend" });
+    await userEvent.click(frontend);
+    await expect(frontend).toHaveAttribute("aria-checked", "true");
+  },
+};

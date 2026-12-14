@@ -1,28 +1,54 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Calendar, ChevronRight, Home, Inbox, Search, Settings } from 'lucide-react'
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
-  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
-  SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuSub,
-  SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarRail, SidebarSeparator, SidebarTrigger,
-} from './Sidebar'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/ui/primitives/display/collapsible'
+  Calendar,
+  ChevronRight,
+  Home,
+  Inbox,
+  Search,
+  Settings,
+} from "lucide-react";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarSeparator,
+  SidebarTrigger,
+} from "./Sidebar";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/ui/primitives/display/collapsible";
 
 const meta = {
-  title: 'Components/Sidebar',
+  title: "Components/Sidebar",
   component: Sidebar,
-  parameters: { layout: 'fullscreen' },
-} satisfies Meta<typeof Sidebar>
+  parameters: { layout: "fullscreen" },
+} satisfies Meta<typeof Sidebar>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
 const items = [
-  { title: 'Главная', icon: Home, url: '#', isActive: true },
-  { title: 'Входящие', icon: Inbox, url: '#', badge: '12' },
-  { title: 'Календарь', icon: Calendar, url: '#' },
-  { title: 'Поиск', icon: Search, url: '#' },
-  { title: 'Настройки', icon: Settings, url: '#' },
-]
+  { title: "Главная", icon: Home, url: "#", isActive: true },
+  { title: "Входящие", icon: Inbox, url: "#", badge: "12" },
+  { title: "Календарь", icon: Calendar, url: "#" },
+  { title: "Поиск", icon: Search, url: "#" },
+  { title: "Настройки", icon: Settings, url: "#" },
+];
 
 export const Default: Story = {
   render: () => (
@@ -32,10 +58,14 @@ export const Default: Story = {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton size="lg" tooltip="ONIX UI Kit">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">O</div>
+                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                  O
+                </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">ONIX</span>
-                  <span className="truncate text-xs text-muted-foreground">UI Kit</span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    UI Kit
+                  </span>
                 </div>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -48,7 +78,11 @@ export const Default: Story = {
               <SidebarMenu>
                 {items.map((item) => (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={item.isActive} tooltip={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={item.isActive}
+                      tooltip={item.title}
+                    >
                       <a href={item.url}>
                         <item.icon />
                         <span>{item.title}</span>
@@ -63,24 +97,28 @@ export const Default: Story = {
           <SidebarGroup>
             <SidebarGroupLabel>Платформа</SidebarGroupLabel>
             <SidebarMenu>
-              <Collapsible defaultOpen className="group/collapsible">
-                <SidebarMenuItem>
-                  <CollapsibleTrigger render={<SidebarMenuButton tooltip="Проекты" />}>
+              <SidebarMenuItem>
+                <Collapsible defaultOpen className="group/collapsible">
+                  <CollapsibleTrigger
+                    render={<SidebarMenuButton tooltip="Проекты" />}
+                  >
                     <Settings />
                     <span>Проекты</span>
                     <ChevronRight className="ml-auto transition-transform duration-200 group-data-[open]/collapsible:rotate-90" />
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <SidebarMenuSub>
-                      {['Дизайн', 'Инженерия', 'Маркетинг'].map((sub) => (
+                      {["Дизайн", "Инженерия", "Маркетинг"].map((sub) => (
                         <SidebarMenuSubItem key={sub}>
-                          <SidebarMenuSubButton asChild><a href="#">{sub}</a></SidebarMenuSubButton>
+                          <SidebarMenuSubButton asChild>
+                            <a href="#">{sub}</a>
+                          </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                       ))}
                     </SidebarMenuSub>
                   </CollapsibleContent>
-                </SidebarMenuItem>
-              </Collapsible>
+                </Collapsible>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>
@@ -88,7 +126,9 @@ export const Default: Story = {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton tooltip="Профиль">
-                <div className="flex size-6 items-center justify-center rounded-full bg-muted text-xs">DU</div>
+                <div className="flex size-6 items-center justify-center rounded-full bg-muted text-xs">
+                  DU
+                </div>
                 <span>docup</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -99,7 +139,9 @@ export const Default: Story = {
       <SidebarInset>
         <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ml-1" />
-          <span className="text-sm text-muted-foreground">Нажмите иконку или Ctrl/Cmd+B для сворачивания</span>
+          <span className="text-sm text-muted-foreground">
+            Нажмите иконку или Ctrl/Cmd+B для сворачивания
+          </span>
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4">
           <div className="grid auto-rows-min gap-4 md:grid-cols-3">
@@ -112,4 +154,4 @@ export const Default: Story = {
       </SidebarInset>
     </SidebarProvider>
   ),
-}
+};

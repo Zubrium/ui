@@ -75,7 +75,7 @@
   max-width: 100%;
   margin-inline: auto;
 }
-.ui-module :where(input[type='range'], input[type='checkbox']) {
+.ui-module :where(input[type="range"], input[type="checkbox"]) {
   accent-color: var(--color-accent);
   min-height: var(--target-min);
   vertical-align: middle;
@@ -132,14 +132,14 @@
 .ui-tools > small {
   white-space: nowrap;
 }
-.ui-module :where([role='alert']) {
+.ui-module :where([role="alert"]) {
   color: var(--color-destructive);
 }
-.ui-module :where([role='status'], [role='alert']):empty {
+.ui-module :where([role="status"], [role="alert"]):empty {
   display: none;
 }
 .ui-module select,
-.ui-image input[type='number']:not([data-slot]) {
+.ui-image input[type="number"]:not([data-slot]) {
   min-width: 0;
   max-width: 100%;
   height: var(--control-sm);
@@ -159,10 +159,12 @@
   opacity: 0.6;
   cursor: default;
 }
-.ui-module :where(input[type='range']) {
+.ui-module :where(input[type="range"]) {
   --range-height: 6px;
   --range-knob: calc(var(--target-min) * 0.8);
-  --range-end: calc((100% - var(--range-knob)) * var(--range-value) + var(--range-knob) * 0.5);
+  --range-end: calc(
+    (100% - var(--range-knob)) * var(--range-value) + var(--range-knob) * 0.5
+  );
   --range-track: linear-gradient(
     to var(--range-direction, right),
     var(--color-accent) var(--range-end),
@@ -176,17 +178,17 @@
   max-width: 100%;
   height: var(--control-sm);
 }
-.ui-module input[type='range']::-webkit-slider-runnable-track {
+.ui-module input[type="range"]::-webkit-slider-runnable-track {
   background: var(--range-track);
   height: var(--range-height);
   border-radius: var(--radius-pill);
 }
-.ui-module input[type='range']::-moz-range-track {
+.ui-module input[type="range"]::-moz-range-track {
   background: var(--range-track);
   height: var(--range-height);
   border-radius: var(--radius-pill);
 }
-.ui-module input[type='range']::-webkit-slider-thumb {
+.ui-module input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   background: var(--color-accent);
   width: var(--range-knob);
@@ -195,7 +197,7 @@
   box-shadow: var(--shadow-moving);
   margin-top: calc((var(--range-height) - var(--range-knob)) * 0.5);
 }
-.ui-module input[type='range']::-moz-range-thumb {
+.ui-module input[type="range"]::-moz-range-thumb {
   background: var(--color-accent);
   width: var(--range-knob);
   height: var(--range-knob);
@@ -203,7 +205,7 @@
   border-radius: 50%;
   box-shadow: var(--shadow-moving);
 }
-.ui-module input[type='color'] {
+.ui-module input[type="color"] {
   height: var(--control-sm);
   width: var(--control-sm);
   cursor: pointer;
@@ -212,10 +214,10 @@
   padding: 4px;
   background: var(--surface-control);
 }
-.ui-module input[type='color']::-webkit-color-swatch-wrapper {
+.ui-module input[type="color"]::-webkit-color-swatch-wrapper {
   padding: 0;
 }
-.ui-module input[type='color']::-webkit-color-swatch {
+.ui-module input[type="color"]::-webkit-color-swatch {
   border: 0;
   border-radius: 50%;
 }
@@ -235,7 +237,7 @@
 }
 .ui-stage,
 .ui-paper,
-[data-slot='photo-error'],
+[data-slot="photo-error"],
 .ui-external,
 .ui-drop {
   border-radius: var(--work-radius, var(--radius-lg));
@@ -259,7 +261,7 @@
 .ui-adjust > label:not(.ui-meter) {
   justify-content: space-between;
 }
-.ui-adjust :is(select, input[type='number']) {
+.ui-adjust :is(select, input[type="number"]) {
   width: 54%;
   max-width: 10rem;
 }
@@ -270,7 +272,7 @@
   min-width: 0;
   align-items: baseline;
 }
-.ui-meter input[type='range'] {
+.ui-meter input[type="range"] {
   grid-column: 1/-1;
   width: 100%;
 }
@@ -288,7 +290,7 @@
   background: var(--surface-subtle);
   cursor: crosshair;
 }
-.ui-board .ui-tools [aria-pressed='true'] {
+.ui-board .ui-tools [aria-pressed="true"] {
   --choice-shadow: var(--shadow-moving);
 }
 .ui-editor .tiptap {
@@ -312,7 +314,7 @@
 }
 .ui-drop,
 .ui-external,
-[data-slot='photo-error'] {
+[data-slot="photo-error"] {
   display: grid;
   place-items: center;
   align-content: center;
@@ -331,7 +333,7 @@
 .ui-external > svg {
   color: var(--color-accent-text);
 }
-.ui-drop:is([data-drag='true'], :focus-within),
+.ui-drop:is([data-drag="true"], :focus-within),
 .ui-external:hover {
   background: var(--surface-selected);
   color: var(--selected-ink);
@@ -362,7 +364,7 @@
   margin-inline-start: auto;
 }
 .ui-recording::before {
-  content: '';
+  content: "";
   display: inline-block;
   width: 0.55em;
   height: 0.55em;
@@ -375,10 +377,10 @@
   align-items: center;
   gap: var(--space-sm);
 }
-.ui-timeline input[type='range'] {
+.ui-timeline input[type="range"] {
   flex: 1;
 }
-.ui-player select[aria-label='Записи'] {
+.ui-player select[aria-label="Записи"] {
   max-width: min(100%, 16rem);
 }
 .ui-report .ui-meter {
@@ -461,7 +463,9 @@
 .ui-scheduler .fc .fc-toolbar-title::first-letter {
   text-transform: uppercase;
 }
-.ui-scheduler .fc :is(.fc-scrollgrid, .fc-scrollgrid-section > td, .fc-col-header-cell) {
+.ui-scheduler
+  .fc
+  :is(.fc-scrollgrid, .fc-scrollgrid-section > td, .fc-col-header-cell) {
   border: none;
 }
 .ui-scheduler .fc .fc-daygrid-day {
@@ -483,6 +487,12 @@
 .ui-scheduler .fc .fc-daygrid-day-number {
   min-width: var(--target-min);
   text-align: center;
+}
+.ui-scheduler .fc .fc-day-other .fc-daygrid-day-number {
+  color: var(--color-text-muted);
+}
+.ui-scheduler .fc .fc-day-other .fc-daygrid-day-top {
+  opacity: 1;
 }
 @container (max-width:32rem) {
   .ui-scheduler .fc .fc-toolbar {
@@ -518,7 +528,7 @@
   border-radius: var(--radius-pill);
   background: var(--color-text-muted);
 }
-.ui-dot[aria-pressed='true'] i {
+.ui-dot[aria-pressed="true"] i {
   width: 20px;
   background: var(--color-accent);
   box-shadow: var(--shadow-moving);
@@ -535,10 +545,10 @@
   }
 }
 @media (forced-colors: active) {
-  .ui-module input[type='range'] {
+  .ui-module input[type="range"] {
     appearance: auto;
   }
-  .ui-tools [aria-pressed='true'],
+  .ui-tools [aria-pressed="true"],
   .ui-scheduler .fc-button-active {
     outline: 2px solid Highlight;
   }
@@ -581,20 +591,22 @@
   scrollbar-color: var(--surface-toggle) transparent;
   overflow: hidden;
 }
-.ui-collection :is([role='listitem'], .ui-item):is(:hover, :focus-within) {
+.ui-collection :is([role="listitem"], .ui-item):is(:hover, :focus-within) {
   background: var(--surface-subtle);
 }
-.ui-collection [role='status']:empty {
+.ui-collection [role="status"]:empty {
   display: none;
 }
-.ui-collection [role='status']:not(:empty),
+.ui-collection [role="status"]:not(:empty),
 .ui-collection nav {
   padding: var(--space-sm);
 }
 .ui-collection nav {
   justify-content: center;
 }
-.ui-player .ui-tools:has(select[aria-label='Записи']) select[aria-label='Записи'] {
+.ui-player
+  .ui-tools:has(select[aria-label="Записи"])
+  select[aria-label="Записи"] {
   flex: 1;
   min-width: 6rem;
 }
@@ -608,7 +620,7 @@
   .ui-editor .ui-tools {
     gap: 3px;
   }
-  .ui-player .ui-tools select[aria-label='Записи'] {
+  .ui-player .ui-tools select[aria-label="Записи"] {
     order: -1;
     flex-basis: 100% !important;
     max-width: 100%;
@@ -616,15 +628,15 @@
   .ui-tools.ui-crop > button:has(.ui-crop-label) {
     padding-inline: var(--space-sm);
   }
-  .ui-board .ui-tools input[aria-label='Масштаб'] {
+  .ui-board .ui-tools input[aria-label="Масштаб"] {
     width: 5rem;
   }
 }
 
-.ui-module input[type='range']:dir(rtl) {
+.ui-module input[type="range"]:dir(rtl) {
   --range-direction: left;
 }
-.ui-module input[type='range']:disabled {
+.ui-module input[type="range"]:disabled {
   opacity: 0.55;
   cursor: default;
 }
@@ -662,7 +674,7 @@
   min-width: var(--control-xs);
   margin: 2px;
 }
-.ui-event > label:not(:has([data-slot='checkbox'])) {
+.ui-event > label:not(:has([data-slot="checkbox"])) {
   display: grid;
   min-width: 0;
 }
