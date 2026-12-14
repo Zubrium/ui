@@ -12,10 +12,18 @@ export function contrast(
   mode: 'manual' | 'warn' | 'auto' = 'warn',
   minimum = 4.5,
   role = 'text',
+  state = 'default',
 ) {
   const fg = rgb(foreground),
     bg = rgb(background)
-  if (!fg || !bg || (bg.alpha ?? 1) < 1) return { color: foreground, ratio: null, manual: true }
+  const diagnose = (ratio: number | null) => {
+    if (import.meta.env?.DEV && mode !== 'manual')
+      console.warn('Проверьте контраст', { role, state, ratio, minimum })
+  }
+  if (!fg || !bg || (bg.alpha ?? 1) < 1) {
+    diagnose(null)
+    return { color: foreground, ratio: null, manual: true }
+  }
   const a = fg.alpha ?? 1
   const ratio = wcagContrast(
     {
@@ -27,7 +35,6 @@ export function contrast(
     },
     bg,
   )
-  if (mode === 'warn' && ratio < minimum) console.warn(role, ratio, minimum)
   if (mode === 'auto' && ratio < minimum) {
     const l = oklch(fg).l
     const sorted = tonalScale(foreground)
@@ -36,5 +43,35 @@ export function contrast(
       .sort((a, b) => a.distance - b.distance || b.ratio - a.ratio)
     if (sorted.length) return { ...sorted[0], manual: false }
   }
+  if (ratio < minimum) diagnose(ratio)
   return { color: foreground, ratio, manual: ratio < minimum }
+}
+
+export type ColorRole = 'background' | 'text' | 'icon' | 'error' | 'focus' | 'selection'
+export type ColorRoles = Partial<Record<ColorRole, string>>
+export type ColorLayer = ColorRoles & { states?: Record<string, ColorRoles> }
+export function resolveColors(
+  layers: readonly ColorLayer[],
+  state = 'default',
+  mode: 'manual' | 'warn' | 'auto' = 'warn',
+) {
+  const values: ColorRoles = {}
+  for (const { states, ...roles } of layers) Object.assign(values, roles, states?.[state])
+  const diagnostics: Partial<Record<ColorRole, ReturnType<typeof contrast>>> = {}
+  for (const role of ['text', 'icon', 'error', 'focus', 'selection'] as const) {
+    const color = values[role]
+    if (!color) continue
+    const policy = mode === 'auto' && role !== 'text' && role !== 'icon' ? 'warn' : mode
+    const check = contrast(
+      color,
+      values.background ?? '',
+      policy,
+      role === 'text' || role === 'error' ? 4.5 : 3,
+      role,
+      state,
+    )
+    diagnostics[role] = check
+    values[role] = check.color
+  }
+  return { values, diagnostics }
 }

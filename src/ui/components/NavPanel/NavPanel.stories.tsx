@@ -75,7 +75,7 @@ export const DesktopHoverState: Story = {
         style={{
           margin: "0 0 12px",
           color: "var(--color-text-muted)",
-          fontSize: 13,
+          fontSize: 'var(--type-compact)',
         }}
       >
         Состояние hover/focus: подпись раскрывается у наведённого пункта.
@@ -145,7 +145,7 @@ export const DisabledItem: Story = {
         style={{
           margin: "0 0 12px",
           color: "var(--color-text-muted)",
-          fontSize: 13,
+          fontSize: 'var(--type-compact)',
         }}
       >
         Третий пункт отключён (disabled).
@@ -169,7 +169,7 @@ export const Interactive: Story = {
             style={{
               margin: "0 0 12px",
               color: "var(--color-text-muted)",
-              fontSize: 13,
+              fontSize: 'var(--type-compact)',
             }}
           >
             Интерактивный пример: клик по бургеру, hover по пунктам, выбор
@@ -213,7 +213,7 @@ export const InteractiveMobile: Story = {
             style={{
               margin: "0 0 12px",
               color: "var(--color-text-muted)",
-              fontSize: 13,
+              fontSize: 'var(--type-compact)',
             }}
           >
             Мобильный сценарий: открытие/закрытие бургер-меню, выбор пункта.

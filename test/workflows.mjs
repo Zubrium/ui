@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 import { preview } from "vite";
 const server = await preview({
   configFile: false,
-  build: { outDir: "storybook-static" },
+  build: { outDir: process.env.STORYBOOK_DIR || "storybook-static" },
   preview: { host: "127.0.0.1", port: 6193 },
 });
 const browser = await chromium.launch({
@@ -75,7 +75,15 @@ try {
     await page.mouse.up();
     await click("PNG");
     await page.getByRole("textbox").waitFor();
+    const offline = page.getByLabel("Имитировать отказ хранилища");
+    await offline.check();
     await click("Сохранить");
+    await page.getByText(/Нет соединения/).waitFor();
+    await offline.uncheck();
+    await click("Сохранить");
+    await page.getByText("5 · Просмотр").waitFor();
+    await click("Начать заново");
+    await click("Открыть сохранённую версию");
     await page.getByText("5 · Просмотр").waitFor();
     await page.locator(".tiptap img").evaluate((img) => img.decode());
   });

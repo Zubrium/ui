@@ -40,7 +40,7 @@ export const uiKitColorPlugin = {
 }
 
 export default defineConfig([
-  globalIgnores(['dist', '.histoire', 'storybook-static']),
+  globalIgnores(['dist', '.histoire', 'storybook-static', 'output/playwright']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.recommended, reactHooks.configs.flat.recommended],

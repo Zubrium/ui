@@ -4,6 +4,8 @@ export type Change<T> =
 export type Asset = { id: string; mime: string; name: string; bytes: number; url: string }
 export type Candidate = { src: string; width: number }
 export type PictureSource = {
+  width?: number
+  height?: number
   type: 'image/avif' | 'image/webp' | 'image/jpeg' | 'image/png'
   media?: string
   candidates: readonly Candidate[]

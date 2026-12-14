@@ -36,8 +36,23 @@ npm run build             # dist/index.js + dist/styles.css + dist/index.d.ts
 Storybook 10 требует Node 22+. Для GitHub Pages используется `STORYBOOK_BASE_PATH=/<repo>/` (в workflow подставляется имя репозитория автоматически, сейчас `/ui/`).
 
 `npm run build` выполняет сборки в порядке JS → CSS → типы. Отдельный CSS-entry
-нужен, чтобы Geist остался внешними `.woff2`-файлами: library-режим Vite
-инлайнит ассеты и раздувал бы `styles.css` до ~142 kB base64.
+сохраняет Onest и JetBrains Mono отдельными файлами WOFF2 в dist/assets.
+При ручной поставке копируйте каталог assets рядом со styles.css и сохраняйте
+уведомления из [licenses/fonts](licenses/fonts). При сборке через Vite
+импортируйте `@onix/ui-kit/styles.css` один раз в точке входа приложения.
+
+## Типографика
+
+Интерфейс использует Onest Variable, код и сочетания клавиш — JetBrains Mono Variable.
+Обе гарнитуры поставляются локально с кириллицей и латиницей. Geist доступен
+для сравнения только в Storybook. Шрифты распространяются по SIL OFL 1.1.
+[Руководство](src/ui/Guide.mdx) описывает роли, настройку плотности, локальные
+переопределения и переход с Geist.
+
+После сборки Storybook запустите `npm run test:typography`. Проверка сравнивает
+лицензии в проекте и Storybook с установленными версиями Fontsource,
+проверяет три плотности кнопок и фактические шрифты кириллицы и латиницы
+в Chromium. При обновлении шрифтов сверяйте и обновляйте файлы в licenses/fonts.
 
 ## Каталог примитивов
 

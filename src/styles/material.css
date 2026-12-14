@@ -29,7 +29,7 @@
     background-color: var(--choice-fill, var(--surface-selected));
     background-clip: border-box;
     box-shadow: var(--choice-shadow, var(--shadow-soft-touch));
-    font-weight: 600;
+    font-weight: var(--weight-selected);
 
     &:hover:not(:disabled, [data-disabled], [aria-disabled="true"], [data-readonly]),
     &[data-highlighted] {

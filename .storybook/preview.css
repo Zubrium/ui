@@ -26,3 +26,6 @@ html {
   --surface-raised: #213430;
   --surface-overlay: #243f37;
 }
+
+:root[data-typeface="geist"] { --ui-font-sans: "Geist Variable", system-ui, sans-serif; }
+:root[data-typeface="system"] { --ui-font-sans: system-ui, sans-serif; }

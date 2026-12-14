@@ -23,6 +23,7 @@ export const PageIntroStyles = styled.header`& {
   margin: 0;
   color: var(--onix-hero-text-primary);
   font-size: var(--font-size-page-title);
+  font-weight: var(--weight-display);
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-display);
   hyphens: auto;
@@ -47,7 +48,7 @@ export const PageIntroStyles = styled.header`& {
 
 @media (max-width: ${BREAKPOINTS.xs}) {
   & [data-part=heading] h1 {
-    font-size: clamp(1.75rem, 8.5vw, 2.5rem);
+    font-size: var(--font-size-page-mobile);
   }
 }
 `

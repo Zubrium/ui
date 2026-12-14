@@ -93,6 +93,7 @@ type Props = {
   label: string
   initial?: Scene
   background?: string
+  artboard?: { width: number; height: number }
   image?: string
   onChange?: (s: Scene) => void
   onExport?: (blob: Blob, scene: Scene) => void
@@ -100,7 +101,15 @@ type Props = {
 export function Canvas(props: Props) {
   return <Board key={props.mode} {...props} />
 }
-function Board({ mode, label, initial, background, image, onChange, onExport }: Props) {
+function Board({ mode, label, initial, background, image, onChange, onExport, artboard }: Props) {
+  const { width: boardWidth, height: boardHeight } = artboard ?? { width: 800, height: 450 }
+  if (
+    !Number.isSafeInteger(boardWidth) ||
+    boardWidth < 1 ||
+    !Number.isSafeInteger(boardHeight) ||
+    boardHeight < 1
+  )
+    throw Error('Invalid canvas dimensions')
   const history = useHistory(initial?.nodes ?? [])
   const [nodes, preview] = useState(history.now)
   const [selected, select] = useState<string[]>([])
@@ -229,7 +238,7 @@ function Board({ mode, label, initial, background, image, onChange, onExport }: 
       const clone = svg.current.cloneNode(true) as SVGSVGElement
       clone.querySelectorAll('[data-highlight]').forEach((n) => n.remove())
       if (layer) clone.querySelector('[data-background]')?.remove()
-      let bounds = [0, 0, 800, 450]
+      let bounds = [0, 0, boardWidth, boardHeight]
       if (mode === 'whiteboard' || mode === 'composition') {
         const group = svg.current.querySelector<SVGGElement>('[data-content]')!
         const box = group.getBBox()
@@ -343,7 +352,8 @@ function Board({ mode, label, initial, background, image, onChange, onExport }: 
         role="group"
         tabIndex={0}
         className="w-full aspect-video ui-paper touch-none ui-focus"
-        viewBox={[...origin, 800 / zoom, 450 / zoom].join(' ')}
+        style={{ aspectRatio: boardWidth + '/' + boardHeight }}
+        viewBox={[...origin, boardWidth / zoom, boardHeight / zoom].join(' ')}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={(e) => {
@@ -373,7 +383,7 @@ function Board({ mode, label, initial, background, image, onChange, onExport }: 
           }
         }}
       >
-        {background && <image data-background="" href={background} width={800} height={450} />}
+        {background && <image data-background="" href={background} width={boardWidth} height={boardHeight} />}
         <defs>
           {nodes.map(
             (n, i) =>

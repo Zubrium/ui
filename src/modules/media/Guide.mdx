@@ -34,3 +34,45 @@ LottiePlayer получает доверенные data, label и loop. Восп
 `Photo`, `VariantPhoto`, `AudioPlayer`, `VideoPlayer`, `LottiePlayer`, `Embed`, `MediaPlayer`.
 
 Для проверки контраста используйте Theme и Palette в панели Storybook. Для пакетного подключения импортируйте @onix/ui-kit/styles.css один раз в приложении.
+
+## Локальный манифест Photo
+
+В истории Art Direction доступны кадры 4∶5 и 16∶9. Указывайте width и height вместе для всех форматов одного кадра. Браузер резервирует место до декодирования. Форматы с одинаковым media должны иметь одинаковые пропорции.
+
+```tsx
+import { manifestVariants, VariantPhoto } from '@onix/ui-kit/media'
+
+const source = {
+  src: '/cover.jpg', width: 1280, height: 720,
+  sources: [{
+    type: 'image/webp' as const, media: '(max-width: 480px)',
+    width: 320, height: 400,
+    candidates: [{ width: 320, src: '/portrait.webp' }, { width: 640, src: '/portrait-2x.webp' }],
+  }],
+}
+const load = manifestVariants([{ assetId: 'cover', version: '2', source }])
+
+export function Cover() {
+  return <VariantPhoto load={load}
+    asset={{ assetId: 'cover', version: '2', widths: [320, 640], formats: ['image/webp'] }}
+    photo={{ ...source, alt: 'Закат в горах' }} />
+}
+```
+
+Совпадение определяется по assetId, version и crop. По умолчанию ширины больше ширины оригинала пропускаются. Для явного разрешения передайте allowUpscale. Отсутствие версии оставляет базовый снимок. Варианты должны существовать заранее.
+
+## Миграция Embed
+
+Для пользовательских адаптеров с receive перечислите допустимые имена в events. При пустом списке сообщения игнорируются. Принимаются только объекты с известным type или event из окна текущего iframe с ожидаемым origin. Проверка структуры полезной нагрузки остаётся в обработчике приложения.
+
+```tsx
+import { embedProvider, Embed } from '@onix/ui-kit/media'
+
+const origin = 'https://docs.example.org'
+const adapters = [embedProvider('document', origin)]
+export function Manual() {
+  return <Embed adapters={adapters} origins={[origin]} src={origin + '/manual'} title="Инструкция" />
+}
+```
+
+Для page, document, map и app передайте точный HTTPS origin без пути. По умолчанию sandbox запрещает скрипты. Не выдавайте одновременно allow-scripts и allow-same-origin для недоверенного содержимого своего домена.

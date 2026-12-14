@@ -12,6 +12,7 @@
   ],
   "files": [
     "dist",
+    "licenses/fonts",
     "eslint.config.js",
     "components.json"
   ],
@@ -99,12 +100,14 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:browser": "node test/browser.mjs",
+    "test:typography": "node test/typography.mjs",
+    "test:photo": "node test/photo.mjs",
     "test:gallery": "node test/gallery.mjs",
     "test:workflows": "node test/workflows.mjs",
     "test:storybook": "vitest run --project=storybook --maxWorkers=2",
     "test:storybook:watch": "vitest --project=storybook",
     "test:visual": "node test/browser.mjs --full",
-    "test:all": "npm run lint && npm run typecheck && npm test && npm run test:storybook && npm run build && npm run build-storybook && npm run test:gallery && npm run test:workflows && npm run test:browser -- --full"
+    "test:all": "npm run lint && npm run typecheck && npm test && npm run test:storybook && npm run build && npm run build-storybook && npm run test:typography && npm run test:photo && npm run test:gallery && npm run test:workflows && npm run test:browser -- --full"
   },
   "peerDependencies": {
     "@fullcalendar/core": "^6.1.22",
@@ -139,6 +142,8 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/onest": "^5.3.2",
     "@tanstack/react-table": "^8.21.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

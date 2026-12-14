@@ -13,6 +13,50 @@
  * Header-specific values are declared here so styled-components and
  * presentational primitives share the same responsive design tokens.
  */
+:root {
+  /* ---- Typography ---- */
+  --font-size-caption: 0.75rem;
+  --font-size-body: 1rem;
+  --font-size-lead: 1.125rem;
+  --font-size-title: 1.25rem;
+  --font-size-page-title: clamp(2.5rem, 6vw, 5.5rem);
+  --font-size-section: clamp(1.75rem, 3vw, 2.5rem);
+  --font-size-card-title: clamp(1.125rem, 1.8vw, 1.5rem);
+  --letter-spacing-label: 0.1em;
+  --letter-spacing-display: -0.045em;
+  --line-height-body: 1.6;
+  --line-height-tight: 1.08;
+
+  --font-size-page-mobile: clamp(1.75rem, 8.5vw, 2.5rem);
+  --type-small: 0.875rem;
+  --type-compact: 0.8125rem;
+  --type-control: 0.9375rem;
+  --type-nav: 1rem;
+  --type-heading-lg: 1.5rem;
+  --type-heading-xl: 1.75rem;
+  --type-heading-2xl: 2.25rem;
+  --type-document-h1: 2em;
+  --type-document-h2: 1.6em;
+  --type-document-h3: 1.3em;
+  --weight-body: 400;
+  --weight-caption: 450;
+  --weight-label: 500;
+  --weight-control: 550;
+  --weight-heading: 600;
+  --weight-selected: 620;
+  --weight-page: 650;
+  --weight-display: 700;
+  --leading-ui: 1.3;
+  --leading-heading: 1.2;
+  --leading-document: 1.65;
+  --tracking-caption: 0.005em;
+  --tracking-control: -0.01em;
+  --tracking-heading: -0.02em;
+  --tracking-page: -0.025em;
+  --ui-font-sans: 'Onest Variable', system-ui, sans-serif;
+  --ui-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
 :root, [data-ui-scope][data-theme] {
   color-scheme: light;
 
@@ -29,9 +73,6 @@
   --section-gap-lg: clamp(var(--space-xl), 9vw, var(--space-3xl));
   --duration-loading: 1.4s;
   --target-min: 1.5rem;
-  --type-control: 0.875rem;
-  --type-compact: 0.8125rem;
-  --tracking-control: -0.015em;
   --press-scale: .97;
 
   --transition-interactive: background-color, border-color, color, box-shadow, scale, translate;
@@ -87,19 +128,6 @@
   --color-chart-3: #3d5d9c;
   --color-chart-4: #855600;
   --color-chart-5: #804b8d;
-
-  /* ---- Typography ---- */
-  --font-size-caption: 0.75rem;
-  --font-size-body: 1rem;
-  --font-size-lead: 1.125rem;
-  --font-size-title: 1.25rem;
-  --font-size-page-title: clamp(2.5rem, 6vw, 5.5rem);
-  --font-size-section: clamp(1.75rem, 3vw, 2.5rem);
-  --font-size-card-title: clamp(1.125rem, 1.8vw, 1.5rem);
-  --letter-spacing-label: 0.1em;
-  --letter-spacing-display: -0.045em;
-  --line-height-body: 1.6;
-  --line-height-tight: 1.08;
 
   /* Onix first-screen tokens mapped from the supplied Figma structure. */
   --onix-hero-text-primary: var(--color-text);

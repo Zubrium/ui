@@ -16,42 +16,59 @@ export function SoundProvider({
 }) {
   const audio = useRef<AudioContext | null>(null)
   const clip = useRef<HTMLAudioElement | null>(null)
+  const unlocked = useRef(false)
+  useEffect(() => {
+    const unlock = (event: Event) => {
+      if (event.isTrusted) unlocked.current = true
+    }
+    window.addEventListener('pointerdown', unlock, true)
+    window.addEventListener('keydown', unlock, true)
+    return () => {
+      window.removeEventListener('pointerdown', unlock, true)
+      window.removeEventListener('keydown', unlock, true)
+    }
+  }, [])
   useEffect(
     () => () => {
       clip.current?.pause()
-      void audio.current?.close()
+      void audio.current?.close().catch(() => {})
       audio.current = null
     },
     [enabled],
   )
   function play(name: Cue, preview = false) {
-    if (!enabled && !preview) return
+    if ((!enabled && !preview) || !unlocked.current) return
     const level = Math.min(1, Math.max(0, volume))
     if (!level || typeof window === 'undefined') return
-    clip.current?.pause()
-    const src = theme[name]
-    if (src) {
-      const a = new Audio(src)
-      clip.current = a
-      a.volume = level
-      void a.play().catch(() => {})
+    try {
+      clip.current?.pause()
+      const src = theme[name]
+      if (src) {
+        const a = new Audio(src)
+        clip.current = a
+        a.volume = level
+        void a.play().catch(() => {})
+        return
+      }
+      if (!window.AudioContext) return
+      const ctx = (audio.current ??= new AudioContext())
+      void ctx.resume().catch(() => {})
+      const osc = ctx.createOscillator(),
+        gain = ctx.createGain(),
+        t = ctx.currentTime
+      const hz = { confirm: 620, error: 220, toggle: 410 }[name]
+      osc.frequency.setValueAtTime(hz, t)
+      osc.frequency.exponentialRampToValueAtTime(hz * (name === 'confirm' ? 1.5 : 0.65), t + 0.09)
+      gain.gain.setValueAtTime(0, t)
+      gain.gain.linearRampToValueAtTime(level * 0.25, t + 0.004)
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12)
+      osc.connect(gain).connect(ctx.destination)
+      osc.start()
+      osc.stop(t + 0.13)
+    } catch {
+      // Audio may be disabled by the embedding browser.
       return
     }
-    if (!window.AudioContext) return
-    const ctx = (audio.current ??= new AudioContext())
-    void ctx.resume().catch(() => {})
-    const osc = ctx.createOscillator(),
-      gain = ctx.createGain(),
-      t = ctx.currentTime
-    const hz = { confirm: 620, error: 220, toggle: 410 }[name]
-    osc.frequency.setValueAtTime(hz, t)
-    osc.frequency.exponentialRampToValueAtTime(hz * (name === 'confirm' ? 1.5 : 0.65), t + 0.09)
-    gain.gain.setValueAtTime(0, t)
-    gain.gain.linearRampToValueAtTime(level * 0.25, t + 0.004)
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12)
-    osc.connect(gain).connect(ctx.destination)
-    osc.start()
-    osc.stop(t + 0.13)
   }
   return <context.Provider value={{ play }}>{children}</context.Provider>
 }

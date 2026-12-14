@@ -1,7 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/onest";
+@import "@fontsource-variable/jetbrains-mono";
 @import "./tokens.css";
 @import "./relief.css";
 @import "./material.css";
@@ -25,8 +26,32 @@
  * Both resolve to the accent of the current palette.
  */
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
+    --font-heading: var(--ui-font-sans);
+    --font-weight-normal: var(--weight-body);
+    --font-weight-medium: var(--weight-label);
+    --font-weight-semibold: var(--weight-heading);
+    --font-weight-bold: var(--weight-display);
+    --font-weight-control: var(--weight-control);
+    --font-weight-caption: var(--weight-caption);
+    --text-xs: var(--font-size-caption);
+    --text-sm: var(--type-small);
+    --text-base: var(--font-size-body);
+    --text-lg: var(--font-size-lead);
+    --text-xl: var(--font-size-title);
+    --text-2xl: var(--type-heading-lg);
+    --text-3xl: var(--type-heading-xl);
+    --text-4xl: var(--type-heading-2xl);
+    --text-xs--line-height: var(--leading-ui);
+    --text-sm--line-height: var(--leading-ui);
+    --text-base--line-height: var(--line-height-body);
+    --text-lg--line-height: var(--leading-heading);
+    --text-xl--line-height: var(--leading-heading);
+    --text-2xl--line-height: var(--leading-heading);
+    --text-3xl--line-height: var(--leading-heading);
+    --text-4xl--line-height: var(--leading-heading);
+    --tracking-tight: var(--tracking-heading);
+    --font-sans: var(--ui-font-sans);
+    --font-mono: var(--ui-font-mono);
 
     /* Accent */
     --color-primary: var(--color-accent);
@@ -270,6 +295,27 @@
     }
     body {
         @apply bg-background text-foreground;
+        font-size: var(--font-size-body);
+        line-height: var(--line-height-body);
+        font-weight: var(--weight-body);
+    }
+    :where([data-slot="button"], [data-slot="badge"]) {
+        line-height: var(--leading-ui);
+    }
+    :where([data-slot="badge"], [data-slot="tooltip-content"]) {
+        letter-spacing: var(--tracking-caption);
+    }
+    :where([data-slot="table"], [data-slot="calendar"]) {
+        font-variant-numeric: tabular-nums;
+    }
+    :where(code, pre, kbd, samp) {
+        font-family: var(--ui-font-mono);
+    }
+    :where([data-ui-scope], [data-ui-typography]) {
+        font-family: var(--ui-font-sans);
+    }
+    :where(time, [role="timer"], [data-ui-numeric], input[type="number"]) {
+        font-variant-numeric: tabular-nums;
     }
     html {
         @apply font-sans;

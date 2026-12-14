@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "../actions/button";
 import {
   Dialog,
@@ -105,8 +105,9 @@ export const WithSelect: Story = {
     await expect(dialog).toHaveAttribute("data-open", "");
     const access = page.getByRole("combobox", { name: "Доступ" });
     await userEvent.click(access);
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
-    await expect(access).toHaveTextContent("По ссылке");
+    await page.findByRole("option", { name: "По ссылке" });
+    await userEvent.keyboard("{End}{Enter}");
+    await waitFor(() => expect(access).toHaveTextContent("По ссылке"));
     await userEvent.click(page.getByRole("button", { name: "Готово" }));
     await expect(dialog).not.toHaveAttribute("data-open");
   },

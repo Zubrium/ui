@@ -21,7 +21,7 @@
 }
 .ui-scheduler .fc .fc-button {
   border-radius: var(--radius-pill);
-  font-size: 0.875rem;
+  font-size: var(--type-small);
   box-shadow: var(--rim);
 }
 .ui-scheduler .fc .fc-button-group {
@@ -32,18 +32,18 @@
   overflow: auto;
 }
 .ui-editor .tiptap :is(h1, h2, h3) {
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-heading);
   margin-block: 0.6em;
 }
 .ui-editor .tiptap h1 {
-  font-size: 2em;
+  font-size: var(--type-document-h1);
 }
 .ui-editor .tiptap h2 {
-  font-size: 1.6em;
+  font-size: var(--type-document-h2);
 }
 .ui-editor .tiptap h3 {
-  font-size: 1.3em;
+  font-size: var(--type-document-h3);
 }
 .ui-editor .tiptap :is(ul, ol) {
   padding-inline-start: 1.5em;
@@ -66,7 +66,7 @@
 }
 .ui-scheduler .fc :is(.fc-prev-button, .fc-next-button) {
   min-width: var(--control-md);
-  font-size: 1.125rem;
+  font-size: var(--font-size-lead);
   padding: 0.2em;
 }
 .ui-module {
@@ -118,9 +118,9 @@
   min-width: 0;
 }
 .ui-tools > strong {
-  font-weight: 620;
-  font-size: 1rem;
-  letter-spacing: -0.02em;
+  font-weight: var(--weight-selected);
+  font-size: var(--font-size-body);
+  letter-spacing: var(--tracking-heading);
   color: var(--color-ink);
 }
 .ui-module small,
@@ -226,7 +226,7 @@
 }
 .ui-module summary {
   cursor: pointer;
-  font-weight: 550;
+  font-weight: var(--weight-control);
   padding: var(--space-sm);
   border-radius: var(--radius-md);
 }
@@ -297,8 +297,8 @@
   background: transparent;
   box-shadow: none;
   padding: var(--space-sm);
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: var(--font-size-body);
+  line-height: var(--leading-document);
   min-height: 14rem;
 }
 .ui-editor .tiptap :is(p, ul, ol, blockquote, pre) + * {
@@ -399,7 +399,7 @@
 .ui-report th {
   text-align: start;
   color: var(--color-text-muted);
-  font-weight: 500;
+  font-weight: var(--weight-label);
   padding: var(--space-sm);
 }
 .ui-report tbody tr:nth-child(odd) {
@@ -433,7 +433,7 @@
   height: var(--control-sm);
   padding: 0 0.8em;
   color: var(--color-text);
-  font-weight: 500;
+  font-weight: var(--weight-label);
 }
 .ui-scheduler .fc .fc-button-group > .fc-button:hover {
   background: var(--surface-control);
@@ -442,7 +442,7 @@
   background: var(--surface-selected);
   color: var(--selected-ink);
   box-shadow: var(--shadow-moving);
-  font-weight: 600;
+  font-weight: var(--weight-heading);
 }
 .ui-scheduler .fc .fc-button:focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
@@ -455,9 +455,9 @@
   gap: var(--space-sm);
 }
 .ui-scheduler .fc .fc-toolbar-title {
-  font-size: 1.125rem;
-  letter-spacing: -0.025em;
-  font-weight: 600;
+  font-size: var(--font-size-lead);
+  letter-spacing: var(--tracking-page);
+  font-weight: var(--weight-heading);
   margin: 0;
 }
 .ui-scheduler .fc .fc-toolbar-title::first-letter {
@@ -473,7 +473,7 @@
 }
 .ui-scheduler .fc .fc-col-header-cell {
   color: var(--color-text-muted);
-  font-weight: 500;
+  font-weight: var(--weight-label);
   padding-block: 0.5em;
 }
 .ui-scheduler .fc .fc-event {
@@ -499,7 +499,7 @@
     justify-content: center;
   }
   .ui-scheduler .fc .fc-toolbar-title {
-    font-size: 1rem;
+    font-size: var(--font-size-body);
   }
   .ui-scheduler .fc .fc-button-group > .fc-button {
     padding-inline: 0.6em;
@@ -658,8 +658,8 @@
 .ui-scheduler .fc .fc-daygrid-dot-event .fc-event-title {
   white-space: normal;
   overflow-wrap: anywhere;
-  line-height: 1.3;
-  font-weight: 550;
+  line-height: var(--leading-ui);
+  font-weight: var(--weight-control);
 }
 .ui-scheduler .fc .fc-daygrid-dot-event:hover {
   background: var(--selected-hover);

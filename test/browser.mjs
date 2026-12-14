@@ -126,7 +126,8 @@ async function audit(page, name) {
 
 async function check(page, { id, width, height, theme, palette }) {
   const name = [id, width, theme, palette].join("_");
-  const path = (state = "") => output + "/" + name + state + ".png";
+  const path = (state = "") =>
+    process.argv.includes("--no-save") ? undefined : output + "/" + name + state + ".png";
   const route =
     "iframe.html?id=" +
     id +

@@ -29,7 +29,7 @@ function TooltipContent({
           role="tooltip"
           data-slot="tooltip-content"
           className={cn(
-            'ui-overlay-surface ui-popup-motion max-w-[min(18rem,calc(100vw-1rem))] rounded-lg px-4 py-2 text-sm text-popover-foreground',
+            'ui-overlay-surface ui-popup-motion max-w-[min(18rem,calc(100vw-1rem))] rounded-lg px-4 py-2 text-(length:--type-compact) font-caption text-popover-foreground',
             className,
           )}
           {...props}

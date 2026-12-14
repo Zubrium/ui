@@ -284,11 +284,13 @@ function NavLink({
       </span>
       <span
         className={cn(
-          'overflow-hidden whitespace-nowrap text-sm font-semibold text-inherit',
+          'overflow-hidden whitespace-nowrap text-(length:--type-nav) text-inherit',
           stacked ? 'min-w-0 max-w-none pl-0 opacity-100' : 'min-w-0 pl-3',
           !stacked && (labelVisible ? 'max-w-[200px] opacity-100' : 'max-w-0 pl-0 opacity-0'),
         )}
         style={{
+          fontWeight: active ? 'var(--weight-selected)' : 'var(--weight-label)',
+          lineHeight: 'var(--leading-ui)',
           transitionProperty: 'max-width, opacity, padding',
           transitionDuration: `${styles.durationCapsule}, ${styles.durationBurger}, ${styles.durationBurger}`,
           transitionDelay: `0s, ${styles.durationBurger}, 0s`,

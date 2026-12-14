@@ -30,3 +30,17 @@ function Actions() {
 `CommandsProvider`, `useCommand`, `useCommands`, `Dock`, `CommandPalette`, `CommandMenuItems`, `SoundProvider`, `useSound`, `tonalScale`, `contrast`, `spring`.
 
 Для проверки контраста используйте Theme и Palette в панели Storybook. Для пакетного подключения импортируйте @onix/ui-kit/styles.css один раз в приложении.
+
+## Цветовые роли
+
+Передавайте в resolveColors слои в порядке от палитры до отдельной части компонента. В каждом слое сначала применяются общие роли, затем значения states для выбранного состояния. Результат содержит values и diagnostics. Исходные объекты сохраняются.
+
+```ts
+import { resolveColors } from '@onix/ui-kit/interactions'
+
+const palette = { background: '#ffffff', text: '#212127', icon: '#333333' }
+const instance = { states: { active: { background: '#d8e2f5', text: '#999999' } } }
+const { values, diagnostics } = resolveColors([palette, instance], 'active', 'auto')
+```
+
+Режим warn по умолчанию сообщает о низком контрасте в разработке. Manual сохраняет все цвета. Auto корректирует только text и icon. Для неоднородных фонов проверяйте реальный результат вручную.

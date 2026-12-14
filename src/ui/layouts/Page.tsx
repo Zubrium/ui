@@ -30,9 +30,10 @@ export function Page({ title, centered = false, titleSize = 'lg', children, ...r
           <h1
             style={{
               margin: 0,
-              fontWeight: 500,
-              letterSpacing: '-0.02em',
-              fontSize: titleSize === '2xl' ? '1.875rem' : titleSize === 'xl' ? '2.25rem' : '1.5rem',
+              fontWeight: 'var(--weight-page)',
+              letterSpacing: 'var(--tracking-page)',
+              lineHeight: 'var(--leading-heading)',
+              fontSize: `var(--type-heading-${titleSize})`,
             }}
           >
             {title}

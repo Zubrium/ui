@@ -90,7 +90,7 @@ const ocean = {
 
 | Назначение | Токены |
 | --- | --- |
-| Geist, подписи и заголовки | --type-compact, --type-control, --font-size-body, --font-size-title, --font-size-section |
+| Onest, подписи и заголовки | --ui-font-sans, --type-compact, --type-control, --font-size-body, --font-size-title, --font-size-section |
 | Интервалы | --space-xs, --space-sm, --space-md, --space-lg, --space-xl, --space-inset |
 | Размеры | --control-xs, --control-sm, --control-md, --control-lg, --target-min |
 | Контур | --radius-control, --radius-panel, --field-radius |
@@ -105,3 +105,78 @@ const ocean = {
 - Для графиков задавайте цвета обеих тем в ChartConfig. Отдельно проверяйте различимость рядов и поясняющие подписи.
 - Проверяйте пользовательские цвета во всех состояниях. Обычному тексту нужен контраст 4,5 к 1, крупному тексту и значимым границам элементов управления требуется 3 к 1.
 - Включите системное ограничение движения. Индикаторы загрузки должны сохранять доступное название даже при остановленной анимации.
+
+
+## Типографика
+
+Onest Variable обслуживает интерфейс, заголовки и основной текст. JetBrains Mono Variable применяется к code, pre, kbd и samp. Обе гарнитуры загружаются локально. Браузер выбирает нужные подмножества по символам текста.
+
+**Главная · Inbox · Настройки · Search · Ёж · Київ · Łódź**
+
+`const сумма = total + 42`
+
+### Шкала
+
+Значения в пикселях приведены для корневого размера 16 px и комфортной плотности. Размеры заданы в rem. Высота строки задаётся множителем.
+
+| Роль | Токен размера | Размер | Насыщенность |
+| --- | --- | --- | --- |
+| Метка Badge | --font-size-caption | 12 | 450 |
+| Подсказка | --type-compact | 13 | 450 |
+| Вторичный текст | --type-small | 14 | 400 |
+| Кнопка | --type-control | 15 | 550 |
+| Навигация | --type-nav | 16 | 500, активная 620 |
+| Основной текст | --font-size-body | 16 | 400 |
+| Вводный абзац | --font-size-lead | 18 | 400 |
+| Заголовок раздела | --font-size-title | 20 | 600 |
+| Page lg / xl / 2xl | --type-heading-lg / xl / 2xl | 24 / 28 / 36 | 650 |
+| Обложка PageIntro | --font-size-page-title | 40–88, на телефоне 28–40 | 700 |
+
+В документе заголовки H1–H3 пропорциональны размеру текста и используют 2, 1.6 и 1.3 em. Для плотных элементов применяется --leading-ui (1.3), заголовков --leading-heading (1.2), абзацев --line-height-body (1.6), текста редактора --leading-document (1.65). Для подписей используется --tracking-caption, для кнопок --tracking-control, для заголовков --tracking-heading и --tracking-page.
+
+### Размеры и данные
+
+| Плотность | Стандартная кнопка | Навигация |
+| --- | --- | --- |
+| compact | 14 | 15 |
+| comfortable | 15 | 16 |
+| spacious | 16 | 17 |
+
+Меню «Шрифт» в Storybook переключает Onest, Geist и системную гарнитуру. Сравните их на одной истории, затем переключите плотность и тему. Для таймеров, числовых полей и таблиц включены табличные цифры. Добавляйте data-ui-numeric к другим меняющимся показателям.
+
+### Подключение и локальная настройка
+
+```tsx
+import '@onix/ui-kit/styles.css'
+
+export function Summary() {
+  return (
+    <section className="summary" data-ui-typography="">
+      <p>Остаток · Balance</p>
+      <output data-ui-numeric="">12 540,00 ₽</output>
+      <kbd>Ctrl + S</kbd>
+    </section>
+  )
+}
+```
+
+```css
+.summary {
+  --ui-font-sans: 'Onest Variable', system-ui, sans-serif;
+  --ui-font-mono: 'JetBrains Mono Variable', monospace;
+  --type-control: 1rem;
+  --weight-control: 600;
+  --tracking-control: 0;
+}
+.summary [data-slot="button"] {
+  --weight-control: 550;
+}
+```
+
+Для общей настройки задайте переменные на :root после импорта стилей. Для локальной смены гарнитуры добавьте data-ui-typography на контейнер. Если выпадающее меню рендерится в портале вне контейнера, задайте те же переменные в месте монтирования портала.
+
+### Миграция и лицензии
+
+Вместо Geist по умолчанию используется Onest. Если нужно оставить Geist в приложении, подключите его самостоятельно и задайте --ui-font-sans. Проверьте переносы длинных подписей. В Page значение xl теперь меньше 2xl.
+
+[Onest](https://github.com/google/fonts/blob/main/ofl/onest/OFL.txt), [JetBrains Mono](https://github.com/google/fonts/blob/main/ofl/jetbrainsmono/OFL.txt) и [Geist](https://github.com/google/fonts/blob/main/ofl/geist/OFL.txt) выпущены по [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/). Их разрешено включать в коммерческие приложения. При передаче файлов шрифтов сохраняйте авторские уведомления и текст лицензии. Продажа шрифтов самих по себе запрещена. Оригиналы из установленных пакетов Fontsource поставляются в licenses/fonts в npm-архиве и статическом Storybook.

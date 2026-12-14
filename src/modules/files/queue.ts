@@ -20,6 +20,8 @@ export type UploadItem = {
 export class FileQueue {
   private rows: UploadItem[] = []
   private listeners = new Set<() => void>()
+  private waiting = new Set<string>()
+  private pumping = false
   private jobs = new Map<string, AbortController>()
   private adapter?: UploadAdapter
   private limits: Limits
@@ -42,6 +44,9 @@ export class FileQueue {
   }
   snapshot = () => this.rows
   private publish(rows: UploadItem[]) {
+    const queued = new Set(rows.filter((r) => r.state === 'queued').map((r) => r.id))
+    for (const id of this.waiting) if (!queued.has(id)) this.waiting.delete(id)
+    for (const id of queued) this.waiting.add(id)
     this.rows = rows
     this.listeners.forEach((f) => f())
   }
@@ -93,11 +98,18 @@ export class FileQueue {
     return row.id
   }
   private pump() {
-    if (!this.adapter) return
-    const limit = Math.max(1, Math.floor(this.limits.parallel ?? 3))
-    for (const row of this.rows) {
-      if (this.jobs.size >= limit) return
-      if (row.state === 'queued' && !this.jobs.has(row.id)) void this.send(row)
+    if (!this.adapter || this.pumping) return
+    this.pumping = true
+    try {
+      const parallel = this.limits.parallel ?? 3
+      const limit = Number.isFinite(parallel) ? Math.max(1, Math.floor(parallel)) : 3
+      for (const id of this.waiting) {
+        if (this.jobs.size >= limit) break
+        const row = this.rows.find((item) => item.id === id)
+        if (row && !this.jobs.has(id)) void this.send(row)
+      }
+    } finally {
+      this.pumping = false
     }
   }
   private async send(item: UploadItem) {
@@ -112,7 +124,10 @@ export class FileQueue {
       signal: controller.signal,
       checkpoint,
       report: (sent, total) => {
-        if (valid()) this.update(id, { sent, total })
+        if (valid() && Number.isFinite(sent) && sent >= 0) {
+          const known = total !== undefined && Number.isFinite(total) && total > 0 ? total : undefined
+          this.update(id, { sent: known ? Math.min(sent, known) : sent, total: known })
+        }
       },
       saveCheckpoint: (token) => {
         if (valid()) this.update(id, { checkpoint: token })
@@ -120,6 +135,7 @@ export class FileQueue {
     }
     this.update(id, { state: 'sending', error: undefined })
     try {
+      if (!valid()) return
       const asset = await (checkpoint && adapter.resume
         ? adapter.resume(file, { ...ctx, checkpoint })
         : adapter.upload(file, ctx))

@@ -8,12 +8,28 @@ export type ImageVariants = (options: {
   widths: number[]
   formats: PictureSource['type'][]
   crop?: [number, number, number, number]
+  allowUpscale?: boolean
   signal: AbortSignal
 }) => Promise<PhotoSource>
 const formats = ['image/avif', 'image/webp', 'image/jpeg', 'image/png']
 export function pictureSources(sources: readonly PictureSource[]) {
   const groups = new Map<string, Map<string, Map<number, string>>>()
-  for (const { media = '', type, candidates } of sources) {
+  const dimensions = new Map<string, { width: number; height: number }>()
+  for (const { media = '', type, candidates, width, height } of sources) {
+    if (width !== undefined || height !== undefined) {
+      if (
+        !width ||
+        !height ||
+        !Number.isSafeInteger(width) ||
+        !Number.isSafeInteger(height) ||
+        width < 1 ||
+        height < 1
+      )
+        throw Error('Invalid source dimensions')
+      const previous = dimensions.get(media)
+      if (previous && previous.width * height !== previous.height * width) throw Error('Inconsistent crop')
+      dimensions.set(media, { width, height })
+    }
     const types = groups.get(media) ?? new Map<string, Map<number, string>>()
     const entries = types.get(type) ?? new Map<number, string>()
     for (const { src, width } of candidates) {
@@ -34,6 +50,7 @@ export function pictureSources(sources: readonly PictureSource[]) {
         return entries
           ? [
               {
+                ...dimensions.get(media),
                 media: media || undefined,
                 type,
                 srcSet: [...entries]
@@ -105,7 +122,7 @@ function Picture({
         style={{
           width: '100%',
           height: style?.height ? '100%' : 'auto',
-          aspectRatio: width + '/' + height,
+
           objectFit: fit,
           objectPosition: position,
         }}
@@ -138,10 +155,18 @@ export function VariantPhoto({
   photo: Props
 }) {
   const [result, set] = useState<{ key: string; source: PhotoSource }>()
-  const key = JSON.stringify(asset)
+  const key = JSON.stringify({ ...asset, originalWidth: photo.width })
   useEffect(() => {
     const controller = new AbortController()
-    void load({ ...JSON.parse(key), signal: controller.signal })
+    const request: SourceRequest = JSON.parse(key)
+    const widths = [...new Set(request.widths)]
+      .filter((w) => Number.isSafeInteger(w) && w > 0 && (request.allowUpscale || w <= photo.width))
+      .sort((a, b) => a - b)
+    void Promise.resolve()
+      .then(() => {
+        controller.signal.throwIfAborted()
+        return load({ ...request, widths, signal: controller.signal })
+      })
       .then((source) => {
         if (!controller.signal.aborted) set({ key, source })
       })
@@ -149,6 +174,32 @@ export function VariantPhoto({
         /* The supplied base image remains usable offline. */
       })
     return () => controller.abort()
-  }, [key, load])
+  }, [key, load, photo.width])
   return <Photo {...photo} {...(result?.key === key ? result.source : {})} />
+}
+
+export type PhotoManifestEntry = Pick<SourceRequest, 'assetId' | 'version' | 'crop'> & { source: PhotoSource }
+export function manifestVariants(entries: readonly PhotoManifestEntry[]): ImageVariants {
+  return async ({ assetId, version, crop, widths, formats, signal, allowUpscale }) => {
+    signal.throwIfAborted()
+    const entry = entries.find(
+      (item) =>
+        item.assetId === assetId &&
+        item.version === version &&
+        JSON.stringify(item.crop) === JSON.stringify(crop),
+    )
+    if (!entry) throw Error('Нет вариантов для этой версии изображения')
+    const { source } = entry
+    const sources = source.sources
+      ?.filter((group) => formats.includes(group.type))
+      .map((group) => ({
+        ...group,
+        candidates: group.candidates.filter(
+          (c) => widths.includes(c.width) && (allowUpscale || c.width <= source.width),
+        ),
+      }))
+      .filter((group) => group.candidates.length)
+    pictureSources(sources ?? [])
+    return { ...source, sources }
+  }
 }

@@ -14,9 +14,10 @@
   --panel-radius: 28px;
   --tint-strength: 14%;
 }
-:root, [data-density="comfortable"] { --density-step: 0rem; }
-[data-density="compact"] { --density-step: -.375rem; }
-[data-density="spacious"] { --density-step: .375rem; }
+:root { --density-step: 0rem; }
+[data-density="comfortable"] { --density-step: 0rem; --type-control: .9375rem; --type-nav: 1rem; }
+[data-density="compact"] { --density-step: -.375rem; --type-control: .875rem; --type-nav: .9375rem; }
+[data-density="spacious"] { --density-step: .375rem; --type-control: 1rem; --type-nav: 1.0625rem; }
 
 :root, [data-ui-scope], [data-density] {
   --control-xs: max(1.5rem, calc(1.75rem + var(--density-step)));

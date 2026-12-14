@@ -1,6 +1,8 @@
 import { SquareArrowOutUpRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 export type EmbedAdapter = {
+  kind?: 'page' | 'youtube' | 'vimeo' | 'document' | 'map' | 'app'
+  events?: readonly string[]
   match: (url: URL) => boolean
   resolve: (url: URL) => URL
   sandbox?: string
@@ -8,8 +10,18 @@ export type EmbedAdapter = {
   receive?: (message: unknown) => void
   connect?: (frame: HTMLIFrameElement, origin: string) => () => void
 }
+export function embedProvider(
+  kind: 'page' | 'document' | 'map' | 'app',
+  origin: string,
+  options: Omit<EmbedAdapter, 'kind' | 'match' | 'resolve'> = {},
+): EmbedAdapter {
+  const target = new URL(origin)
+  if (target.protocol !== 'https:' || target.origin !== origin) throw Error('Expected HTTPS origin')
+  return { ...options, kind, match: (url) => url.origin === origin, resolve: (url) => url }
+}
 export const providers: EmbedAdapter[] = [
   {
+    kind: 'youtube',
     match: (u) => ['youtube.com', 'www.youtube.com', 'youtu.be'].includes(u.hostname),
     resolve: (u) =>
       new URL(
@@ -20,6 +32,7 @@ export const providers: EmbedAdapter[] = [
     allow: 'fullscreen; picture-in-picture',
   },
   {
+    kind: 'vimeo',
     match: (u) => u.hostname === 'vimeo.com',
     resolve: (u) =>
       new URL('https://player.vimeo.com/video/' + encodeURIComponent(u.pathname.split('/').pop() || '')),
@@ -44,6 +57,7 @@ export function Embed({
   let url: URL | undefined, adapter: EmbedAdapter | undefined
   try {
     const input = new URL(src)
+    if (input.protocol !== 'https:' || input.username || input.password) throw Error('Invalid source')
     adapter = adapters.find((a) => a.match(input))
     url = adapter?.resolve(input) ?? input
   } catch {
@@ -53,19 +67,21 @@ export function Embed({
     url && url.protocol === 'https:' && origins.includes(url.origin) && !url.username && !url.password
       ? url
       : undefined
-  const origin = allowed?.origin,
+  const origin = title.trim() ? allowed?.origin : undefined,
     href = allowed?.href
   useEffect(() => {
     const el = frame.current
     if (!el || !origin || !adapter) return
     const cleanup = adapter.connect?.(el, origin)
     function listener(e: MessageEvent) {
-      if (e.source === el?.contentWindow && e.origin === origin) adapter?.receive?.(e.data)
+      if (!el?.contentWindow || e.source !== el.contentWindow || e.origin !== origin) return
+      const type = e.data?.type ?? e.data?.event
+      if (typeof type === 'string' && adapter?.events?.includes(type)) adapter.receive?.(e.data)
     }
     window.addEventListener('message', listener)
     return () => {
-      cleanup?.()
       window.removeEventListener('message', listener)
+      cleanup?.()
     }
   }, [origin, href, adapter])
   if (!allowed || !title.trim()) return <p role="alert">Источник недоступен</p>
@@ -78,7 +94,7 @@ export function Embed({
         src={href}
         title={title}
         className="w-full rounded-2xl"
-        style={{ aspectRatio: ratio }}
+        style={{ aspectRatio: Number.isFinite(ratio) && ratio > 0 ? ratio : 16 / 9 }}
         allow={adapter?.allow ?? ''}
         sandbox={adapter?.sandbox ?? ''}
         referrerPolicy="no-referrer"

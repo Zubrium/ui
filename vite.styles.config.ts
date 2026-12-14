@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 
 /**
  * Vite always inlines assets in library mode. Building the stylesheet as a
- * normal CSS entry keeps Geist in separate woff2 files, matching the original
+ * normal CSS entry keeps fonts in separate woff2 files, matching the original
  * frontend output and avoiding a large base64 payload in `styles.css`.
  */
 export default defineConfig({

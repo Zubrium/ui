@@ -1,4 +1,4 @@
-import { MediaPlayer, LottiePlayer, Photo, Embed } from './index'
+import { manifestVariants, VariantPhoto, MediaPlayer, LottiePlayer, Photo, Embed } from './index'
 import still from '../demo/still.svg'
 import tone from '../demo/tone.mp3'
 import sample from '../demo/sample.mp4'
@@ -76,3 +76,43 @@ const dot = {
   ],
 }
 export const Animation = { render: () => <LottiePlayer data={dot} label="Перемещение точки" loop /> }
+
+const files = import.meta.glob<string>('../demo/*.{jpeg,webp}', { eager: true, import: 'default' })
+const landscape = {
+  assetId: 'landscape',
+  version: '1',
+  widths: [320, 640, 1280, 1920],
+  formats: ['image/webp' as const, 'image/jpeg' as const],
+}
+const base = { src: files['../demo/landscape-1920.jpeg'], width: 1920, height: 1080 }
+const variants = manifestVariants([
+  {
+    ...landscape,
+    source: {
+      ...base,
+      sources: ['portrait', 'landscape'].flatMap((frame) => {
+        const mobile = frame === 'portrait'
+        return landscape.formats.map((type) => ({
+          type,
+          media: mobile ? '(max-width: 480px)' : undefined,
+          width: mobile ? 320 : 1920,
+          height: mobile ? 400 : 1080,
+          candidates: landscape.widths
+            .filter((w) => !mobile || w <= 640)
+            .map((width) => ({ width, src: files[`../demo/${frame}-${width}.${type.slice(6)}`] })),
+        }))
+      }),
+    },
+  },
+])
+export const ArtDirection = {
+  render: () => (
+    <div style={{ maxWidth: 960 }}>
+      <VariantPhoto
+        asset={landscape}
+        load={variants}
+        photo={{ ...base, alt: photo.alt, sizes: '(max-width: 992px) calc(100vw - 32px), 960px' }}
+      />
+    </div>
+  ),
+}

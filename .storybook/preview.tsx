@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import { materialAccents } from "../src/styles/theme";
 import { accentNames } from "../src/ui/accentNames";
 import "../src/styles/index.css";
+import "@fontsource-variable/geist";
 import "./preview.css";
 
 function StoryTheme({
@@ -12,6 +13,7 @@ function StoryTheme({
   material,
   accent,
   density,
+  typeface,
   children,
 }: {
   theme: string;
@@ -19,17 +21,19 @@ function StoryTheme({
   material: string;
   accent: string;
   density: string;
+  typeface: string;
   children: ReactNode;
 }) {
   useLayoutEffect(() => {
     const root = document.documentElement;
+    root.dataset.typeface = typeface;
     root.dataset.density = density;
     root.dataset.material = material;
     root.dataset.accent = accent;
     root.dataset.theme = theme;
     root.dataset.palette = palette;
     root.classList.toggle("dark", theme === "dark");
-  }, [theme, palette, material, accent, density]);
+  }, [theme, palette, material, accent, density, typeface]);
 
   return children;
 }
@@ -37,6 +41,7 @@ function StoryTheme({
 const withProviders: Decorator = (Story, context) => {
   return (
     <StoryTheme
+      typeface={context.globals.typeface ?? "onest"}
       density={context.globals.density ?? "comfortable"}
       material={context.globals.material ?? "soft"}
       accent={context.globals.accent ?? "auto"}
@@ -52,6 +57,19 @@ const withProviders: Decorator = (Story, context) => {
 
 const preview: Preview = {
   globalTypes: {
+    typeface: {
+      description: "Шрифт интерфейса",
+      toolbar: {
+        title: "Шрифт",
+        icon: "paragraph",
+        dynamicTitle: true,
+        items: [
+          { value: "onest", title: "Onest" },
+          { value: "geist", title: "Geist" },
+          { value: "system", title: "Системный" },
+        ],
+      },
+    },
     density: {
       description: "Плотность интерфейса",
       toolbar: {

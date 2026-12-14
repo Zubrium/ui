@@ -25,12 +25,22 @@ export type Action = {
   scope?: RefObject<HTMLElement | null>
 }
 type Bindings = Record<string, string>
+const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+const binding = (a: Action, bindings: Bindings) =>
+  Object.hasOwn(bindings, a.id) ? bindings[a.id] : a.shortcut
+const modifiers = new Set(['shift', 'ctrl', 'alt', 'meta', 'mod'])
 const normalize = (key: string) =>
   key
     .trim()
     .toLowerCase()
     .split(/\s+/)
-    .map((combo) => combo.split('+').sort().join('+'))
+    .map((combo) =>
+      combo
+        .split('+')
+        .map((part) => (part === (isMac() ? 'meta' : 'ctrl') ? 'mod' : part))
+        .sort()
+        .join('+'),
+    )
     .join(' ')
 function validate(actions: Action[], bindings: Bindings) {
   const seen = new Set<string>()
@@ -38,9 +48,18 @@ function validate(actions: Action[], bindings: Bindings) {
   for (const a of actions) {
     if (seen.has(a.id)) throw Error('Повтор команды ' + a.id)
     seen.add(a.id)
-    const key = normalize(bindings[a.id] ?? a.shortcut ?? '')
+    const key = normalize(binding(a, bindings) ?? '')
     if (!key) continue
-    if (!a.scope && key.length === 1) throw Error('Нужна локальная область ' + a.id)
+    for (const combo of key.split(' ')) {
+      const parts = combo.split('+')
+      if (
+        parts.includes('') ||
+        new Set(parts).size !== parts.length ||
+        parts.filter((k) => !modifiers.has(k)).length !== 1
+      )
+        throw Error('Неверное сочетание ' + a.id)
+    }
+    if (!a.scope && key.split(' ')[0].length === 1) throw Error('Нужна локальная область ' + a.id)
     const group = keys.get(a.scope) ?? new Map<string, string>()
     for (const [prev, id] of group)
       if ((prev + ' ').startsWith(key + ' ') || (key + ' ').startsWith(prev + ' '))
@@ -68,7 +87,7 @@ export function CommandsProvider({ children }: { children: ReactNode }) {
   }, [])
   const actions = useMemo(() => {
     validate(items, bindings)
-    return items.map((a) => ({ ...a, shortcut: bindings[a.id] ?? a.shortcut }))
+    return items.map((a) => ({ ...a, shortcut: binding(a, bindings) }))
   }, [items, bindings])
   useEffect(() => {
     let prefix = '',
@@ -77,13 +96,13 @@ export function CommandsProvider({ children }: { children: ReactNode }) {
       prefix = ''
     }
     function keydown(e: KeyboardEvent) {
-      if (e.isComposing || e.defaultPrevented || !(e.target instanceof Element)) return
+      if (e.isComposing || e.defaultPrevented || !(e.target instanceof Element)) return reset()
       if (e.key === 'Escape') reset()
       if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) return
       const target = e.target
       const modal = target.closest('[aria-modal=true],dialog[open]')
       const input = target.closest('input,textarea,select,[contenteditable=true],[role=textbox]')
-      const mac = /Mac|iPhone|iPad/.test(navigator.platform)
+      const mac = isMac()
       const key = normalize(
         [
           e.ctrlKey && (mac ? 'ctrl' : 'mod'),
@@ -95,7 +114,12 @@ export function CommandsProvider({ children }: { children: ReactNode }) {
           .filter(Boolean)
           .join('+'),
       )
-      if (['mod+r', 'mod+w', 'mod+t', 'mod+l', 'mod+q'].map(normalize).includes(key)) return
+      if (
+        ['mod+n', 'mod+shift+t', 'mod+shift+w', 'mod+shift+n', 'mod+r', 'mod+w', 'mod+t', 'mod+l', 'mod+q']
+          .map(normalize)
+          .includes(key)
+      )
+        return reset()
       if (e.timeStamp - last > 1000) reset()
       const seq = prefix + key
       const available = actions
@@ -125,9 +149,13 @@ export function CommandsProvider({ children }: { children: ReactNode }) {
     }
     document.addEventListener('keydown', keydown)
     document.addEventListener('focusin', reset)
+    window.addEventListener('blur', reset)
+    document.addEventListener('compositionstart', reset)
     return () => {
       document.removeEventListener('keydown', keydown)
       document.removeEventListener('focusin', reset)
+      window.removeEventListener('blur', reset)
+      document.removeEventListener('compositionstart', reset)
     }
   }, [actions])
   const registry: Registry = {
@@ -214,6 +242,7 @@ export function Dock({
   const { actions } = useCommands()
   const list = ids ? ids.flatMap((id) => actions.filter((a) => a.id === id)) : actions
   const root = useRef<HTMLDivElement>(null)
+  const grip = useRef<[number, number]>([0, 0])
   const [xy, set] = useState<[number, number]>([12, 12])
   const [open, toggle] = useState(false)
   const more = useRef<HTMLButtonElement>(null)
@@ -223,10 +252,19 @@ export function Dock({
     (x: number, y: number) => {
       const el = root.current
       if (!el) return
+      const viewport = window.visualViewport
+      const style = getComputedStyle(el)
+      const inset = (side: string) => parseFloat(style.getPropertyValue('--dock-' + side)) || 0
+      const left = (viewport?.offsetLeft ?? 0) + inset('left')
+      const top = (viewport?.offsetTop ?? 0) + inset('top')
+      const right = (viewport?.offsetLeft ?? 0) + (viewport?.width ?? innerWidth) - inset('right')
+      const bottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? innerHeight) - inset('bottom')
       const next: [number, number] = [
-        Math.max(0, Math.min(innerWidth - el.offsetWidth, x)),
-        Math.max(0, Math.min(innerHeight - el.offsetHeight, y)),
+        Math.max(left, Math.min(right - el.offsetWidth, x)),
+        Math.max(top, Math.min(bottom - el.offsetHeight, y)),
       ]
+      const box = el.getBoundingClientRect()
+      if (Math.abs(box.x - next[0]) < 0.5 && Math.abs(box.y - next[1]) < 0.5) return
       set(next)
       onMove?.(next)
     },
@@ -260,12 +298,22 @@ export function Dock({
     function keepVisible() {
       const el = root.current
       if (!el) return
-      const { x, y, right, bottom } = el.getBoundingClientRect()
-      if (right > innerWidth || bottom > innerHeight || x < 0 || y < 0) move(x, y)
+      const { x, y } = el.getBoundingClientRect()
+      move(x, y)
     }
     keepVisible()
     window.addEventListener('resize', keepVisible)
-    return () => window.removeEventListener('resize', keepVisible)
+    const viewport = window.visualViewport
+    viewport?.addEventListener('resize', keepVisible)
+    viewport?.addEventListener('scroll', keepVisible)
+    const observer = new ResizeObserver(keepVisible)
+    if (root.current) observer.observe(root.current)
+    return () => {
+      observer.disconnect()
+      viewport?.removeEventListener('resize', keepVisible)
+      viewport?.removeEventListener('scroll', keepVisible)
+      window.removeEventListener('resize', keepVisible)
+    }
   }, [mode, move, capacity, open, position])
   const current =
     list.slice(0, open ? undefined : capacity).find((a) => a.id === active && !a.disabled) ??
@@ -279,9 +327,19 @@ export function Dock({
       aria-orientation={vertical ? 'vertical' : 'horizontal'}
       className="flex flex-wrap items-center gap-1 w-fit max-w-full rounded-3xl bg-card p-1.5 shadow-(--shadow-capsule)"
       style={{
+        ...{
+          '--dock-top': 'env(safe-area-inset-top, 0px)',
+          '--dock-left': 'env(safe-area-inset-left, 0px)',
+          '--dock-right': 'env(safe-area-inset-right, 0px)',
+          '--dock-bottom': 'env(safe-area-inset-bottom, 0px)',
+        },
         flexDirection: vertical ? 'column' : 'row',
         position: mode === 'inline' ? 'relative' : 'fixed',
-        ...(mode === 'fixed' ? { bottom: 12, left: 12 } : mode === 'floating' ? { left, top } : {}),
+        ...(mode === 'fixed'
+          ? { bottom: 'calc(12px + var(--dock-bottom))', left: 'calc(12px + var(--dock-left))' }
+          : mode === 'floating'
+            ? { left, top }
+            : {}),
         zIndex: 5,
         maxWidth: '100%',
         maxHeight: '100dvh',
@@ -325,9 +383,14 @@ export function Dock({
         <span
           className="touch-none cursor-move p-2"
           title="Shift + стрелки"
-          onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
+          onPointerDown={(e) => {
+            const box = root.current!.getBoundingClientRect()
+            grip.current = [e.clientX - box.x, e.clientY - box.y]
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
           onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e.clientX - 12, e.clientY - 12)
+            if (e.currentTarget.hasPointerCapture(e.pointerId))
+              move(e.clientX - grip.current[0], e.clientY - grip.current[1])
           }}
         >
           <GripVertical size={18} />
@@ -368,7 +431,10 @@ export function Dock({
             }
             toggle(true)
             requestAnimationFrame(() =>
-              root.current?.querySelectorAll<HTMLButtonElement>('button')[capacity]?.focus(),
+              Array.from(root.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])
+                .slice(capacity)
+                .find((button) => !button.disabled)
+                ?.focus(),
             )
           }}
         >

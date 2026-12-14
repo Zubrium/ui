@@ -51,10 +51,10 @@ function CalendarGrid({
         // table class provided by default styles
         month_grid: cn('w-full border-collapse', defaultClassNames.month_grid),
         weekdays: cn('flex', defaultClassNames.weekdays),
-        weekday: cn('flex-1 select-none rounded-md text-[0.8rem] font-normal text-muted-foreground', defaultClassNames.weekday),
+        weekday: cn('flex-1 select-none rounded-md text-(length:--type-compact) font-normal text-muted-foreground', defaultClassNames.weekday),
         week: cn('mt-2 flex w-full', defaultClassNames.week),
         week_number_header: cn('w-(--cell-size) select-none', defaultClassNames.week_number_header),
-        week_number: cn('select-none text-[0.8rem] text-muted-foreground', defaultClassNames.week_number),
+        week_number: cn('select-none text-(length:--type-compact) text-muted-foreground', defaultClassNames.week_number),
         day: cn('group/day relative aspect-square h-full w-full select-none p-0 text-center [&:first-child[data-selected=true]_button]:rounded-l-full [&:last-child[data-selected=true]_button]:rounded-r-full', defaultClassNames.day),
         range_start: cn('rounded-l-full bg-selection', defaultClassNames.range_start),
         range_middle: cn('rounded-none', defaultClassNames.range_middle),

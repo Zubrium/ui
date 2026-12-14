@@ -47,6 +47,7 @@ export function Carousel({
     startIndex: Math.max(0, Math.min(index ?? 0, slides.length - 1)),
     inViewThreshold: 0.51,
   })
+  const syncing = useRef(false)
   const [active, set] = useState(index ?? 0)
   const [count, snaps] = useState(0)
   const [shown, show] = useState<number[]>([0])
@@ -60,7 +61,7 @@ export function Carousel({
     }
     const selected = () => {
       update()
-      if (index !== api.selectedScrollSnap()) onIndexChange?.(api.selectedScrollSnap())
+      if (!syncing.current && index !== api.selectedScrollSnap()) onIndexChange?.(api.selectedScrollSnap())
     }
     api.on('select', selected).on('reInit', update).on('slidesInView', update)
     update()
@@ -69,11 +70,18 @@ export function Carousel({
     }
   }, [api, onIndexChange, index])
   useEffect(() => {
-    if (index !== undefined && count && index !== active)
-      api?.scrollTo(Math.min(count - 1, Math.max(0, index)), true)
+    if (index === undefined || !count || !api) return
+    const target = Math.min(count - 1, Math.max(0, Math.trunc(index)))
+    if (target === active) return
+    syncing.current = true
+    try {
+      api.scrollTo(target, true)
+    } finally {
+      syncing.current = false
+    }
   }, [index, active, count, api])
   useEffect(() => {
-    if (!api || !running || !interval) return
+    if (!api || !running || interval <= 0 || !Number.isFinite(interval)) return
     const mq = matchMedia('(prefers-reduced-motion: reduce)')
     const stop = () => {
       if (document.hidden || mq.matches) play(false)
@@ -113,6 +121,8 @@ export function Carousel({
         if (e.target !== e.currentTarget.querySelector('[data-viewport]')) return
         if (e.key === (vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight')) go(active + 1)
         else if (e.key === (vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft')) go(active - 1)
+        else if (e.key === 'Home') go(0)
+        else if (e.key === 'End') go(count - 1)
         else return
         e.preventDefault()
       }}

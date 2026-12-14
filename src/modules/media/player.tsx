@@ -15,7 +15,19 @@ export type Track = {
 }
 export type PositionStore = {
   read: (key: string) => Promise<number | undefined>
-  save: (key: string, time: number | null) => void
+  save: (key: string, time: number | null) => void | Promise<void>
+}
+async function persistPosition(store: PositionStore | undefined, key: string, value: number | null) {
+  try {
+    await store?.save(key, value)
+  } catch {
+    // Storage may be unavailable in private browsing.
+  }
+}
+function canSeek(el: HTMLMediaElement, time: number) {
+  for (let i = 0; i < el.seekable.length; i++)
+    if (time >= el.seekable.start(i) && time <= el.seekable.end(i)) return true
+  return false
 }
 export type PlaybackControls = {
   element: HTMLMediaElement | null
@@ -33,15 +45,15 @@ type Props = {
 function Player({ tracks, positions, repeat = 'none', controls, kind }: Props & { kind: 'audio' | 'video' }) {
   const [id, choose] = useState<string>()
   const current = tracks.find((t) => t.id === id) ?? tracks[0]
-  const [auto, start] = useState(false)
+  const [auto, start] = useState<string>()
   if (!current) return <p role="status">Нет записей</p>
   return (
     <Transport
       key={JSON.stringify([current.id, current.src, current.version])}
-      {...{ current, tracks, positions, repeat, controls, kind, auto }}
+      {...{ current, tracks, positions, repeat, controls, kind, auto: current.id === auto }}
       select={(i, play = false) => {
         if (tracks[i]) {
-          start(play)
+          start(play ? tracks[i].id : undefined)
           choose(tracks[i].id)
         }
       }}
@@ -85,8 +97,8 @@ function Transport({
     queueMicrotask(() => attach(el))
     picture(Tag === 'video' && document.pictureInPictureEnabled && !!el.requestPictureInPicture)
     const persist = () => {
-      if (el.ended || (Number.isFinite(el.duration) && el.currentTime > 0))
-        store.current?.save(key, el.ended ? null : el.currentTime)
+      if (!el.ended && Number.isFinite(el.duration) && el.currentTime > 0)
+        void persistPosition(store.current, key, el.currentTime)
     }
     el.addEventListener('pause', persist)
     return () => {
@@ -108,10 +120,19 @@ function Transport({
       aria-label={current.title}
       className="ui-module ui-workbench ui-player"
       onKeyDown={(e) => {
-        if (e.target !== e.currentTarget) return
+        if (
+          e.target !== e.currentTarget ||
+          e.defaultPrevented ||
+          e.nativeEvent.isComposing ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey
+        )
+          return
         const el = ref.current!
-        if (e.key === ' ') toggle()
-        else if (['ArrowRight', 'ArrowLeft'].includes(e.key) && el.seekable.length)
+        if (e.key === ' ') {
+          if (!e.repeat) toggle()
+        } else if (['ArrowRight', 'ArrowLeft'].includes(e.key) && el.seekable.length)
           el.currentTime = Math.max(
             0,
             Math.min(el.duration, el.currentTime + (e.key === 'ArrowRight' ? 5 : -5)),
@@ -152,15 +173,16 @@ function Transport({
           duration(Number.isFinite(el.duration) ? el.duration : 0)
           el.playbackRate = rate
           if (positions && Number.isFinite(el.duration)) {
-            const t = await positions.read(key).catch(() => undefined)
-            if (el !== ref.current) return
-            if (t && t > 0 && t < el.duration && el.seekable.length && el.currentTime === 0)
-              el.currentTime = t
+            const t = await Promise.resolve()
+              .then(() => positions.read(key))
+              .catch(() => undefined)
+            if (el !== ref.current || store.current !== positions || !el.paused) return
+            if (t && t > 0 && t < el.duration && canSeek(el, t) && el.currentTime === 0) el.currentTime = t
           }
           if (auto) play()
         }}
         onEnded={() => {
-          positions?.save(key, null)
+          void persistPosition(positions, key, null)
           if (repeat === 'one' || next === index) {
             ref.current!.currentTime = 0
             play()

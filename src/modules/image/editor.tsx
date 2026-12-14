@@ -112,7 +112,10 @@ function Session({ src, initial, onSave }: Props) {
   const [bg, back] = useState('')
   function change(patch: Partial<ImageRecipe>) {
     adjust({})
-    history.commit({ ...r, ...patch })
+    const next = { ...r, ...patch }
+    if ((Object.keys(next) as (keyof ImageRecipe)[]).some((key) => next[key] !== history.now[key])) {
+      history.commit(next)
+    }
   }
   async function save() {
     if (!r.alt.trim() && !r.decorative) {

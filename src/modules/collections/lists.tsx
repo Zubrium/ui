@@ -94,7 +94,7 @@ function PageList<T>({
   const active = useRef<AbortController | null>(null)
   const viewport = useRef<HTMLDivElement>(null),
     end = useRef<HTMLDivElement>(null)
-  const anchor = useRef<number | null>(null)
+  const anchor = useRef<{ row: HTMLElement; top: number } | null>(null)
   const initialized = useRef(false)
   const seen = useRef(new Set<string>())
   const request = useCallback(
@@ -126,7 +126,13 @@ function PageList<T>({
         }
         cursors.current[direction] = next
         setPages({ previous: cursors.current.previous != null, done: cursors.current.next === null })
-        if (direction === 'previous' && viewport.current) anchor.current = viewport.current.scrollHeight
+        if (direction === 'previous' && viewport.current) {
+          const top = viewport.current.getBoundingClientRect().top
+          const row = Array.from(viewport.current.querySelectorAll<HTMLElement>(':scope > .ui-item')).find(
+            (el) => el.getBoundingClientRect().bottom > top,
+          )
+          if (row) anchor.current = { row, top: row.getBoundingClientRect().top - top }
+        }
         set((old) =>
           Array.from(
             new Map(
@@ -149,7 +155,10 @@ function PageList<T>({
   )
   useLayoutEffect(() => {
     if (anchor.current !== null && viewport.current) {
-      viewport.current.scrollTop += viewport.current.scrollHeight - anchor.current
+      const { row, top } = anchor.current
+      if (row.isConnected)
+        viewport.current.scrollTop +=
+          row.getBoundingClientRect().top - viewport.current.getBoundingClientRect().top - top
       anchor.current = null
     }
   }, [items])
@@ -183,7 +192,7 @@ function PageList<T>({
         className="overflow-auto ui-focus ui-collection"
         tabIndex={0}
         ref={viewport}
-        style={{ maxHeight: height }}
+        style={{ maxHeight: height, overflowAnchor: 'none' }}
         aria-busy={busy}
       >
         {items.map((item) => (
@@ -207,7 +216,19 @@ function PageList<T>({
   )
 }
 export type ScrollAnchor = { key: string; offset: number }
-export function VirtualList<T>({
+type VirtualProps<T> = Items<T> & {
+  items: readonly T[]
+  height?: number
+  estimate?: number
+  overscan?: number
+  queryKey?: string
+  restore?: ScrollAnchor
+  onPosition?: (anchor: ScrollAnchor) => void
+}
+export function VirtualList<T>(props: VirtualProps<T>) {
+  return <VirtualWindow key={props.queryKey} {...props} />
+}
+function VirtualWindow<T>({
   items,
   renderItem,
   getKey,
@@ -216,14 +237,7 @@ export function VirtualList<T>({
   overscan = 5,
   restore,
   onPosition,
-}: Items<T> & {
-  items: readonly T[]
-  height?: number
-  estimate?: number
-  overscan?: number
-  restore?: ScrollAnchor
-  onPosition?: (anchor: ScrollAnchor) => void
-}) {
+}: VirtualProps<T>) {
   const ref = useRef<HTMLDivElement>(null)
   const [focus, set] = useState<string>()
   const i = items.findIndex((item) => getKey(item) === focus)
@@ -242,8 +256,8 @@ export function VirtualList<T>({
   useLayoutEffect(() => {
     if (!initial.current || !items.length) return
     const index = items.findIndex((item) => getKey(item) === initial.current?.key)
-    if (index >= 0)
-      virtual.scrollToOffset((virtual.getOffsetForIndex(index, 'start')?.[0] ?? 0) + initial.current.offset)
+    if (index < 0) return
+    virtual.scrollToOffset((virtual.getOffsetForIndex(index, 'start')?.[0] ?? 0) + initial.current.offset)
     initial.current = undefined
   }, [virtual, items, getKey])
   return (
@@ -310,18 +324,22 @@ export function PagedList<T>({
   }, [loadPage])
   useEffect(() => {
     const controller = new AbortController()
-    void loader
-      .current({
-        mode: 'page',
-        page,
-        pageSize,
-        queryKey,
-        requestId: crypto.randomUUID(),
-        signal: controller.signal,
+    void Promise.resolve()
+      .then(() => {
+        controller.signal.throwIfAborted()
+        return loader.current({
+          mode: 'page',
+          page,
+          pageSize,
+          queryKey,
+          requestId: crypto.randomUUID(),
+          signal: controller.signal,
+        })
       })
       .then((response) => {
         if (controller.signal.aborted) return
         if (response.mode !== 'page') throw Error('page response expected')
+        fail(undefined)
         display({ ...response, key })
       })
       .catch(() => {
