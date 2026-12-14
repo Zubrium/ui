@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Layouts/Collection/Guide" />
+
+# Collection
+
+`@onix/ui-kit/layouts/collection`
+
+`Collection` lays out one collection of items as `grid`, `list`, or `carousel`. Provide `getKey` and `renderItem` for stable identity and presentation. Empty content, label, class name, and responsive styles can be customized on the same layout.
+
+For local pagination pass `pagination`. A page source loads a requested page and reports page changes; a cursor source powers incremental loading and cancellation. `virtual` enables windowed rendering for large local collections. The carousel mode is loaded on demand, while grid and list remain lightweight.
+
+```tsx
+<Collection view="grid" aria-label="Документы" items={documents}
+  getKey={item => item.id} renderItem={item => <DocumentCard document={item} />} />
+```
+
+All data stays owned by the application. Query keys separate remote datasets; loaders receive abort signals and stale results are ignored when the query changes. Keep item keys stable so pagination, virtualization, and carousel position remain predictable.
+
+## Public exports
+
+`Collection`, its view/source types, page-loader type, and scroll-anchor type. Carousel, pagination, infinite loading, and virtualization are options of the single layout rather than separate catalog entries.

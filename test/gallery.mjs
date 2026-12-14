@@ -46,12 +46,12 @@ async function open(id, selector, extra = "", docs = false) {
   }
 }
 try {
-  const { chartTypes } = await import("../dist/charts.js");
+  const { chartTypes } = await import("../dist/components/chart.js");
   for (const kind of chartTypes) {
     const selector =
       kind === "heatmap" ? "figure table" : "figure .recharts-surface";
     await open(
-      "components-analytics--explorer",
+      "components-chart--explorer",
       selector,
       "&args=kind:" + kind,
     );
@@ -63,7 +63,7 @@ try {
   const stories = entries.filter(
     (e) =>
       e.type === "story" &&
-      /components-(canvas|collections|planning|dock|editor)|media-/.test(e.id),
+      /components-(canvas|chart|calendar|command|editor|files|imageeditor|media|menu|navigation|overlay|table)|layouts-collection/.test(e.id),
   );
   for (const { id } of stories) await open(id, "#storybook-root > *");
   console.log({

@@ -1,0 +1,23 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Components/Chart/Guide" />
+
+# Chart
+
+`@onix/ui-kit/components/chart`
+
+`Chart` has two presentations. Use the root with `mode="analytics"` for the interactive data explorer, or compose a custom Recharts view with `Chart.Container`, `Chart.Tooltip`, and `Chart.Legend`.
+
+The analytics mode takes `kind`, `title`, `data`, `category`, and `series`. The `chartTypes` list contains line, area, bar, pie, donut, scatter, histogram, radar, and other supported visualizations. Numeric series must use numbers. `format`, `bins`, and `sizeKey` adjust value formatting and specialized charts. `syncGroup` synchronizes selected category ranges between charts.
+
+```tsx
+<Chart mode="analytics" kind="line" title="Заказы" category="day"
+  data={[{ day: 1, total: 14 }, { day: 2, total: 22 }]}
+  series={{ total: { label: 'Количество' } }} />
+```
+
+The explorer exposes row values in an accessible data table and can export CSV or PNG. Colors are provided through `ChartConfig`; use theme-aware token values for both light and dark modes. PNG export loads `html-to-image` on demand.
+
+## Public exports
+
+`Chart`, `chartTypes`, `histogram`, `toCSV`, chart configuration and data types. The container, tooltip, legend, and style helpers are available as `Chart.Container`, `Chart.Tooltip`, `Chart.Legend`, and related compound properties.

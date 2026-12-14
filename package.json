@@ -40,50 +40,75 @@
       "import": "./dist/components.js",
       "default": "./dist/components.js"
     },
-    "./media": {
-      "types": "./dist/modules/media/index.d.ts",
-      "import": "./dist/media.js",
-      "default": "./dist/media.js"
+    "./components/calendar": {
+      "types": "./dist/ui/components/Calendar/index.d.ts",
+      "import": "./dist/components/calendar.js",
+      "default": "./dist/components/calendar.js"
     },
-    "./files": {
-      "types": "./dist/modules/files/index.d.ts",
-      "import": "./dist/files.js",
-      "default": "./dist/files.js"
+    "./components/chart": {
+      "types": "./dist/ui/components/Chart/index.d.ts",
+      "import": "./dist/components/chart.js",
+      "default": "./dist/components/chart.js"
     },
-    "./image": {
-      "types": "./dist/modules/image/index.d.ts",
-      "import": "./dist/image.js",
-      "default": "./dist/image.js"
+    "./components/commands": {
+      "types": "./dist/ui/components/Command/index.d.ts",
+      "import": "./dist/components/commands.js",
+      "default": "./dist/components/commands.js"
     },
-    "./editor": {
-      "types": "./dist/modules/editor/index.d.ts",
-      "import": "./dist/editor.js",
-      "default": "./dist/editor.js"
+    "./components/files": {
+      "types": "./dist/ui/components/Files/index.d.ts",
+      "import": "./dist/components/files.js",
+      "default": "./dist/components/files.js"
     },
-    "./canvas": {
-      "types": "./dist/modules/canvas/index.d.ts",
-      "import": "./dist/canvas.js",
-      "default": "./dist/canvas.js"
+    "./components/media": {
+      "types": "./dist/ui/components/Media/index.d.ts",
+      "import": "./dist/components/media.js",
+      "default": "./dist/components/media.js"
     },
-    "./calendar": {
-      "types": "./dist/modules/calendar/index.d.ts",
-      "import": "./dist/calendar.js",
-      "default": "./dist/calendar.js"
+    "./components/editor": {
+      "types": "./dist/ui/components/TextEditor/index.d.ts",
+      "import": "./dist/components/editor.js",
+      "default": "./dist/components/editor.js"
     },
-    "./charts": {
-      "types": "./dist/modules/charts/index.d.ts",
-      "import": "./dist/charts.js",
-      "default": "./dist/charts.js"
+    "./components/image-editor": {
+      "types": "./dist/ui/components/ImageEditor/index.d.ts",
+      "import": "./dist/components/image-editor.js",
+      "default": "./dist/components/image-editor.js"
     },
-    "./collections": {
-      "types": "./dist/modules/collections/index.d.ts",
-      "import": "./dist/collections.js",
-      "default": "./dist/collections.js"
+    "./components/canvas": {
+      "types": "./dist/ui/components/Canvas/index.d.ts",
+      "import": "./dist/components/canvas.js",
+      "default": "./dist/components/canvas.js"
     },
-    "./interactions": {
-      "types": "./dist/modules/interactions/index.d.ts",
-      "import": "./dist/interactions.js",
-      "default": "./dist/interactions.js"
+    "./components/navigation": {
+      "types": "./dist/ui/components/Navigation/index.d.ts",
+      "import": "./dist/components/navigation.js",
+      "default": "./dist/components/navigation.js"
+    },
+    "./components/overlay": {
+      "types": "./dist/ui/components/Overlay/index.d.ts",
+      "import": "./dist/components/overlay.js",
+      "default": "./dist/components/overlay.js"
+    },
+    "./components/menu": {
+      "types": "./dist/ui/components/Menu/index.d.ts",
+      "import": "./dist/components/menu.js",
+      "default": "./dist/components/menu.js"
+    },
+    "./components/table": {
+      "types": "./dist/ui/components/Table/index.d.ts",
+      "import": "./dist/components/table.js",
+      "default": "./dist/components/table.js"
+    },
+    "./components/sound": {
+      "types": "./dist/ui/components/Sound/index.d.ts",
+      "import": "./dist/components/sound.js",
+      "default": "./dist/components/sound.js"
+    },
+    "./layouts/collection": {
+      "types": "./dist/ui/layouts/Collection/index.d.ts",
+      "import": "./dist/layouts/collection.js",
+      "default": "./dist/layouts/collection.js"
     }
   },
   "main": "./dist/index.js",

@@ -40,14 +40,7 @@ function Sample({ settings }: { settings: Settings }) {
             <UI.TooltipTrigger render={<UI.Button variant="ghost" />}>Подсказка</UI.TooltipTrigger>
             <UI.TooltipContent>Копия использует второй основной цвет.</UI.TooltipContent>
           </UI.Tooltip></UI.TooltipProvider>
-          <UI.AlertDialog>
-            <UI.AlertDialogTrigger render={<UI.Button variant="destructive" />}>Удалить</UI.AlertDialogTrigger>
-            <UI.AlertDialogContent>
-              <UI.AlertDialogHeader><UI.AlertDialogTitle>Очистить название?</UI.AlertDialogTitle>
-                <UI.AlertDialogDescription>Изменится только образец в редакторе.</UI.AlertDialogDescription></UI.AlertDialogHeader>
-              <UI.AlertDialogFooter><UI.AlertDialogCancel>Отмена</UI.AlertDialogCancel><UI.AlertDialogAction onClick={() => setName('')}>Очистить</UI.AlertDialogAction></UI.AlertDialogFooter>
-            </UI.AlertDialogContent>
-          </UI.AlertDialog>
+          <UI.Overlay mode="alert" trigger={<UI.Button variant="destructive">Удалить</UI.Button>} title="Очистить название?" description="Изменится только образец в редакторе." onAction={() => setName('')} />
         </div>
         <UI.Separator />
         <div className="ms-row">
@@ -85,7 +78,7 @@ function Sample({ settings }: { settings: Settings }) {
       </UI.CardContent>
     </UI.Card>
     <div className="ms-stack">
-      <UI.NavPanel items={nav} activeId={tab} onNavigate={item => setTab(item.id)} />
+      <UI.Navigation items={nav} activeId={tab} onNavigate={item => setTab(item.id)} />
       <UI.Tabs value={tab} onValueChange={v => setTab(String(v))}>
         <UI.TabsList aria-label="Разделы">{nav.map(item => <UI.TabsTrigger key={item.id} value={item.id}>{item.title}</UI.TabsTrigger>)}</UI.TabsList>
         {nav.map(item => <UI.TabsContent key={item.id} value={item.id}>
@@ -97,23 +90,20 @@ function Sample({ settings }: { settings: Settings }) {
     </div>
       <div className="ms-stack">
         <UI.Table>
-          <UI.TableHeader><UI.TableRow><UI.TableHead>Файл</UI.TableHead><UI.TableHead>Статус</UI.TableHead></UI.TableRow></UI.TableHeader>
-          <UI.TableBody>
-            <UI.TableRow><UI.TableCell>{name || 'Без названия'}</UI.TableCell><UI.TableCell><UI.Badge>Готов</UI.Badge></UI.TableCell></UI.TableRow>
-            <UI.TableRow><UI.TableCell><UI.Skeleton className="h-3 w-20" /></UI.TableCell><UI.TableCell><UI.Spinner label="Загрузка" /></UI.TableCell></UI.TableRow>
-          </UI.TableBody>
+          <UI.Table.Header><UI.Table.Row><UI.Table.Head>Файл</UI.Table.Head><UI.Table.Head>Статус</UI.Table.Head></UI.Table.Row></UI.Table.Header>
+          <UI.Table.Body>
+            <UI.Table.Row><UI.Table.Cell>{name || 'Без названия'}</UI.Table.Cell><UI.Table.Cell><UI.Badge>Готов</UI.Badge></UI.Table.Cell></UI.Table.Row>
+            <UI.Table.Row><UI.Table.Cell><UI.Skeleton className="h-3 w-20" /></UI.Table.Cell><UI.Table.Cell><UI.Spinner label="Загрузка" /></UI.Table.Cell></UI.Table.Row>
+          </UI.Table.Body>
         </UI.Table>
         <UI.Alert variant="success"><UI.AlertTitle>Синхронизация завершена</UI.AlertTitle></UI.Alert>
       </div>
       <div className="ms-row ms-wide">
-        <UI.Dialog><UI.DialogTrigger render={<UI.Button variant="neutral" />}>Диалог</UI.DialogTrigger>
-          <UI.DialogContent><UI.DialogHeader><UI.DialogTitle>Свойства</UI.DialogTitle><UI.DialogDescription>{name || 'Без названия'}</UI.DialogDescription></UI.DialogHeader>
-            <UI.DialogClose render={<UI.Button />}>Готово</UI.DialogClose></UI.DialogContent>
-        </UI.Dialog>
-        <UI.DropdownMenu><UI.DropdownMenuTrigger render={<UI.Button variant="neutral" />}>Меню<ChevronDown /></UI.DropdownMenuTrigger>
-          <UI.DropdownMenuContent><UI.DropdownMenuItem onClick={() => notify('Копия создана')}>Дублировать</UI.DropdownMenuItem>
-            <UI.DropdownMenuItem onClick={() => setSaved(!saved)}>{saved ? 'Убрать из избранного' : 'В избранное'}</UI.DropdownMenuItem></UI.DropdownMenuContent>
-        </UI.DropdownMenu>
+        <UI.Overlay mode="dialog" trigger={<UI.Button variant="neutral">Диалог</UI.Button>} title="Свойства" description={name || 'Без названия'} actions={<UI.Button>Готово</UI.Button>} />
+        <UI.Menu><UI.Menu.Trigger render={<UI.Button variant="neutral" />}>Меню<ChevronDown /></UI.Menu.Trigger>
+          <UI.Menu.Content><UI.Menu.Item onClick={() => notify('Копия создана')}>Дублировать</UI.Menu.Item>
+            <UI.Menu.Item onClick={() => setSaved(!saved)}>{saved ? 'Убрать из избранного' : 'В избранное'}</UI.Menu.Item></UI.Menu.Content>
+        </UI.Menu>
         <UI.Popover><UI.PopoverTrigger render={<UI.Button variant="secondary" />}>Панель</UI.PopoverTrigger>
           <UI.PopoverContent aria-label="Видимость"><UI.Label><UI.Switch defaultChecked />Показывать слои</UI.Label></UI.PopoverContent></UI.Popover>
         <UI.Collapsible><UI.CollapsibleTrigger render={<UI.Button variant="link" />}>Состав</UI.CollapsibleTrigger>

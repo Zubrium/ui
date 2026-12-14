@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Components/Files/Guide" />
+
+# Files
+
+`@onix/ui-kit/components/files`
+
+`FileInput` switches between its compact button and drag-and-drop surface with `mode`. Both call `onFiles` with the selected files and accept `accept`, `multiple`, and `label` options. The drop target remains usable through the file picker and keyboard.
+
+`useFileQueue` creates an application-local queue. Without an upload adapter, files stay local. `UploadQueue` displays progress, retry, pause, cancellation, ordering, and removal. Configure MIME/extension limits and concurrency with `Limits`; repeat content validation on the server.
+
+```tsx
+const queue = useFileQueue(adapter, { accept: ['image/*'], maxCount: 6 })
+return <><FileInput mode="dropzone" onFiles={files => queue.add(files)} /><UploadQueue queue={queue} /></>
+```
+
+The adapter receives an abort signal, request id, progress reporter, and checkpoint writer. Its `resume` operation enables continuation after a saved checkpoint. The application owns authorization, persistent sessions, and transport. Queue identifiers remain stable through sorting and retries.
+
+`MediaCapture` asks for device access only after the user presses its connect action. It can capture photos, audio, video, or screen media. Pass `showFilePicker={false}` when the same workflow already has a `FileInput`.
+
+## Public exports
+
+`FileInput`, `UploadQueue`, `MediaCapture`, `useFileQueue`, `useUploadItems`, `FileQueue`, `UploadAdapter`, and supporting file types. Viewer and preview helpers stay implementation details of the family.

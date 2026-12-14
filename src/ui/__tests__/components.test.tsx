@@ -2,8 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { ColorSwatchList, NavPanel, SidebarMenuSkeleton, ThemeToggle, getNavPanelPresetSizes } from '@/index'
+import { ColorSwatchList, Navigation, ThemeToggle, getNavPanelPresetSizes } from '@/index'
 import { Home, Layers3 } from 'lucide-react'
+const SidebarMenuSkeleton = Navigation.MenuSkeleton
 
 const items = [
   { id: 'home', title: 'Главная', to: '/', icon: Home },
@@ -22,7 +23,7 @@ describe('components', () => {
     const onNavigate = vi.fn()
     render(
       <MemoryRouter initialEntries={['/catalog']}>
-        <NavPanel items={items} activeId="catalog" preset="compact" collapsed open onToggle={onToggle} onNavigate={onNavigate} />
+        <Navigation items={items} activeId="catalog" preset="compact" collapsed open onToggle={onToggle} onNavigate={onNavigate} />
       </MemoryRouter>,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Закрыть меню' }))

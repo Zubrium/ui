@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { existsSync } from 'node:fs'
 import { defineConfig, mergeConfig } from 'vite'
 import packageJson from './package.json' with { type: 'json' }
 import baseConfig from './vite.config.ts'
@@ -22,7 +23,10 @@ export default mergeConfig(
           .filter(([, value]) => typeof value === 'object')
           .map(([key, value]) => {
             const name = key === '.' ? 'index' : key.slice(2)
-            const source = (value as { types: string }).types.replace('./dist/', 'src/').replace('.d.ts', '.ts')
+            const sourceBase = (value as { types: string }).types.replace('./dist/', 'src/').replace('.d.ts', '')
+            const source = existsSync(path.resolve(import.meta.dirname, `${sourceBase}.ts`))
+              ? `${sourceBase}.ts`
+              : `${sourceBase}.tsx`
             return [name, path.resolve(import.meta.dirname, source)]
           })),
         formats: ['es'],

@@ -44,7 +44,7 @@ async function check(id, run) {
 const button = (name) => page.getByRole("button", { name, exact: true });
 const click = (name) => button(name).click();
 try {
-  await check("media-imageeditor--edit", async () => {
+  await check("components-imageeditor--edit", async () => {
     const brightness = page.getByRole("slider", { name: /Яркость/ });
     await brightness.press("ArrowRight");
     assert.equal(await brightness.inputValue(), "101");
@@ -61,7 +61,7 @@ try {
     await address.press("Enter");
     await page.locator('.tiptap a[href="https://example.org/"]').waitFor();
   });
-  await check("components-editor-workflows--illustration", async () => {
+  await check("components-editor--illustration", async () => {
     await click("Обработать");
     await click("Повернуть");
     await click("Отменить");
@@ -87,15 +87,15 @@ try {
     await page.getByText("5 · Просмотр").waitFor();
     await page.locator(".tiptap img").evaluate((img) => img.decode());
   });
-  await check("media-files--queue", async () => {
+  await check("components-files--queue", async () => {
     await page
       .locator("input[type=file]")
-      .setInputFiles("src/modules/demo/tone.mp3");
+      .setInputFiles("src/stories/fixtures/tone.mp3");
     await click("Пауза");
     await click("Продолжить");
     await page.getByText("Готов", { exact: true }).waitFor();
   });
-  await check("media-files--playback", async () => {
+  await check("components-files--playback", async () => {
     await page.getByLabel("Режим").selectOption("audio");
     await click("Подключить");
     await click("Начать запись");
@@ -108,14 +108,14 @@ try {
       () => document.querySelector("audio")?.currentTime > 0,
     );
   });
-  await check("components-dock--commands", async () => {
+  await check("components-command--commands", async () => {
     await page.keyboard.press("Alt+g");
     await page.locator("button[aria-pressed=true]").first().waitFor();
     await page.keyboard.press("ControlOrMeta+k");
     await page.getByRole("dialog").waitFor();
     await page.keyboard.press("Escape");
   });
-  await check("components-planning--expanded", async () => {
+  await check("components-calendar--expanded", async () => {
     await click("На весь экран");
     await page.getByRole("dialog").waitFor();
     await page.keyboard.press("Escape");
@@ -127,22 +127,26 @@ try {
       true,
     );
   });
-  await check("components-planning--schedule", async () => {
+  await check("components-calendar--schedule", async () => {
     await click("Новое событие");
     await page.getByLabel("Название").fill("Review");
     await click("Сохранить");
     await page.getByRole("dialog").waitFor({ state: "hidden" });
   });
-  await check("components-collections--slides", async () => {
-    await page
-      .locator("button:not(:disabled)")
-      .filter({ hasText: "Далее" })
-      .click();
-    await page
-      .getByRole("button", { name: "Слайд 2", pressed: true })
-      .waitFor();
+  await check("layouts-collection--slides", async () => {
+    const activeSlide = page.locator('button[aria-pressed="true"]');
+    const currentLabel = await activeSlide.getAttribute("aria-label");
+    const current = Number(currentLabel?.match(/\d+/)?.[0] ?? 1);
+    const nextButton = page.getByRole("button", { name: "Далее" });
+    if (current >= 4) {
+      assert.equal(await nextButton.isDisabled(), true);
+      return;
+    }
+    await nextButton.click();
+    const expected = current + 1;
+    await page.getByRole("button", { name: `Слайд ${expected}`, pressed: true }).waitFor();
   });
-  await check("media-players--animation", async () => {
+  await check("components-media--animation", async () => {
     await click("Старт");
     await page.waitForFunction(
       () => Number(document.querySelector("input[type=range]")?.value) > 0,

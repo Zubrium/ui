@@ -1,0 +1,21 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Components/Navigation/Guide" />
+
+# Navigation
+
+`@onix/ui-kit/components/navigation`
+
+`Navigation` preserves the NavPanel capsule as its default presentation. Its geometry, motion, and appearance remain the reference surface. Set `presentation="sidebar"` for the responsive sidebar family. The sidebar compound parts are available on `Navigation` (`Provider`, `Sidebar`, `Content`, `Menu`, and related parts); no separate sidebar package entry is needed.
+
+For the capsule provide items with stable `id`, `title`, `to`, and icon component. `activeId`, `open`, and `collapsed` may be controlled. `preset` selects desktop, compact, or mobile metrics; `sizes` and `styles` allow an application to tune an instance without changing the defaults.
+
+```tsx
+<Navigation items={items} activeId={activeId} onNavigate={item => navigate(item.to)} />
+```
+
+The component includes keyboard focus, disabled links, skip navigation, and reduced-motion behavior. Sidebar providers expose open state and the mobile sheet through the compound API.
+
+## Public exports
+
+`Navigation`, its item and prop types, `getNavPanelPresetSizes`, and the sidebar compound API.

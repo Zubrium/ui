@@ -1,0 +1,17 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Components/Sound/Guide" />
+
+# Sound
+
+`@onix/ui-kit/components/sound`
+
+Wrap the application or a local interaction region with `SoundProvider`, then call `useSound` for `confirm`, `error`, or `toggle` events. Sound is disabled at first; the application owns saved preferences and must pass the selected `enabled` and `volume` values. Volume is clamped to 0–1.
+
+Playback only starts after a user action has unlocked audio. Missing audio support or a rejected playback promise never blocks the interaction. Each event also updates a polite visual and assistive-technology announcement. The optional `theme` map replaces the built-in Soft Touch sound for individual events.
+
+Preview a sound only directly from a user click or key action by calling `play(event, true)`. Stop audio when `enabled` becomes false. Sound preferences do not change video playback or media transport.
+
+## Public exports
+
+`SoundProvider`, `useSound`, and the `Cue` event type. Sound is a supporting interaction API and does not create another Storybook component card.

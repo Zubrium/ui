@@ -2,10 +2,17 @@
 
 import { ru } from 'react-day-picker/locale'
 import * as React from 'react'
-import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react'
 import { DayPicker, getDefaultClassNames, type DayButton } from 'react-day-picker'
+import type { DateRange } from 'react-day-picker'
+import { format } from 'date-fns'
+import { ru as dateFnsRu } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
 import { buttonVariants, Button } from '@/ui/primitives/actions/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/ui/primitives/overlays/popover'
+import { Dialog, DialogContent, DialogTitle } from '../Overlay/dialog'
+import type { Appointment, CalendarEdit } from './model'
+import { omitProps } from '../shared/omit'
 
 function CalendarGrid({
   className,
@@ -112,23 +119,108 @@ function CalendarDayButton({ className, day, modifiers, ...props }: React.Compon
   )
 }
 
-function Calendar({expandable=false,...props}:React.ComponentProps<typeof CalendarGrid> & {expandable?:boolean}) {
-  const [month, setMonth] = React.useState(props.defaultMonth)
+type CalendarMode = 'single' | 'range' | 'multiple' | 'schedule'
+type CalendarPresentation = 'inline' | 'popover' | 'fullscreen'
+
+type SelectionCalendarProps = React.ComponentProps<typeof CalendarGrid> & {
+  presentation?: CalendarPresentation
+  placeholder?: string
+  triggerClassName?: string
+  expandLabel?: string
+}
+
+export type ScheduleCalendarProps = {
+  mode: 'schedule'
+  presentation?: 'inline' | 'fullscreen'
+  events: Appointment[]
+  zone?: string
+  locale?: string
+  onEdit: (edit: CalendarEdit) => Promise<void> | void
+  allowOverlap?: boolean
+  initialDate?: string
+  expandLabel?: string
+}
+
+export type CalendarProps = SelectionCalendarProps | ScheduleCalendarProps
+
+function selectionLabel(mode: Exclude<CalendarMode, 'schedule'>, selected: unknown, placeholder: string) {
+  if (mode === 'range') {
+    const range = selected as DateRange | undefined
+    if (range?.from && range.to) return `${format(range.from, 'dd.MM.yyyy', { locale: dateFnsRu })} — ${format(range.to, 'dd.MM.yyyy', { locale: dateFnsRu })}`
+    if (range?.from) return `${format(range.from, 'dd.MM.yyyy', { locale: dateFnsRu })} — …`
+  } else if (mode === 'multiple') {
+    const dates = selected as Date[] | undefined
+    if (dates?.length) return `${dates.length} выбрано`
+  } else if (selected instanceof Date) {
+    return format(selected, 'PPP', { locale: dateFnsRu })
+  }
+  return placeholder
+}
+
+function DateCalendar(props: SelectionCalendarProps) {
+  return <CalendarGrid {...omitProps(props, ['presentation', 'placeholder', 'triggerClassName', 'expandLabel'])} />
+}
+
+const Schedule = React.lazy(() => import('./Scheduler').then(({ Scheduler }) => ({ default: Scheduler })))
+
+class OptionalScheduleBoundary extends React.Component<React.PropsWithChildren, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() {
+    return this.state.failed
+      ? <p role="alert">Режим расписания недоступен. Проверьте дополнительные зависимости календаря.</p>
+      : this.props.children
+  }
+}
+
+function Calendar(props: CalendarProps) {
   const [open, setOpen] = React.useState(false)
-  const dialog = React.useRef<HTMLDialogElement>(null)
-  if (!expandable) return <CalendarGrid {...props} />
-  const current = props.month ?? month
-  const onMonthChange = (next:Date) => { setMonth(next); props.onMonthChange?.(next) }
-  return <div>
-    <CalendarGrid {...props} month={current} onMonthChange={onMonthChange} />
-    <Button variant="ghost" onClick={()=>{setOpen(true);dialog.current?.showModal()}}>На весь экран</Button>
-    <dialog ref={dialog} aria-label="Календарь" className="m-0 h-dvh w-screen max-h-none max-w-none bg-background text-foreground" onClose={()=>setOpen(false)}>
-      <div className="grid min-h-full place-content-center justify-items-center gap-3">
-        <Button variant="neutral" onClick={()=>dialog.current?.close()}>Свернуть</Button>
-        {open && <CalendarGrid {...props} id={undefined} month={current} onMonthChange={onMonthChange} className={cn(props.className,'[--cell-size:min(12vw,10dvh)]')} />}
-      </div>
-    </dialog>
-  </div>
+  const presentation = props.presentation ?? 'inline'
+  const content = props.mode === 'schedule' ? (
+    <OptionalScheduleBoundary>
+      <React.Suspense fallback={<p role="status">Загрузка расписания…</p>}>
+        <Schedule {...schedulerProps(props)} />
+      </React.Suspense>
+    </OptionalScheduleBoundary>
+  ) : <DateCalendar {...props} />
+
+  if (presentation === 'inline') return content
+  if (presentation === 'popover') {
+    if (props.mode === 'schedule') return content
+    const mode = props.mode ?? 'single'
+    const label = selectionLabel(mode, 'selected' in props ? props.selected : undefined, props.placeholder ?? 'Выберите дату')
+    return (
+      <Popover>
+        <PopoverTrigger render={<Button variant="outline" className={cn('w-[280px] max-w-full justify-start text-left font-normal', props.triggerClassName)} />}>
+          <CalendarDays aria-hidden="true" className="size-4" />
+          {label}
+        </PopoverTrigger>
+        <PopoverContent aria-label={mode === 'range' ? 'Выбор периода' : 'Выбор даты'} className="max-h-[var(--available-height,80dvh)] w-auto overflow-auto p-0" align="start">
+          {content}
+        </PopoverContent>
+      </Popover>
+    )
+  }
+
+  return (
+    <>
+      <Button variant="ghost" onClick={() => setOpen(true)}>{props.expandLabel ?? 'На весь экран'}</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="h-dvh w-screen max-h-none max-w-none overflow-auto rounded-none p-6 sm:max-w-none">
+          <DialogTitle className="sr-only">Календарь</DialogTitle>
+          <div className="grid min-h-full place-content-center justify-items-center">
+            {props.mode === 'schedule' ? content : (
+              <DateCalendar {...props} presentation="inline" className={cn(props.className, '[--cell-size:min(12vw,10dvh)]')} />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}
+
+function schedulerProps(props: ScheduleCalendarProps) {
+  return omitProps(props, ['mode', 'presentation', 'expandLabel'])
 }
 
 export { Calendar, CalendarDayButton }

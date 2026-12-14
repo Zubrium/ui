@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Components/Menu/Guide" />
+
+# Menu
+
+`@onix/ui-kit/components/menu`
+
+`Menu` exposes dropdown and context behavior through `mode`. Keep menu content in the shared compound API: `Menu.Trigger`, `Menu.Content`, `Menu.Item`, checkbox/radio items, groups, separators, shortcuts, and context submenu parts.
+
+```tsx
+<Menu>
+  <Menu.Trigger render={<Button variant="neutral" />}>Действия</Menu.Trigger>
+  <Menu.Content>
+    <Menu.Item onClick={duplicate}>Создать копию</Menu.Item>
+  </Menu.Content>
+</Menu>
+```
+
+Set `mode="context"` to open the same item model from a right click or the keyboard context-menu command. The mode is inherited by compound parts. Items support disabled and destructive states, keyboard navigation, and focus restoration.
+
+## Public exports
+
+`Menu` and `MenuMode`. Dropdown and context menu are modes of one family.

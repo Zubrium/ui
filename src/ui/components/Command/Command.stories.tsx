@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect, useState } from 'react'
 import { Calculator, Calendar, CreditCard, Settings, Smile, User } from 'lucide-react'
-import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from './Command'
+import { Command } from './index'
 import { Button } from '@/ui/primitives/actions/button'
+
+const { Dialog: CommandDialog, Empty: CommandEmpty, Group: CommandGroup, Input: CommandInput, Item: CommandItem, List: CommandList, Separator: CommandSeparator, Shortcut: CommandShortcut } = Command
 
 const meta = {
   title: 'Components/Command',

@@ -11,8 +11,12 @@ src/
   styles/     токены и Tailwind-маппинг (canonical source)
   lib/        утилиты и общие типы
   hooks/      useColorTheme, useDocumentMeta
-  modules/    публичные модули, типы обмена, локальные примеры и Guide.mdx
-  ui/         примитивы, layout, составные компоненты и *.stories.tsx
+  ui/
+    primitives/ фундаментальные контролы и визуальные элементы
+    components/ семейства компонентов с вариантами и состояниями
+    layouts/    структуры размещения и коллекции
+    __tests__/  проверки каталогов и поведения
+  stories/fixtures/ локальные медиа для демонстраций
 .storybook/   конфигурация Storybook
 eslint.config.js  переиспользуемые правила UI-слоя
 components.json   источник истины для shadcn CLI
@@ -63,9 +67,11 @@ Storybook 10 требует Node 22+. Для GitHub Pages используетс
 | Actions    | Button, ButtonLink                                                          |
 | Forms      | Checkbox, Field, Input, Label, RadioGroup, Select, Slider, Switch, Textarea |
 | Navigation | Breadcrumb, Tabs                                                            |
-| Overlays   | AlertDialog, Dialog, DropdownMenu, Popover, Tooltip                         |
+| Overlays   | Popover, Tooltip                                                            |
 | Feedback   | Alert, Progress, Skeleton, Spinner, Toast                                   |
-| Display    | Badge, Card, Collapsible, Separator, Table                                  |
+| Display    | Badge, Card, Collapsible, Separator                                        |
+
+Составные сценарии представлены единым семейством с режимами: Navigation (капсула и боковая панель), Overlay (диалог, лист и подтверждение), Menu (выпадающее и контекстное), Table (семантическая и табличная с данными), Command (строка, палитра и Dock), Calendar (дата, диапазон и расписание), Chart (контейнер и аналитическая визуализация), Media (изображение, аудио, видео, анимация и embed). `Collection` находится в Layouts и поддерживает grid/list/carousel, загрузку страниц и виртуализацию. Foundations — справочный раздел Storybook вне этих трёх групп.
 
 В **Foundations → Material Studio → Editor** можно сравнить NavPanel, карточки, поля, кнопки и диалог. Переключатели **Theme** и **Palette** работают независимо. **Custom tokens** показывает пример переопределения цветов, в том числе у открытого диалога.
 
@@ -165,19 +171,26 @@ STORY_FILTER=navpanel npm run test:browser -- --full --reference
 
 ## Модульные импорты
 
-Корневые импорты сохраняются. Стили подключаются один раз через `import '@onix/ui-kit/styles.css'`. Для изолированного использования доступны также `/layouts`, `/primitives` и `/components`. Новые функции подключаются через отдельные входы. Приложение устанавливает указанные дополнительные зависимости только для нужных модулей. Диапазоны версий перечислены в peerDependencies пакета.
+Корневые импорты сохраняются. Стили подключаются один раз через `import '@onix/ui-kit/styles.css'`. Для каталога доступны три общих входа `/primitives`, `/components` и `/layouts`. Семейства подключаются по владельцу через вложенные пути; приложение устанавливает дополнительные зависимости только для используемых семейств.
 
-| Вход после @onix/ui-kit                             | Возможности                                                  | Дополнительные зависимости                                                                                                          |
-| --------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| [/media](src/modules/media/Guide.mdx)               | Photo, MediaPlayer, Embed                                    | lottie-web только для Lottie                                                                                                        |
-| [/files](src/modules/files/Guide.mdx)               | FileQueue, UploadQueue, MediaCapture                         | Нет                                                                                                                                 |
-| [/collections](src/modules/collections/Guide.mdx)   | Carousel, Pagination, PagedList, InfiniteScroll, VirtualList | embla-carousel-react, @tanstack/react-virtual                                                                                       |
-| [/interactions](src/modules/interactions/Guide.mdx) | команды, Dock, звук, контраст, движение                      | culori                                                                                                                              |
-| [/calendar](src/modules/calendar/Guide.mdx)         | Calendar, Scheduler                                          | @fullcalendar/core, react, daygrid, interaction, list, luxon3, rrule, timegrid из пространства @fullcalendar, а также luxon и rrule |
-| [/charts](src/modules/charts/Guide.mdx)             | AnalyticsChart, CSV                                          | html-to-image для PNG                                                                                                               |
-| [/image](src/modules/image/Guide.mdx)               | ImageEditor, renderImage                                     | react-easy-crop                                                                                                                     |
-| [/canvas](src/modules/canvas/Guide.mdx)             | Canvas и Scene                                               | Нет                                                                                                                                 |
-| [/editor](src/modules/editor/Guide.mdx)             | Tiptap, JSON, HTML, Markdown                                 | dompurify и перечисленные в peerDependencies модули @tiptap                                                                         |
+| Вложенный вход | Единый компонент или layout | Дополнительные зависимости |
+| --- | --- | --- |
+| [`/components/navigation`](src/ui/components/Navigation/Guide.mdx) | Navigation: capsule и sidebar | Нет |
+| [`/components/overlay`](src/ui/components/Overlay/Guide.mdx) | Overlay: dialog, sheet, alert | Нет |
+| [`/components/menu`](src/ui/components/Menu/Guide.mdx) | Menu: dropdown и context | Нет |
+| [`/components/table`](src/ui/components/Table/Guide.mdx) | Table: semantic и data | Нет |
+| [`/components/commands`](src/ui/components/Command/Guide.mdx) | Command: inline, palette, dock | Нет |
+| [`/components/sound`](src/ui/components/Sound/Guide.mdx) | SoundProvider, useSound | Нет |
+| [`/components/calendar`](src/ui/components/Calendar/Guide.mdx) | Calendar: date, range, schedule | FullCalendar modules, luxon, rrule |
+| [`/components/chart`](src/ui/components/Chart/Guide.mdx) | Chart: container и analytics | html-to-image для PNG |
+| [`/components/media`](src/ui/components/Media/Guide.mdx) | Media: image, audio, video, animation, embed | lottie-web для animation |
+| [`/components/files`](src/ui/components/Files/Guide.mdx) | FileInput и UploadQueue | Нет |
+| [`/components/editor`](src/ui/components/TextEditor/Guide.mdx) | Editor | dompurify и Tiptap modules |
+| [`/components/image-editor`](src/ui/components/ImageEditor/Guide.mdx) | ImageEditor | react-easy-crop |
+| [`/components/canvas`](src/ui/components/Canvas/Guide.mdx) | Canvas | Нет |
+| [`/layouts/collection`](src/ui/layouts/Collection/Guide.mdx) | Collection: grid, list, carousel | embla-carousel-react, @tanstack/react-virtual |
+
+Старые корневые пути `/media`, `/files`, `/image`, `/editor`, `/canvas`, `/calendar`, `/charts`, `/collections` и `/interactions` удалены. Импортируйте поддержку и варианты только из вложенного входа своего семейства.
 
 Для файлов и документов передайте собственные адаптеры. Демо используют временные ресурсы браузера. Сохранение на сервере и управление правами остаются у приложения. Для захвата медиа используйте HTTPS или localhost.
 

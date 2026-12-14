@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Components/Calendar/Guide" />
+
+# Calendar
+
+`@onix/ui-kit/components/calendar`
+
+Use one `Calendar` for date, range, multiple-date, and schedule scenarios. Selection modes pass through the typed selection props of React Day Picker. `presentation` controls whether the calendar is inline, opened from a popover trigger, or expanded into a full-screen dialog. The selected date and current month stay controlled by the caller when their props are supplied.
+
+```tsx
+<Calendar mode="range" selected={period} onSelect={setPeriod} presentation="popover" numberOfMonths={2} />
+<Calendar mode="single" selected={date} onSelect={setDate} presentation="fullscreen" />
+```
+
+For appointments set `mode="schedule"` and provide `events`, `zone`, `locale`, and `onEdit`. Store all-day dates as calendar dates and timed events as absolute instants with their source timezone. Recurrence rules and exclusions are part of the appointment model. If `onEdit` rejects a change, the schedule restores the prior event. On narrow screens the schedule switches to a list view.
+
+```tsx
+<Calendar mode="schedule" events={events} zone="Europe/Moscow" onEdit={saveEvent} />
+```
+
+`Escape` closes the popover or full-screen view and returns focus to its trigger. The schedule engine is an optional dependency and is loaded only when the schedule mode is used.
+
+## Public exports
+
+`Calendar`, `CalendarProps`, `ScheduleCalendarProps`, `Appointment`, and `CalendarEdit`. Date picker variants are modes of `Calendar`, not separate components.

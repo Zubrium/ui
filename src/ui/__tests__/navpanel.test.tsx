@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { Home, Layers3 } from 'lucide-react'
-import { NavPanel, type Item } from '@/ui/components/NavPanel/NavPanel'
+import { Navigation, type NavigationItem as Item } from '@/ui/components/Navigation'
 
 const items: Item[] = [
   { id: 'home', title: 'Главная', to: '/', icon: Home },
@@ -13,7 +13,7 @@ describe('NavPanel', () => {
   it('renders skip link and disabled item state', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
-        <NavPanel
+        <Navigation
           items={items}
           preset="desktop"
           skipLink={{ targetId: 'main-content', label: 'К содержимому' }}
@@ -30,7 +30,7 @@ describe('NavPanel', () => {
   it('renders stacked mobile open state with menu id and hides items when collapsed closed', () => {
     const { rerender } = render(
       <MemoryRouter initialEntries={['/']}>
-        <NavPanel items={items} preset="mobile" collapsed open stacked navigationId="primary-nav" />
+        <Navigation items={items} preset="mobile" collapsed open stacked navigationId="primary-nav" />
       </MemoryRouter>,
     )
 
@@ -39,7 +39,7 @@ describe('NavPanel', () => {
 
     rerender(
       <MemoryRouter initialEntries={['/']}>
-        <NavPanel items={items} preset="mobile" collapsed open={false} stacked navigationId="primary-nav" />
+        <Navigation items={items} preset="mobile" collapsed open={false} stacked navigationId="primary-nav" />
       </MemoryRouter>,
     )
 
@@ -51,7 +51,7 @@ describe('NavPanel', () => {
     const onHoverChange = vi.fn()
     render(
       <MemoryRouter initialEntries={['/']}>
-        <NavPanel items={items} preset="desktop" onHoverChange={onHoverChange} />
+        <Navigation items={items} preset="desktop" onHoverChange={onHoverChange} />
       </MemoryRouter>,
     )
 

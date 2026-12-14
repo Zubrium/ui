@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Components/Command/Guide" />
+
+# Command
+
+`@onix/ui-kit/components/commands`
+
+`Command` presents registered actions as `inline`, a searchable `palette`, or a movable `dock`. The same registry supplies labels and shortcuts to all three presentations and to menu items.
+
+Register actions under `CommandsProvider` with `useCommand`. Give each action a stable id, localized label, optional aliases and shortcut, availability condition, and handler. `useCommands` searches by label and aliases and executes by id; `useShortcut` registers a scoped shortcut. Registrations are removed when the owning component unmounts.
+
+```tsx
+function SaveAction() {
+  useCommand({ id: 'save', label: 'Сохранить', aliases: ['записать'], shortcut: 'Mod+S', run: save })
+  return <Command presentation="dock" />
+}
+```
+
+`Mod` resolves to Command on Apple platforms and Ctrl elsewhere. Conflicting shortcuts and sequence prefixes in the same scope are rejected. Escape, focus loss, and a one second timeout reset partial sequences. Text input, IME composition, and editors suppress global actions unless the action explicitly opts in. System shortcuts are never intercepted. Bindings can be exported, imported atomically, and reset by command id.
+
+For application sound feedback, use the separate `SoundProvider` family at `/components/sound`. Command execution and visual feedback continue if audio is unavailable or disabled.
+
+## Public exports
+
+`Command`, `CommandsProvider`, `useCommand`, `useCommands`, `useShortcut`, `CommandMenuItems`, and the `Action` type. `Command.Dialog`, `.Input`, `.Item`, and related parts compose the inline command surface.

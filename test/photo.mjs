@@ -18,7 +18,7 @@ try {
         });
         await page.goto(
           server.resolvedUrls.local[0] +
-            "iframe.html?id=media-players--art-direction&viewMode=story",
+            "iframe.html?id=components-media--art-direction&viewMode=story",
         );
         const img = page.locator("picture:has(source) img");
         await img.waitFor({ timeout: 8000 });

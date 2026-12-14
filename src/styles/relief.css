@@ -31,6 +31,9 @@
   --duration-fast: calc(180ms * var(--motion-rate));
   --duration-release: calc(220ms * var(--motion-rate));
   --duration-toggle: calc(280ms * var(--motion-rate));
+  --duration-select: calc(450ms * var(--motion-rate));
+  --duration-enter: calc(350ms * var(--motion-rate));
+  --duration-exit: calc(180ms * var(--motion-rate));
   --duration-base: calc(350ms * var(--motion-rate));
   --duration-capsule: calc(450ms * var(--motion-rate));
   --dx: calc(-1 * sin(var(--light-angle)));
@@ -63,6 +66,9 @@
     --duration-capsule: 1ms;
     --duration-press: 1ms;
     --duration-toggle: 1ms;
+    --duration-select: 1ms;
+    --duration-enter: 1ms;
+    --duration-exit: 1ms;
     --duration-release: 1ms;
   }
 }

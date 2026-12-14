@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Components/Overlay/Guide" />
+
+# Overlay
+
+`@onix/ui-kit/components/overlay`
+
+One `Overlay` component covers modal `dialog`, edge-attached `sheet`, and destructive or important `alert` confirmation. `mode` selects the interaction semantics and presentation. Provide a trigger, accessible title, optional description, body children, and action content as needed.
+
+```tsx
+<Overlay mode="dialog" trigger={<Button>Настройки</Button>}
+  title="Настройки проекта" description="Измените параметры проекта.">
+  <ProjectFields />
+</Overlay>
+```
+
+`open` and `onOpenChange` control the component; `defaultOpen` selects its initial state. For sheets, `side` can be `top`, `right`, `bottom`, or `left`. Alert mode includes cancel and confirm actions by default; `cancelLabel`, `actionLabel`, and `onAction` customize them. Use `actions` to provide a complete custom action row.
+
+The overlay traps focus, supports Escape where appropriate, restores focus to its trigger, and inherits nested theme tokens through its portal.
+
+## Public exports
+
+`Overlay`, `OverlayMode`, and `OverlayProps`. Dialog, sheet, and alert are modes of this family.

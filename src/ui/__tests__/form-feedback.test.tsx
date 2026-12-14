@@ -5,7 +5,7 @@ import * as Kit from '@/index'
 describe('form and feedback primitives', () => {
   it('exports the seven new primitive families from the package entry point', () => {
     expect(Object.keys(Kit)).toEqual(expect.arrayContaining([
-      'Field', 'Switch', 'Slider', 'Alert', 'AlertDialog', 'Progress', 'Spinner',
+      'Field', 'Switch', 'Slider', 'Alert', 'Overlay', 'Progress', 'Spinner',
     ]))
   })
 
@@ -56,14 +56,12 @@ describe('form and feedback primitives', () => {
 
   it('opens a named alert dialog and restores focus after cancellation', async () => {
     render(
-      <Kit.AlertDialog>
-        <Kit.AlertDialogTrigger>Удалить</Kit.AlertDialogTrigger>
-        <Kit.AlertDialogContent>
-          <Kit.AlertDialogTitle>Удалить проект?</Kit.AlertDialogTitle>
-          <Kit.AlertDialogDescription>Проект будет удалён из списка.</Kit.AlertDialogDescription>
-          <Kit.AlertDialogCancel>Отмена</Kit.AlertDialogCancel>
-        </Kit.AlertDialogContent>
-      </Kit.AlertDialog>,
+      <Kit.Overlay
+        mode="alert"
+        trigger={<button type="button">Удалить</button>}
+        title="Удалить проект?"
+        description="Проект будет удалён из списка."
+      />,
     )
 
     const trigger = screen.getByRole('button', { name: 'Удалить' })

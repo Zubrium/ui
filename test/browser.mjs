@@ -31,25 +31,26 @@ const failures = [];
 const full = process.argv.includes("--full");
 const reference = process.argv.includes("--reference");
 const interactions = {
-  "components-contextmenu--default": ["Shift+F10", "[role=menu]"],
+  "components-menu--context": ["Shift+F10", "[role=menu]"],
   "components-command--command-palette-dialog": ["Enter", "[role=dialog]"],
   "components-colorpicker--popover": ["Enter", ".react-colorful"],
   "components-colorpicker--with-alpha": ["Enter", ".react-colorful"],
-  "components-calendar--date-picker-single": ["Enter", ".rdp-day_button"],
-  "components-calendar--date-picker-range": ["Enter", ".rdp-day_button"],
+  "components-calendar--single": ["Enter", ".rdp-day_button"],
+  "components-calendar--range": ["Enter", ".rdp-day_button"],
+  "components-calendar--expanded": ["Enter", "[role=dialog]"],
   "primitives-forms-slider--default": ["ArrowRight", '[aria-valuenow="66"]'],
   "primitives-forms-radiogroup--default": [
     "ArrowDown",
     "[role=radio][aria-checked=true]:focus",
   ],
   "primitives-select--default": ["Space", "[role=listbox]"],
-  "primitives-dropdownmenu--default": ["Enter", "[role=menu]"],
+  "components-menu--default": ["Enter", "[role=menu]"],
   "primitives-overlays-popover--default": [
     "Space",
     "[data-slot=popover-content]",
   ],
-  "primitives-overlays-alertdialog--default": ["Enter", "[role=alertdialog]"],
-  "primitives-dialog--with-select": ["Enter", "[role=dialog]"],
+  "components-overlay--alert": ["Enter", "[role=alertdialog]"],
+  "components-overlay--dialog-with-select": ["Enter", "[role=dialog]"],
   "primitives-tooltip--default": [null, "[role=tooltip]"],
   "primitives-toast--default": ["Enter", "[data-slot=toast]"],
   "primitives-display-collapsible--default": [
@@ -70,7 +71,7 @@ const interactions = {
   ],
 };
 for (const { id } of stories) {
-  if (id.startsWith("components-sheet--"))
+  if (id.startsWith("components-overlay--sheet-"))
     interactions[id] = ["Enter", "[role=dialog]"];
   if (
     process.env.STORY_FILTER &&
@@ -137,8 +138,8 @@ async function check(page, { id, width, height, theme, palette }) {
     palette;
   await page.setViewportSize({ width, height });
   await page.mouse.move(width - 1, height - 1);
-  async function load(base) {
-    await page.goto(base + route, {
+  async function load(base, storyRoute = route) {
+    await page.goto(base + storyRoute, {
       waitUntil: "domcontentloaded",
       timeout: 30000,
     });
@@ -153,7 +154,7 @@ async function check(page, { id, width, height, theme, palette }) {
       [theme, palette],
     );
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(id.startsWith("components-navpanel") ? 450 : 120);
+    await page.waitForTimeout(id === "components-navigation--playground" ? 450 : 120);
   }
   await load(url);
   const error = await page
@@ -198,7 +199,7 @@ async function check(page, { id, width, height, theme, palette }) {
     await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
   )
     failures.push([name, "horizontal overflow"]);
-  if (id === "components-navpanel--playground") {
+  if (id === "components-navigation--playground") {
     const shell = await page
       .locator("nav > div")
       .first()
@@ -215,15 +216,20 @@ async function check(page, { id, width, height, theme, palette }) {
   }
   if (
     reference &&
-    id.startsWith("components-navpanel--") &&
+    id === "components-navigation--playground" &&
     palette === "neutral"
   ) {
     const published = "https://zubrium.github.io/ui/";
+    const publishedRoute =
+      "iframe.html?id=components-navpanel--playground&viewMode=story&globals=theme:" +
+      theme +
+      ";palette=" +
+      palette;
     try {
-      await load(published);
+      await load(published, publishedRoute);
     } catch (error) {
       if (error.name !== "TimeoutError") throw error;
-      await load(published);
+      await load(published, publishedRoute);
     }
     const before = PNG.sync.read(
       await page.screenshot({ path: path("-reference"), fullPage: true }),
@@ -338,8 +344,10 @@ async function check(page, { id, width, height, theme, palette }) {
     const [key, selector] = interactions[id];
     if (id === "primitives-forms-checkbox--default")
       await page.locator("#frontend").focus();
-    else if (id === "primitives-dialog--with-select")
+    else if (id === "components-overlay--dialog-with-select")
       await page.locator('[data-slot="dialog-trigger"]').focus();
+    else if (id === "components-calendar--expanded")
+      await page.getByRole("button", { name: "На весь экран" }).focus();
     else await page.keyboard.press("Tab");
     if (id === "primitives-forms-radiogroup--default")
       await page.locator("[role=radio][aria-checked=true]").waitFor();

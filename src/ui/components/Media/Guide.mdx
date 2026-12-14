@@ -1,0 +1,43 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Components/Media/Guide" />
+
+# Media
+
+`@onix/ui-kit/components/media`
+
+`Media` is the single public surface for image, audio, video, animation, and embedded content. Select the behavior with `kind`; shared presentation can be customized with ordinary React props.
+
+## Image
+
+Provide `src`, intrinsic `width` and `height`, and `alt`. Use `decorative` only when the image carries no information. `sizes`, `sources`, and `fallbackSrc` support responsive delivery and safe fallback. The component reserves the correct aspect ratio before the image loads.
+
+For application generated variants, pass `variants={{ asset, load }}`. Keep the loader stable between renders; requests are aborted when the asset changes. `manifestVariants` creates a loader from local metadata. It never uploads or persists an image.
+
+```tsx
+import { Media, manifestVariants } from '@onix/ui-kit/components/media'
+
+<Media kind="image" src="/cover.jpg" width={1280} height={720} alt="Утро над озером"
+  sizes="(max-width: 640px) 100vw, 640px" />
+```
+
+## Audio and video
+
+Both modes receive `tracks` with stable `id`, `src`, and `title`. Optional properties include `version`, `poster`, `captions`, and `transcript`. `repeat` controls the queue; `positions` persists playback positions in seconds; `controls` can replace the default transport. Playback starts only after a user action. Empty queues and unsupported media report a visible status.
+
+```tsx
+<Media kind="audio" tracks={[{ id: 'intro', src: '/intro.mp3', title: 'Вступление' }]} />
+<Media kind="video" tracks={[{ id: 'demo', src: '/demo.mp4', title: 'Демонстрация', poster: '/poster.jpg' }]} />
+```
+
+## Animation and embed
+
+Animation accepts trusted Lottie `data`, a spoken `label`, and optional `loop`. Embedded pages require an absolute HTTPS `src`, a non-empty `title`, and an allowlist of final `origins`. Use `embedProvider` for a narrowly scoped application adapter. Do not allow arbitrary origins.
+
+```tsx
+<Media kind="embed" src="https://docs.example.org/guide" title="Руководство" origins={['https://docs.example.org']} />
+```
+
+## Public exports
+
+`Media`, `manifestVariants`, `pictureSources`, `embedProvider`, and their supporting source, track, and adapter types. Player controls, source variants, and embed behavior remain modes of this component; do not import the internal implementations directly.

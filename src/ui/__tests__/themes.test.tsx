@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import {
-  Button, Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
+  Button, Overlay,
   ThemeScope, primaryTokens,
 } from '@/index'
 import { defaults, exportStudio, studioTokens } from '@/styles/studio'
@@ -24,13 +24,7 @@ describe('theme boundaries', () => {
     const { container } = render(
       <ThemeScope mode="dark" density="spacious" palette="studio" material="tinted" accent="blue" primary={primary}>
         <ThemeScope accent="green" tokens={{ '--radius-control': '12px' }}>
-          <Dialog>
-            <DialogTrigger>Open</DialogTrigger>
-            <DialogContent>
-              <DialogTitle>Design</DialogTitle>
-              <DialogDescription>Settings</DialogDescription>
-            </DialogContent>
-          </Dialog>
+          <Overlay mode="dialog" trigger={<Button>Open</Button>} title="Design" description="Settings" />
         </ThemeScope>
       </ThemeScope>,
     )

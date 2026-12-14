@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts'
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from './Chart'
+import { Chart, type ChartConfig } from './index'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/primitives/display/card'
 
 const data = [
@@ -19,9 +19,9 @@ const chartConfig = {
 
 const meta = {
   title: 'Components/Chart',
-  component: ChartContainer,
+  component: Chart,
   parameters: { layout: 'padded' },
-} satisfies Meta<typeof ChartContainer>
+} satisfies Meta<typeof Chart>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -35,16 +35,16 @@ export const BarChartDemo: Story = {
         <CardDescription>Январь — Июнь 2026</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="min-h-[240px] w-full">
+        <Chart.Container config={chartConfig} className="min-h-[240px] w-full">
           <BarChart accessibilityLayer data={data}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent />} />
+            <Chart.Tooltip content={<Chart.TooltipContent />} />
+            <Chart.Legend content={<Chart.LegendContent />} />
             <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
             <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
           </BarChart>
-        </ChartContainer>
+        </Chart.Container>
       </CardContent>
     </Card>
   ),

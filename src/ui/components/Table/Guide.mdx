@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Components/Table/Guide" />
+
+# Table
+
+`@onix/ui-kit/components/table`
+
+`Table` uses `mode="semantic"` (the default) for accessible static markup, and `mode="data"` for sortable, filterable, selectable data with pagination and column visibility. Semantic building blocks are compound properties such as `Table.Header`, `Table.Row`, `Table.Cell`, and `Table.Caption`.
+
+```tsx
+<Table mode="data" columns={columns} data={rows} searchColumn="email" />
+```
+
+Data mode is backed by TanStack Table. Provide column definitions and a stable row identity. Keep server sorting and persistence in the application; the component owns local presentation and interaction state.
+
+## Public exports
+
+`Table`, `TableProps`, `TableMode`, semantic compound parts, and the typed data-table mode.
