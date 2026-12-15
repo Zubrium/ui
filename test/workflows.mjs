@@ -109,9 +109,11 @@ try {
     );
   });
   await check("components-command--commands", async () => {
-    await page.keyboard.press("Alt+g");
-    await page.locator("button[aria-pressed=true]").first().waitFor();
-    await page.keyboard.press("ControlOrMeta+k");
+    const grid = button("Сетка");
+    await grid.waitFor();
+    await grid.press("Alt+g");
+    await page.getByRole("button", { name: "Сетка", pressed: true }).waitFor();
+    await grid.press("ControlOrMeta+k");
     await page.getByRole("dialog").waitFor();
     await page.keyboard.press("Escape");
   });
