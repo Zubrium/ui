@@ -240,3 +240,7 @@ STORY_FILTER=navpanel npm run test:browser -- --full --reference
 ## Раскладки и слои
 
 [API и примеры раскладок](docs/layouts.md) · [Миграция на 0.4](docs/migration-0.4.md) · [Changelog](CHANGELOG.md).
+
+## Инструменты для ИИ
+
+Публичные MCP и Skill помогают агентам находить компоненты и собирать интерфейсы. Подключение описано в [руководстве](docs/ai.md).
