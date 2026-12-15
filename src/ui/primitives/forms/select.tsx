@@ -66,7 +66,7 @@ function SelectContent({
       <SelectPrimitive.Positioner
         sideOffset={8}
         alignItemWithTrigger={position === "item-aligned"}
-        className="z-(--layer-popover)"
+        className="ui-layer-popover"
       >
         <SelectPrimitive.Popup
           data-slot="select-content"

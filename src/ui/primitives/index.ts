@@ -20,7 +20,7 @@ export { Alert, AlertTitle, AlertDescription } from './feedback/alert'
 export { Progress, ProgressLabel, ProgressValue } from './feedback/progress'
 export { Skeleton } from './feedback/skeleton'
 export { Spinner } from './feedback/spinner'
-export { ToastProvider, ToastViewport, ToastRoot, ToastTitle, ToastDescription, ToastAction, ToastClose } from './feedback/toast'
+export { ToastProvider, ToastViewport, ToastRoot, ToastTitle, ToastDescription, ToastAction, ToastClose, useToast } from './feedback/toast'
 
 export { Badge, badgeVariants } from './display/badge'
 export { Card, CardHeader, CardFooter, CardTitle, CardAction, CardDescription, CardContent } from './display/card'

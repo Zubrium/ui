@@ -18,7 +18,10 @@
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@zubrium/ui/layouts": ["./src/ui/layouts/index.ts"],
+      "@zubrium/ui/primitives": ["./src/ui/primitives/index.ts"],
+      "@zubrium/ui/components/overlay": ["./src/ui/components/Overlay/index.tsx"]
     }
   },
   "include": ["src", ".storybook", "vite.config.ts", "vite.lib.config.ts", "vite.styles.config.ts", "vitest.config.ts"]

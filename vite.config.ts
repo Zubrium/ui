@@ -6,8 +6,11 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, './src'),
-    },
+    alias: [
+      { find: /^@zubrium\/ui\/layouts$/, replacement: path.resolve(import.meta.dirname, './src/ui/layouts/index.ts') },
+      { find: /^@zubrium\/ui\/primitives$/, replacement: path.resolve(import.meta.dirname, './src/ui/primitives/index.ts') },
+      { find: /^@zubrium\/ui\/components\/overlay$/, replacement: path.resolve(import.meta.dirname, './src/ui/components/Overlay/index.tsx') },
+      { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
+    ],
   },
 })

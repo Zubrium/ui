@@ -24,7 +24,7 @@ function TooltipContent({
 }: TooltipPrimitive.Popup.Props & Pick<TooltipPrimitive.Positioner.Props, 'sideOffset'>) {
   return (
     <TooltipPrimitive.Portal {...usePortalTheme()}>
-      <TooltipPrimitive.Positioner sideOffset={sideOffset} className="z-(--layer-popover)">
+      <TooltipPrimitive.Positioner sideOffset={sideOffset} className="ui-layer-popover">
         <TooltipPrimitive.Popup
           role="tooltip"
           data-slot="tooltip-content"

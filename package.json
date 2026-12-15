@@ -1,6 +1,6 @@
 {
   "name": "@zubrium/ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ONIX design tokens, shadcn-based UI primitives and Storybook",
   "repository": {
     "type": "git",
@@ -23,6 +23,7 @@
   ],
   "files": [
     "dist",
+    "docs",
     "licenses/fonts",
     "eslint.config.js",
     "components.json"
@@ -135,6 +136,7 @@
     "test": "vitest run --project=unit",
     "test:release": "node --test test/release.test.mjs",
     "test:package": "node test/package.mjs",
+    "test:layouts": "node test/layout-layers.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:browser": "node test/browser.mjs",

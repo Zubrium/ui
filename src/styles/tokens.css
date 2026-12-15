@@ -96,6 +96,10 @@
   --layer-modal: 1200;
   --layer-popover: 1250;
   --layer-toast: 1300;
+  --local-layer-background: 0;
+  --local-layer-content: 1;
+  --local-layer-decoration: 2;
+  --local-layer-foreground: 3;
 
   /* ---- Neutral palette ---- */
   --color-accent: #343438;

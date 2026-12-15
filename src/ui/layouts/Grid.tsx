@@ -4,6 +4,8 @@ import * as React from 'react'
 import { Group, Panel, Separator, useGroupRef, type Layout, type GroupImperativeHandle } from 'react-resizable-panels'
 import type { CSSProperties, ElementType, ReactNode } from 'react'
 import type { Space } from './Stack'
+import type { LayoutProps } from './polymorphic'
+import { isResponsive, responsiveStyle, useResponsiveValue, type Responsive } from './responsive'
 import { cn } from '@/lib/utils'
 
 import { SPACE } from './spacing'
@@ -26,16 +28,14 @@ export interface GridItemProps {
   className?: string
 }
 
-export interface GridProps {
-  as?: ElementType
-  columns?: 1 | 2 | 3 | 4
+type Columns = 1 | 2 | 3 | 4
+type GridOptions = {
+  columns?: Responsive<Columns>
   minColumnWidth?: MinColumnWidth
   gap?: Space
   align?: Align
   'data-part'?: string
   children?: ReactNode
-  className?: string
-
   /** Enable drag-resize between columns (works when columns are fixed, not auto-fit). */
   resizable?: boolean
   /** Controlled layout as percentages by panel id ("0","1" ... or custom ids). */
@@ -46,6 +46,7 @@ export interface GridProps {
   handle?: HandleVariant
   disabled?: boolean
 }
+export type GridProps<C extends ElementType = 'div'> = LayoutProps<C, GridOptions>
 
 const ALIGN = { start: 'start', center: 'center', end: 'end', stretch: 'stretch' } as const
 const MIN = { sm: '16rem', md: '20rem', lg: '24rem' } as const
@@ -80,14 +81,15 @@ function GridHandle({ variant = 'line', disabled, className }: { variant?: Handl
 }
 
 /** Standard grid. Use `minColumnWidth` for responsive auto-fit grids. Can be resizable for fixed-column grids. */
-function GridRoot({
-  as: Tag = 'div',
+function GridRoot<C extends ElementType = 'div'>({
+  as,
   columns = 1,
   minColumnWidth,
   gap = 'md',
   align = 'stretch',
   children,
   className,
+  style: userStyle,
   resizable = false,
   sizes,
   defaultSizes,
@@ -96,20 +98,20 @@ function GridRoot({
   handle = 'line',
   disabled = false,
   ...rest
-}: GridProps) {
+}: GridProps<C>) {
+  const Tag: ElementType = as ?? 'div'
+  const currentColumns = useResponsiveValue(columns, resizable && !minColumnWidth)
   const groupRef = useGroupRef()
   const lastAppliedRef = React.useRef<Layout | undefined>(undefined)
-  const isNarrowAutoFit = useMediaQuery(minColumnWidth ? `(max-width: ${minColumnWidth === 'lg' ? BREAKPOINTS.grid : BREAKPOINTS[minColumnWidth]})` : null)
   const isNarrowFixed = useMediaQuery(`(max-width: ${BREAKPOINTS.md})`)
-
-  const canResize = resizable && !minColumnWidth && columns > 1 && !isNarrowFixed
-  const collapsed = (!minColumnWidth && columns > 1 && isNarrowFixed) || (!!minColumnWidth && isNarrowAutoFit)
 
   const childArray = React.Children.toArray(children)
   const hasItems = childArray.some(isItemElement)
   const items = hasItems
     ? childArray.filter(isItemElement).map((el, i) => ({ id: el.props.id ?? String(i), props: el.props, content: el.props.children as ReactNode }))
     : childArray.filter(Boolean).map((child, i) => ({ id: String(i), props: {} as GridItemProps, content: child as ReactNode }))
+  const canResize = resizable && !minColumnWidth && currentColumns > 1 &&
+    items.length === currentColumns && (isResponsive(columns) || !isNarrowFixed)
 
   const panelIds = items.map((i) => i.id)
   const stored = readStoredLayout(storageKey)
@@ -127,16 +129,21 @@ function GridRoot({
   }, [sizes, groupRef, canResize])
 
   if (!canResize) {
+    const responsive = isResponsive(columns) && !minColumnWidth
     const templateColumns = minColumnWidth
       ? `repeat(auto-fit, minmax(min(${MIN[minColumnWidth]}, 100%), 1fr))`
-      : (collapsed ? 'minmax(0, 1fr)' : `repeat(${columns}, minmax(0, 1fr))`)
-    const style: CSSProperties = { display: 'grid', gridTemplateColumns: templateColumns, gap: SPACE[gap], alignItems: ALIGN[align] }
+      : responsive ? 'repeat(var(--layout-columns), minmax(0, 1fr))'
+      : `repeat(var(--layout-fixed-columns, ${columns as number}), minmax(0, 1fr))`
+    const style: CSSProperties = {
+      display: 'grid', gridTemplateColumns: templateColumns, gap: SPACE[gap], alignItems: ALIGN[align],
+      ...(responsive && responsiveStyle('columns', columns, String)), ...userStyle,
+    }
     // when resizable requested but collapsed due to narrow width, still render children stacked in grid
     const content = React.Children.toArray(children).map((child, i) => {
       if (isItemElement(child)) return <div key={child.props.id ?? i} className={child.props.className}>{child.props.children}</div>
       return <React.Fragment key={i}>{child as ReactNode}</React.Fragment>
     })
-    return <Tag data-part={rest['data-part']} style={style} className={className}>{hasGridItems(children) ? content : children}</Tag>
+    return <Tag {...rest} style={style} className={cn(responsive ? 'ui-responsive-grid' : !minColumnWidth && columns !== 1 && 'ui-fixed-grid', className)}>{hasGridItems(children) ? content : children}</Tag>
   }
 
   const handleLayoutChanged = (layout: Layout) => {
@@ -148,7 +155,7 @@ function GridRoot({
   const gapValue = SPACE[gap]
 
   return (
-    <Tag data-part={rest['data-part']} className={className} style={{ minWidth: 0 }}>
+    <Tag {...rest} className={className} style={{ minWidth: 0, ...userStyle }}>
       <Group
         groupRef={groupRef}
         orientation="horizontal"

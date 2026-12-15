@@ -1,24 +1,23 @@
-import { PageIntroStyles } from './PageIntro.styles'
+import type { ElementType } from 'react'
+import type { LayoutProps } from './polymorphic'
 import { Badge } from '@/ui/primitives/display/badge'
 
-export interface PageIntroProps {
-  eyebrow: string
-  title: string
-  description: string
-}
+export type PageIntroLayout = 'auto' | 'horizontal' | 'vertical'
+type PageIntroOptions = { eyebrow?: string; title: string; description: string; layout?: PageIntroLayout }
+export type PageIntroProps<C extends ElementType = 'header'> = LayoutProps<C, PageIntroOptions>
 
-export function PageIntro({
-  eyebrow,
-  title,
-  description,
-}: PageIntroProps) {
-  return (
-    <PageIntroStyles data-part="intro">
+export function PageIntro<C extends ElementType = 'header'>({
+  as, eyebrow, title, description, layout = 'auto', className, ...props
+}: PageIntroProps<C>) {
+  const Tag: ElementType = as ?? 'header'
+  return <Tag data-part="intro" {...props} data-layout={layout}
+    className={['ui-page-intro', className].filter(Boolean).join(' ')}>
+    <div data-part="intro-content">
       <div data-part="heading">
-        <Badge variant="outline">{eyebrow}</Badge>
+        {eyebrow && <Badge variant="outline">{eyebrow}</Badge>}
         <h1>{title}</h1>
       </div>
       <p>{description}</p>
-    </PageIntroStyles>
-  )
+    </div>
+  </Tag>
 }

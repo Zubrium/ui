@@ -74,7 +74,7 @@ function ContextMenuSubTrigger({
 function ContextMenuSubContent({ className, ...props }: ContextMenuPrimitive.Popup.Props) {
   return (
     <ContextMenuPrimitive.Portal {...usePortalTheme()}>
-      <ContextMenuPrimitive.Positioner className="z-(--layer-popover)">
+      <ContextMenuPrimitive.Positioner className="ui-layer-popover">
         <ContextMenuPrimitive.Popup
           data-slot="context-menu-sub-content"
           className={cn(
@@ -94,7 +94,7 @@ function ContextMenuContent({
 }: ContextMenuPrimitive.Popup.Props) {
   return (
     <ContextMenuPrimitive.Portal {...usePortalTheme()}>
-      <ContextMenuPrimitive.Positioner className="z-(--layer-popover)">
+      <ContextMenuPrimitive.Positioner className="ui-layer-popover">
         <ContextMenuPrimitive.Popup
           data-slot="context-menu-content"
           className={cn(

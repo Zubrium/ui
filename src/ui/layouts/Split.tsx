@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { SPACE } from './spacing'
 import { BREAKPOINTS } from '@/styles/breakpoints'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import type { LayoutProps } from './polymorphic'
 import { layoutsEqual, readStoredLayout, writeStoredLayout } from './panels'
 
 type Ratio = '1/1' | '1/2' | '2/1' | '2/3' | '3/2'
@@ -34,16 +35,13 @@ export interface SplitHandleProps {
   className?: string
 }
 
-export interface SplitProps {
-  as?: ElementType
+type SplitOptions = {
   ratio?: Ratio
   collapse?: Collapse
   gap?: Space
   align?: Align
   'data-part'?: string
   children?: ReactNode
-  className?: string
-
   /** Enable drag-resize (uses react-resizable-panels). */
   resizable?: boolean
   orientation?: Orientation
@@ -56,6 +54,7 @@ export interface SplitProps {
   handle?: HandleVariant
   disabled?: boolean
 }
+export type SplitProps<C extends ElementType = 'div'> = LayoutProps<C, SplitOptions>
 
 const RATIO: Record<Ratio, string> = {
   '1/1': 'minmax(0, 1fr) minmax(0, 1fr)',
@@ -64,11 +63,10 @@ const RATIO: Record<Ratio, string> = {
   '2/3': 'minmax(0, 2fr) minmax(0, 3fr)',
   '3/2': 'minmax(0, 3fr) minmax(0, 2fr)',
 }
-const COLLAPSE = { md: '20rem', lg: '28rem', never: '0px' } as const
 const ALIGN = { start: 'start', center: 'center', end: 'end', stretch: 'stretch' } as const
 
 function useIsCollapsed(collapse: Collapse): boolean {
-  const query = collapse === 'md' ? `(max-width: ${BREAKPOINTS.md})` : collapse === 'lg' ? `(max-width: ${BREAKPOINTS.xl})` : null
+  const query = collapse === 'md' ? `(max-width: ${BREAKPOINTS.md})` : collapse === 'lg' ? `(max-width: ${BREAKPOINTS.lg})` : null
   return useMediaQuery(query)
 }
 
@@ -114,14 +112,15 @@ function ratioToDefaultSizes(ratio: Ratio): Layout {
   return { '0': a, '1': b }
 }
 
-function SplitRoot({
-  as: Tag = 'div',
+function SplitRoot<C extends ElementType = 'div'>({
+  as,
   ratio = '1/1',
   collapse = 'md',
   gap = 'lg',
   align = 'start',
   children,
   className,
+  style: userStyle,
   resizable = false,
   orientation = 'horizontal',
   sizes,
@@ -131,7 +130,8 @@ function SplitRoot({
   handle = 'line',
   disabled = false,
   ...rest
-}: SplitProps) {
+}: SplitProps<C>) {
+  const Tag: ElementType = as ?? 'div'
   const isCollapsed = useIsCollapsed(collapse)
   const groupRef = useGroupRef()
   const lastAppliedRef = React.useRef<Layout | undefined>(undefined)
@@ -180,8 +180,13 @@ function SplitRoot({
 
   const panelIds = items.filter((i): i is { kind: 'panel'; panel: PanelConf } => i.kind === 'panel').map((i) => i.panel.id)
   const stored = readStoredLayout(storageKey)
-  const baseDefault = defaultSizes ?? ratioToDefaultSizes(ratio)
-  const resolvedDefault: Layout = sizes ? sizes : (stored && panelIds.every((id) => id in stored) ? stored : baseDefault)
+  const ratioSizes = Object.values(ratioToDefaultSizes(ratio))
+  const baseDefault = defaultSizes ?? (panelIds.length === 2
+    ? Object.fromEntries(panelIds.map((id, index) => [id, ratioSizes[index]]))
+    : Object.fromEntries(panelIds.map((id) => [id, 100 / Math.max(panelIds.length, 1)])))
+  const hasPanelDefaults = items.some((item) => item.kind === 'panel' && item.panel.props.defaultSize !== undefined)
+  const resolvedDefault: Layout | undefined = sizes ?? (stored && panelIds.every((id) => id in stored)
+    ? stored : hasPanelDefaults && !defaultSizes ? undefined : baseDefault)
 
   // controlled sizes via imperative API
   React.useEffect(() => {
@@ -193,11 +198,14 @@ function SplitRoot({
     handleApi.setLayout(sizes)
   }, [sizes, groupRef, isResizableMode, isCollapsedMode])
 
-  // Non-resizable fallback (original behavior)
+  // Static layouts use CSS viewport queries. The ratio applies whenever expanded.
   if (!isResizableMode) {
-    const columns = collapse === 'never' ? RATIO[ratio] : `repeat(auto-fit, minmax(min(${COLLAPSE[collapse]}, 100%), 1fr))`
-    const style: CSSProperties = { display: 'grid', gridTemplateColumns: columns, gap: SPACE[gap], alignItems: ALIGN[align] }
-    return <Tag data-part={rest['data-part']} style={style} className={className}>{children}</Tag>
+    const style: CSSProperties = {
+      display: 'grid', alignItems: ALIGN[align], gap: SPACE[gap],
+      '--split-template': RATIO[ratio], ...userStyle,
+    } as CSSProperties
+    return <Tag {...rest} className={cn('ui-split', className)} data-collapse={collapse}
+      data-orientation={orientation} style={style}>{children}</Tag>
   }
 
   // Collapsed responsive mode: stack vertically, no resize
@@ -207,7 +215,7 @@ function SplitRoot({
       if (isPanelElement(c)) return <div key={c.props.id ?? i} className={c.props.className}>{c.props.children}</div>
       return <div key={i}>{c as ReactNode}</div>
     })
-    return <Tag data-part={rest['data-part']} style={style} className={className}>{content}</Tag>
+    return <Tag {...rest} style={{ ...style, ...userStyle }} className={className}>{content}</Tag>
   }
 
   const handleLayoutChanged = (layout: Layout) => {
@@ -221,11 +229,11 @@ function SplitRoot({
   const gapValue = SPACE[gap]
 
   return (
-    <Tag data-part={rest['data-part']} className={className} style={{ minWidth: 0, minHeight: 0 }}>
+    <Tag {...rest} className={className} style={{ minWidth: 0, minHeight: 0, ...userStyle }}>
       <Group
         groupRef={groupRef}
         orientation={orientation}
-        defaultLayout={sizes ? sizes : resolvedDefault}
+        defaultLayout={resolvedDefault}
         onLayoutChanged={handleLayoutChanged}
         disabled={disabled}
         className={cn('min-h-0 min-w-0', orientation === 'vertical' ? 'min-h-[200px]' : 'w-full')}

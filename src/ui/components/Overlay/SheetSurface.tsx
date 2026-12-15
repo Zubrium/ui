@@ -45,7 +45,7 @@ function SheetContent({
         data-side={side}
         className={withStateClassName(
           cn(
-            'ui-overlay-surface fixed z-(--layer-modal) flex max-h-dvh flex-col gap-4 overflow-auto text-popover-foreground outline-none duration-(--duration-base) motion-safe:data-open:animate-in motion-safe:data-closed:animate-out',
+            'ui-overlay-surface fixed ui-layer-modal flex max-h-dvh flex-col gap-4 overflow-auto text-popover-foreground outline-none duration-(--duration-base) motion-safe:data-open:animate-in motion-safe:data-closed:animate-out',
             side === 'right' && 'inset-y-0 right-0 h-full w-3/4 rounded-l-2xl sm:max-w-sm data-closed:slide-out-to-right data-open:slide-in-from-right',
             side === 'left' && 'inset-y-0 left-0 h-full w-3/4 rounded-r-2xl sm:max-w-sm data-closed:slide-out-to-left data-open:slide-in-from-left',
             side === 'top' && 'inset-x-0 top-0 h-auto rounded-b-2xl data-closed:slide-out-to-top data-open:slide-in-from-top',

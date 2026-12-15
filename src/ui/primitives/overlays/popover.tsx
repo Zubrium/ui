@@ -20,7 +20,7 @@ function PopoverContent({
 }: PopoverPrimitive.Popup.Props & Pick<PopoverPrimitive.Positioner.Props, 'align' | 'sideOffset'>) {
   return (
     <PopoverPrimitive.Portal {...usePortalTheme()}>
-      <PopoverPrimitive.Positioner sideOffset={sideOffset} align={align} className="z-(--layer-popover)">
+      <PopoverPrimitive.Positioner sideOffset={sideOffset} align={align} className="ui-layer-popover">
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(

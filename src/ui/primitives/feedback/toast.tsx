@@ -4,21 +4,27 @@ import { Toast } from '@base-ui/react/toast'
 import { XIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from '../actions/button'
+import { usePortalTheme } from '@/styles/theme'
 
 function ToastProvider({ ...props }: Toast.Provider.Props) {
   return <Toast.Provider data-slot="toast-provider" {...props} />
 }
 
-function ToastViewport({ className, ...props }: Toast.Viewport.Props) {
+function ToastViewport({ className, portalContainer, ...props }: Toast.Viewport.Props & {
+  portalContainer?: Toast.Portal.Props['container']
+}) {
+  const theme = usePortalTheme()
   return (
-    <Toast.Viewport
-      data-slot="toast-viewport"
-      className={cn(
-        'fixed top-auto right-4 bottom-4 z-(--layer-toast) flex w-[calc(100%-2rem)] max-w-[360px] flex-col gap-2 outline-none',
-        className,
-      )}
-      {...props}
-    />
+    <Toast.Portal {...theme} container={portalContainer}>
+      <Toast.Viewport
+        data-slot="toast-viewport"
+        className={cn(
+          'fixed top-auto right-4 bottom-4 ui-layer-toast flex w-[calc(100%-2rem)] max-w-[360px] flex-col gap-2 outline-none',
+          className,
+        )}
+        {...props}
+      />
+    </Toast.Portal>
   )
 }
 
@@ -75,4 +81,5 @@ function ToastClose({ className, ...props }: Toast.Close.Props) {
   )
 }
 
-export { ToastProvider, ToastViewport, ToastRoot, ToastTitle, ToastDescription, ToastAction, ToastClose }
+const useToast = Toast.useToastManager
+export { ToastProvider, ToastViewport, ToastRoot, ToastTitle, ToastDescription, ToastAction, ToastClose, useToast }

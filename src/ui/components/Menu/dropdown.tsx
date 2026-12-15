@@ -26,7 +26,7 @@ function DropdownMenuContent({
 }: MenuPrimitive.Popup.Props & Pick<MenuPrimitive.Positioner.Props, 'sideOffset' | 'align'>) {
   return (
     <MenuPrimitive.Portal {...usePortalTheme()}>
-      <MenuPrimitive.Positioner sideOffset={sideOffset} align={align} className="z-(--layer-popover)">
+      <MenuPrimitive.Positioner sideOffset={sideOffset} align={align} className="ui-layer-popover">
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
