@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Page, PageIntro, Section, Stack } from '@/ui/layouts'
+import { Page, Section, Stack } from '@zubrium/ui/layouts'
+import { Heading, Text } from '@zubrium/ui/primitives'
 
 const meta = {
   title: 'Layouts/Page',
@@ -20,11 +21,11 @@ export const PageShell: Story = {
 export const Intro: Story = {
   render: () => (
     <Section paddingY="md" tone="transparent">
-      <PageIntro
-        eyebrow="Раздел"
-        title="Введение в раздел"
-        description="Короткое описание, которое задаёт контекст страницы."
-      />
+      <Stack direction="column" gap="md">
+        <Text variant="label">Раздел</Text>
+        <Heading as="h1" size="display">Введение в раздел</Heading>
+        <Text variant="lead">Короткое описание, которое задаёт контекст страницы.</Text>
+      </Stack>
     </Section>
   ),
 }

@@ -33,7 +33,7 @@ try {
       assert.equal(await page.getByTestId('stack').evaluate((el) => getComputedStyle(el).flexDirection), 'column')
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await open('narrow-intro')
-      assert.equal(await columns(page.locator('[data-part="intro-content"]')), 1)
+      assert.equal(await page.getByTestId('intro').evaluate((el) => getComputedStyle(el).flexDirection), 'column')
       await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await open('right-to-left')

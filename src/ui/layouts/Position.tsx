@@ -26,6 +26,7 @@ type PositionOptions = {
   bottom?: PositionOffset
   left?: PositionOffset
   pointerEvents?: 'auto' | 'none'
+  clip?: boolean
 } & ({ layer?: PositionLayer; localLayer?: never } | { layer?: never; localLayer: LocalLayer })
 
 export type PositionProps<C extends ElementType = 'div'> = LayoutProps<C, PositionOptions>
@@ -53,7 +54,7 @@ function offset(value: PositionOffset | undefined): string | number | undefined 
 export function Position<C extends ElementType = 'div'>({
   as, position = 'static', placement, inset, insetX = false, insetInline, insetBlock,
   insetInlineStart, insetInlineEnd, insetBlockStart, insetBlockEnd,
-  top, right, bottom, left, layer = 'base', localLayer, pointerEvents, style, ...props
+  top, right, bottom, left, layer = 'base', localLayer, pointerEvents, clip = false, style, ...props
 }: PositionProps<C>) {
   const Tag: ElementType = as ?? 'div'
   const all = offset(inset)
@@ -69,6 +70,7 @@ export function Position<C extends ElementType = 'div'>({
     zIndex: localLayer ? LOCAL_LAYERS[localLayer] :
       layer === 'base' ? 'auto' : GLOBAL_LAYERS[layer === 'overlay' ? 'modal' : layer],
     pointerEvents,
+    overflow: clip ? 'clip' : undefined,
     ...((centerInline || centerBlock) && { translate: `${centerInline ? '-50%' : '0'} ${centerBlock ? '-50%' : '0'}` }),
     top: offset(top) ?? all ?? (centerBlock ? '50%' : undefined),
     right: offset(right) ?? (insetX ? 0 : all),

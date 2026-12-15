@@ -64,11 +64,15 @@ Backdrop и содержимое диалога используют урове�
 ## Адаптивность
 
 ```tsx
-import { Grid, PageIntro, Split, Stack } from '@zubrium/ui/layouts'
+import { Grid, Split, Stack } from '@zubrium/ui/layouts'
+import { Heading, Text } from '@zubrium/ui/primitives'
 
 <Stack direction={{ base: 'column', lg: 'row' }} gap={{ base: 'sm', md: 'lg' }}>
-  <PageIntro layout="auto" eyebrow="Каталог" title="Материалы команды"
-    description="Выберите раздел." />
+  <Stack direction="column" gap="md">
+    <Text variant="label">Каталог</Text>
+    <Heading as="h1" size="display">Материалы команды</Heading>
+    <Text variant="lead">Выберите раздел.</Text>
+  </Stack>
   <Split ratio="2/1" collapse="md">
     <Grid columns={{ base: 1, sm: 2, lg: 3 }}>{/* карточки */}</Grid>
     <aside>Фильтры</aside>
@@ -91,10 +95,13 @@ Split сворачивает горизонтальную раскладку п�
 Вертикальный Split использует ratio по высоте. Для ресайза на узком экране
 ручки скрываются до раскрытия.
 
-PageIntro с `layout="auto"` переходит к вертикальной композиции при ширине
-собственного контейнера до 48rem. `vertical` и `horizontal` задают
-композицию явно. Заголовок допускает перенос длинных слов. CSS container
-queries требуют современного браузера.
+Для высоты первого экрана используйте `Section minHeight="viewport"
+headerOffset="header"`. Минимальная высота учитывает динамический viewport и
+токен шапки. Можно передать числовой отступ в пикселях. На низких экранах
+секция переходит в обычный поток.
+
+Для обрезки декора используйте `Position clip` или `Anchor clip`. Размещайте
+фокусируемые элементы вне обрезанного декоративного слоя.
 
 ## Миграция с 0.1.0
 
@@ -103,8 +110,8 @@ queries требуют современного браузера.
 углы на логические пресеты. Оберните иллюстрации в `Anchor isolate` и
 замените ручные z-index на `localLayer`. Для адаптивных колонок передайте
 объект с `base` и порогами. У Split изменена граница `lg` с 1024 на 900 px
-и статический режим теперь соблюдает ratio при раскрытии. PageIntro
-автоматически учитывает ширину вложенного контейнера.
+и статический режим теперь соблюдает ratio при раскрытии. Композицию
+вступительного блока собирайте из Stack, Heading и Text.
 
 ## Первый экран
 
@@ -163,9 +170,33 @@ Hero скрывает декоративный слой от вспомогат�
 `<Hero layout="split" ratio="copy-wide" title="Обзор" illustration={<Artwork />} />`.
 Примеры всех композиций доступны в Storybook в разделе Layouts / Hero.
 
-### PageIntro
+## Типографика
 
-`PageIntro` сохраняет прежний вид по умолчанию. Параметры `titleSize="display"`,
-`descriptionSize="compact"` и `divider={false}` включают крупный заголовок,
-компактное описание и отключают разделитель. `titleWidth` и `hyphenate`
-управляют шириной и переносами. Заголовок и описание принимают React-контент.
+```tsx
+import { Section, Stack } from '@zubrium/ui/layouts'
+import { Heading, Text, ButtonLink, Separator } from '@zubrium/ui/primitives'
+
+<Section minHeight="viewport" headerOffset="header">
+  <Stack direction="column" gap="lg">
+    <Text variant="label">Раздел</Text>
+    <Heading as="h1" size="display" wrap="balance">
+      Заголовок первой строки<br />Заголовок второй строки
+    </Heading>
+    <Text variant="lead" measure="wide">Описание страницы.</Text>
+    <Stack direction="row" gap="sm" wrap>
+      <ButtonLink render={<a href="/action" />}>Основное действие</ButtonLink>
+    </Stack>
+    <Separator />
+  </Stack>
+</Section>
+```
+
+`Heading` по умолчанию выводит h2. `as` выбирает уровень h1–h6 независимо
+от размера `sm`, `md`, `lg`, `xl` или `display`. `Text` выводит p и
+поддерживает роли `body`, `lead`, `caption`, `label`. Для строчного текста
+используйте `as="span"`. Оба компонента принимают ref и HTML-пропсы.
+
+Настройки `weight`, `leading`, `tracking`, `wrap`, `hyphenate`, `measure`
+и `color` управляют типографикой через токены. `wrap="nowrap"` допускает
+переполнение длинной строки. Для автоматических переносов включите
+`hyphenate` и задайте язык через HTML-атрибут `lang`.

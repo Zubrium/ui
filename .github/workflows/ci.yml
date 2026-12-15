@@ -50,6 +50,9 @@ jobs:
       - name: Hero browser checks
         run: npm run test:hero
 
+      - name: Typography and composition browser checks
+        run: npm run test:typography-components
+
       - name: Build package
         run: npm run build
 

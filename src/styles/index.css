@@ -8,6 +8,7 @@
 @import "./material.css";
 @import "./workspace.css";
 @import "./layouts.css";
+@import "./typography.css";
 
 /* Tailwind must see primitives in the package even when consumed from outside. */
 @source "../";

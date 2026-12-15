@@ -3,7 +3,7 @@ import { createRef } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import { Hero, PageIntro, type HeroProps } from '@/ui/layouts'
+import { Hero, type HeroProps } from '@/ui/layouts'
 
 describe('Hero', () => {
   it('exposes typed layouts and polymorphic HTML attributes', () => {
@@ -27,16 +27,13 @@ describe('Hero', () => {
     expect(hero.querySelector('.ui-hero-art')).toHaveAttribute('inert')
     expect(screen.getByRole('navigation', { name: 'Разделы' })).toContainElement(screen.getByRole('link', { name: 'Далее' }))
     expect(hero).toHaveAttribute('data-layout', 'background')
-    expect(hero.style.getPropertyValue('--hero-header-offset')).toBe('72px')
+    expect(hero.style.getPropertyValue('--viewport-header-offset')).toBe('72px')
   })
 
-  it('keeps optional slots absent and preserves PageIntro defaults', () => {
-    const { container } = render(<><Hero title="Заголовок" /><PageIntro title="Раздел" description="Описание" /></>)
+  it('keeps optional slots absent', () => {
+    const { container } = render(<Hero title="Заголовок" />)
     expect(container.querySelector('.ui-hero-art')).toBeNull()
     expect(screen.queryByRole('navigation')).toBeNull()
-    const intro = screen.getByRole('heading', { name: 'Раздел' }).closest('.ui-page-intro')
-    expect(intro).toHaveAttribute('data-divider', 'true')
-    expect(intro).toHaveAttribute('data-title-size', 'default')
   })
 
   it('hydrates without changing the responsive markup', async () => {

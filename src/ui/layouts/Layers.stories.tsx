@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { Anchor, Grid, PageIntro, Position, Split, Stack } from '@zubrium/ui/layouts'
+import { Anchor, Grid, Position, Split, Stack } from '@zubrium/ui/layouts'
 import {
-  Button, Popover, PopoverTrigger, PopoverContent, ToastProvider, ToastViewport,
+  Button, Heading, Text, Popover, PopoverTrigger, PopoverContent, ToastProvider, ToastViewport,
   ToastRoot, ToastTitle, ToastDescription, ToastClose, useToast,
 } from '@zubrium/ui/primitives'
 import { Overlay } from '@zubrium/ui/components/overlay'
@@ -47,7 +47,11 @@ export const Overlays: Story = {
 
 export const ResponsivePage: Story = {
   render: () => <Stack direction="column" gap="xl">
-    <PageIntro eyebrow="Каталог" title="Международная образовательная платформа" description="Материалы и события для команд." data-testid="intro" />
+    <Stack direction="column" gap="md" data-testid="intro">
+      <Text variant="label">Каталог</Text>
+      <Heading as="h1" size="display">Международная образовательная платформа</Heading>
+      <Text variant="lead">Материалы и события для команд.</Text>
+    </Stack>
     <Split ratio="2/1" collapse="md" gap="lg" data-testid="split">
       <Grid columns={{ base: 1, sm: 2, lg: 3 }} gap="md" data-testid="grid">
         {['Материалы', 'События', 'Команды'].map((name) => <Anchor key={name} isolate
@@ -64,7 +68,11 @@ export const ResponsivePage: Story = {
 
 export const NarrowIntro: Story = {
   render: () => <Anchor style={{ width: 'min(100%, 22rem)' }}>
-    <PageIntro eyebrow="Каталог" title="Международноеобразование" description="Материалы команды." data-testid="intro" />
+    <Stack direction="column" gap="md" data-testid="intro">
+      <Text variant="label">Каталог</Text>
+      <Heading as="h1" size="display">Международноеобразование</Heading>
+      <Text>Материалы команды.</Text>
+    </Stack>
   </Anchor>,
 }
 

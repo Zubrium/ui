@@ -1,0 +1,7 @@
+import type { ComponentPropsWithRef, ElementType } from 'react'
+
+type DataAttributes = { [key: `data-${string}`]: string | number | boolean | undefined }
+
+/** React 19 passes refs through to the selected element. */
+export type PolymorphicProps<C extends ElementType, Own> = Own & { as?: C } &
+  Omit<ComponentPropsWithRef<C>, keyof Own | 'as'> & DataAttributes

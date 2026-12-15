@@ -47,6 +47,11 @@ Storybook 10 требует Node 22+. Для GitHub Pages используетс
 
 ## Типографика
 
+Для композиции используйте `Heading` и `Text` из `@zubrium/ui/primitives`.
+Уровень заголовка задаётся через `as`, визуальный размер — через `size`.
+Примеры сочетания с раскладками приведены в [документации](docs/layouts.md).
+
+
 Интерфейс использует Onest Variable, код и сочетания клавиш — JetBrains Mono Variable.
 Обе гарнитуры поставляются локально с кириллицей и латиницей. Geist доступен
 для сравнения только в Storybook. Шрифты распространяются по SIL OFL 1.1.
@@ -234,4 +239,4 @@ STORY_FILTER=navpanel npm run test:browser -- --full --reference
 
 ## Раскладки и слои
 
-[API, примеры и миграция с 0.1.0](docs/layouts.md).
+[API и примеры раскладок](docs/layouts.md) · [Миграция на 0.4](docs/migration-0.4.md) · [Changelog](CHANGELOG.md).

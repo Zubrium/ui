@@ -1,8 +1,9 @@
-import type { CSSProperties, ElementType, ReactNode } from 'react'
+import type { ElementType, ReactNode } from 'react'
 import { Anchor, type AnchorProps } from './Anchor'
-import { PageIntro } from './PageIntro'
+import { Heading, Text } from '@/ui/primitives/typography/Typography'
 import { Position } from './Position'
 import type { LayoutProps } from './polymorphic'
+import { viewportOffsetStyle, type ViewportOffset } from './viewport'
 
 export type HeroLayout = 'split' | 'background'
 export type HeroBreakpoint = 'sm' | 'md' | 'lg'
@@ -26,7 +27,7 @@ type HeroOptions = {
   mobileOrder?: HeroMobileOrder
   illustrationSize?: 'sm' | 'md' | 'lg' | 'full'
   height?: 'content' | 'viewport'
-  headerOffset?: 'none' | 'header' | number
+  headerOffset?: ViewportOffset
   overlay?: HeroOverlay
   titleWidth?: 'normal' | 'wide' | 'none'
   hyphenate?: boolean
@@ -42,9 +43,6 @@ export function Hero<C extends ElementType = 'section'>({
   height = 'content', headerOffset = 'none', overlay = 'soft', titleWidth = 'wide',
   hyphenate = false, className, style, ...props
 }: HeroProps<C>) {
-  const offsetStyle = typeof headerOffset === 'number'
-    ? { '--hero-header-offset': `${Math.max(0, headerOffset)}px` } as CSSProperties
-    : undefined
 
   return <Anchor<ElementType> as={as ?? 'section'} isolate {...props as AnchorProps<ElementType>}
     className={['ui-hero', className].filter(Boolean).join(' ')}
@@ -52,15 +50,19 @@ export function Hero<C extends ElementType = 'section'>({
     data-align={align} data-collapse={collapseAt} data-order={mobileOrder}
     data-art-size={illustrationSize} data-height={height} data-offset={typeof headerOffset === 'number' ? 'custom' : headerOffset}
     data-overlay={overlay} data-has-art={illustration != null ? 'true' : 'false'}
-    style={{ ...offsetStyle, ...style }}>
+    style={{ ...viewportOffsetStyle(headerOffset), ...style }}>
     <div className="ui-hero-stage">
       {illustration != null && <Position position="relative" localLayer="background"
         className="ui-hero-art" pointerEvents="none" aria-hidden="true" inert>
         <div className="ui-hero-art-content">{illustration}</div>
       </Position>}
       <Position position="relative" localLayer="content" className="ui-hero-copy">
-        <PageIntro as="div" layout="vertical" divider={false} titleSize="display" descriptionSize="compact"
-          titleWidth={titleWidth} hyphenate={hyphenate} eyebrow={eyebrow} title={title} description={description} />
+        <div className="ui-hero-intro">
+          {eyebrow != null && <Text as="div" variant="label">{eyebrow}</Text>}
+          <Heading as="h1" size="display" weight="bold" leading="tight" measure={titleWidth === 'normal' ? 'narrow' : titleWidth}
+            hyphenate={hyphenate}>{title}</Heading>
+          {description != null && <Text as="div" variant="body" color="muted" measure="wide">{description}</Text>}
+        </div>
         {actions != null && <div className="ui-hero-actions">{actions}</div>}
       </Position>
     </div>

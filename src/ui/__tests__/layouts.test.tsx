@@ -5,7 +5,8 @@ import { renderToString } from 'react-dom/server'
 import { hydrateRoot } from 'react-dom/client'
 import { readFileSync } from 'node:fs'
 import { BREAKPOINTS } from '@/styles/breakpoints'
-import { Anchor, Container, Grid, Page, PageIntro, Position, Section, Split, Stack } from '@/ui/layouts'
+import { Anchor, Container, Grid, Page, Position, Section, Split, Stack } from '@/ui/layouts'
+import { Heading, Text } from '@/ui/primitives'
 
 describe('layouts', () => {
   it('renders Section with standardized tone and padding', () => {
@@ -75,7 +76,7 @@ describe('positioning and responsive layouts', () => {
       <Grid columns={{ base: 1, sm: 2, lg: 3 }} data-testid="grid" />
       <Split ratio="3/2" collapse="lg" data-testid="split" />
       <Container as="article" title="Контейнер" />
-      <Page id="custom-page" aria-label="Страница"><PageIntro title="Длинноеназвание" description="Описание" layout="vertical" /></Page>
+      <Page id="custom-page" aria-label="Страница"><Stack direction="column"><Heading as="h1">Длинноеназвание</Heading><Text>Описание</Text></Stack></Page>
       <Section as="aside" aria-label="Раздел" />
     </>)
     expect(screen.getByTestId('overlay').style.zIndex).toBe(screen.getByTestId('modal').style.zIndex)

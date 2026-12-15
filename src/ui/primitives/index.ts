@@ -26,3 +26,6 @@ export { Badge, badgeVariants } from './display/badge'
 export { Card, CardHeader, CardFooter, CardTitle, CardAction, CardDescription, CardContent } from './display/card'
 export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './display/collapsible'
 export { Separator } from './display/separator'
+export { Heading, Text, type HeadingProps, type TextProps, type HeadingLevel, type HeadingSize,
+  type TextVariant, type TypographyWeight, type TypographyLeading, type TypographyTracking,
+  type TypographyWrap, type TypographyMeasure } from './typography/Typography'
