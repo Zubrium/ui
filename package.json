@@ -1,6 +1,6 @@
 {
   "name": "@zubrium/ui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "ONIX design tokens, shadcn-based UI primitives and Storybook",
   "repository": {
     "type": "git",
@@ -137,6 +137,7 @@
     "test:release": "node --test test/release.test.mjs",
     "test:package": "node test/package.mjs",
     "test:layouts": "node test/layout-layers.mjs",
+    "test:hero": "node test/hero.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:browser": "node test/browser.mjs",
@@ -147,7 +148,7 @@
     "test:storybook": "vitest run --project=storybook --maxWorkers=2",
     "test:storybook:watch": "vitest --project=storybook",
     "test:visual": "node test/browser.mjs --full",
-    "test:all": "npm run lint && npm run typecheck && npm test && npm run test:storybook && npm run build && npm run build-storybook && npm run test:typography && npm run test:photo && npm run test:gallery && npm run test:workflows && npm run test:browser -- --full"
+    "test:all": "npm run lint && npm run typecheck && npm test && npm run test:storybook && npm run build && npm run build-storybook && npm run test:hero && npm run test:typography && npm run test:photo && npm run test:gallery && npm run test:workflows && npm run test:browser -- --full"
   },
   "peerDependencies": {
     "@fullcalendar/core": "^6.1.22",

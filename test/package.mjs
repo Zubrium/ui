@@ -19,8 +19,10 @@ try {
     join(directory, packed.filename), 'react@19', 'react-dom@19',
   ], { cwd: directory, stdio: 'inherit' })
   execFileSync(process.execPath, ['--input-type=module', '--eval', `
+    import { Hero } from '@zubrium/ui/layouts'
     import { Button } from '@zubrium/ui/primitives'
     import { access } from 'node:fs/promises'
+    if (!Hero) throw new Error('Missing Hero export')
     if (!Button) throw new Error('Missing Button export')
     await access(new URL(import.meta.resolve('@zubrium/ui/styles.css')))
   `], { cwd: directory, stdio: 'inherit' })

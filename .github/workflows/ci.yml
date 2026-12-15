@@ -47,6 +47,9 @@ jobs:
       - name: Layout and layer browser checks
         run: npm run test:layouts
 
+      - name: Hero browser checks
+        run: npm run test:hero
+
       - name: Build package
         run: npm run build
 
