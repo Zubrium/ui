@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from '@/ui/icons'
 import { useRef, useState, useEffect, useLayoutEffect, useCallback, type ReactNode } from 'react'
 import { Button } from '../../primitives/actions/button'
 import type { LoadPage } from '../../components/shared/contracts'

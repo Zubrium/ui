@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { LoaderCircleIcon } from 'lucide-react'
+import { LoaderCircleIcon } from '@/ui/icons'
 import { cn } from '@/lib/utils'
 
 function Spinner({ className, label, ...props }: Omit<ComponentProps<'span'>, 'children'> & { label?: string }) {

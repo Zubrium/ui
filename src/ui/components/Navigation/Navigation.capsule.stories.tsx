@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { useState } from "react";
 import type { ComponentType } from "react";
-import { Home, Layers3, ShoppingBag, Wrench } from "lucide-react";
+import { Home, Layers3, ShoppingBag, Wrench } from "@/ui/icons";
 import { Navigation, type NavigationItem as Item } from "./index";
 import type { Props as CapsuleProps } from "./Capsule";
 
@@ -136,6 +136,13 @@ export const MobileStackedClosed: Story = {
     <div style={{ padding: 24, minHeight: 160 }}>
       <Navigation {...args} />
     </div>
+  ),
+};
+
+export const MobileStackedLastSelected: Story = {
+  args: { preset: "mobile", collapsed: true, open: true, stacked: true, activeId: "digital" },
+  render: (args) => (
+    <div style={{ padding: 24, minHeight: 360 }}><Navigation {...args} /></div>
   ),
 };
 

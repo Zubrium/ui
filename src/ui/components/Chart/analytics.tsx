@@ -1,5 +1,5 @@
 import { Range } from '../shared/range'
-import { ChartNoAxesCombined } from 'lucide-react'
+import { ChartNoAxesCombined } from '@/ui/icons'
 import { useEffect, useRef, useState } from 'react'
 import * as R from 'recharts'
 import { ChartContainer, ChartTooltipContent, type ChartConfig } from './Chart'

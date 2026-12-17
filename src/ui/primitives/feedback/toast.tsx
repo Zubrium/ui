@@ -1,7 +1,7 @@
 'use client'
 
 import { Toast } from '@base-ui/react/toast'
-import { XIcon } from 'lucide-react'
+import { XIcon } from '@/ui/icons'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from '../actions/button'
 import { usePortalTheme } from '@/styles/theme'

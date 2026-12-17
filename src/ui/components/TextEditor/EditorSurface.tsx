@@ -1,4 +1,4 @@
-import { Bold, Italic, Link2, Undo2, Redo2, Paperclip } from 'lucide-react'
+import { Bold, Italic, Link2, Undo2, Redo2, Paperclip } from '@/ui/icons'
 import { useEffect, useState } from 'react'
 import { EditorContent, useEditor, type JSONContent, type Editor as Engine } from '@tiptap/react'
 import { BubbleMenu, FloatingMenu } from '@tiptap/react/menus'

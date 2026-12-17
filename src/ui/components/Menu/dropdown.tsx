@@ -3,7 +3,7 @@
 import { usePortalTheme } from '@/styles/theme'
 import * as React from 'react'
 import { Menu as MenuPrimitive } from '@base-ui/react/menu'
-import { CheckIcon, CircleIcon } from 'lucide-react'
+import { CheckIcon, CircleIcon } from '@/ui/icons'
 import { cn } from '@/lib/utils'
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {

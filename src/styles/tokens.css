@@ -91,7 +91,7 @@
 
   /* ---- Header ---- */
   --header-panel-blur: 24px;
-  --header-panel-stacked-radius: 28px;
+  --header-panel-stacked-radius: 32px;
   --header-fixed-top: 24px;
   --header-spacer-height: 87px;
   --header-controls-slot-size: 48px;
@@ -193,10 +193,14 @@
   --border-width: 1px;
 
   /* ---- Radii ---- */
+  --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
   --radius-pill: 9999px;
+  --ui-corner-shape: superellipse(1.5);
 
   /* ---- Motion ---- */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

@@ -11,7 +11,7 @@
   --press-depth: 1px;
   --motion-rate: 1;
   --field-radius: 16px;
-  --panel-radius: 28px;
+  --panel-radius: 32px;
   --tint-strength: 14%;
 }
 :root { --density-step: 0rem; }
@@ -49,13 +49,19 @@
   --rim: inset calc(var(--dx) * .95px) calc(var(--dy) * .95px) var(--glint-width) light-dark(var(--moving-light), color-mix(in srgb, var(--moving-light) 48%, transparent)),
     inset calc(var(--dx) * -.85px) calc(var(--dy) * -.85px) var(--glint-width)
     color-mix(in srgb, var(--depth-ink) calc(100% * var(--edge-weight) * clamp(0, var(--shade-strength), 1)), transparent);
+  /* Soft directional shading follows the surface's corner shape. */
+  --shadow-relief: var(--rim),
+    inset calc(var(--dx) * var(--shade-offset)) calc(var(--dy) * var(--shade-offset))
+      calc(var(--shade-blur) * 1.5) calc(var(--shade-blur) * -.75) light-dark(var(--moving-light), color-mix(in srgb, var(--moving-light) 48%, transparent)),
+    inset calc(var(--dx) * var(--shade-offset) * -1) calc(var(--dy) * var(--shade-offset) * -1)
+      calc(var(--shade-blur) * 1.5) calc(var(--shade-blur) * -.75) var(--material-depth);
   --shadow-bead: var(--rim), var(--shadow-contact);
-  --shadow-capsule: var(--rim), 0 var(--shade-offset) calc(var(--shade-blur) * 2.5) -2px var(--material-depth);
+  --shadow-capsule: var(--shadow-relief), 0 var(--shade-offset) calc(var(--shade-blur) * 2.5) -2px var(--material-depth);
   --shadow-moving: var(--rim), calc(var(--sx) * .7) var(--sy) calc(var(--shade-blur) * 1.45) -1px var(--moving-depth);
   --shadow-pressed: var(--rim);
-  --shadow-card: var(--rim);
+  --shadow-card: var(--shadow-relief);
   --shadow-soft-touch: var(--shadow-bead);
-  --shadow-popout: var(--rim), 0 calc(var(--shade-offset) * 1.6) calc(var(--shade-blur) * 4) -3px
+  --shadow-popout: var(--shadow-relief), 0 calc(var(--shade-offset) * 1.6) calc(var(--shade-blur) * 4) -3px
     color-mix(in srgb, var(--depth-ink) calc(var(--shadow-overlay-opacity) * var(--shade-strength)), transparent);
   --shadow-overlay: var(--shadow-popout);
 }

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect, useState } from 'react'
-import { Calculator, Calendar, CreditCard, Settings, Smile, User } from 'lucide-react'
+import { Calculator, Calendar, CreditCard, Settings, Smile, User } from '@/ui/icons'
 import { Command } from './index'
 import { Button } from '@/ui/primitives/actions/button'
 
@@ -67,5 +67,22 @@ export const CommandPaletteDialog: Story = {
         </CommandDialog>
       </div>
     )
+  },
+}
+
+export const UngroupedDialog: Story = {
+  render: function UngroupedDemo() {
+    const [open, setOpen] = useState(false)
+    return <>
+      <Button variant="outline" onClick={() => setOpen(true)}>Открыть список</Button>
+      <CommandDialog open={open} onOpenChange={setOpen}>
+        <CommandInput aria-label="Поиск действий" placeholder="Поиск действий..." />
+        <CommandList>
+          <CommandEmpty>Ничего не найдено.</CommandEmpty>
+          {Array.from({ length: 12 }, (_, index) =>
+            <CommandItem key={index} value={`Действие ${index + 1}`}>Действие {index + 1}</CommandItem>)}
+        </CommandList>
+      </CommandDialog>
+    </>
   },
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { GripVertical } from '@/ui/icons'
 import { Group, Panel, Separator, useGroupRef, type Layout, type GroupImperativeHandle } from 'react-resizable-panels'
 import type { CSSProperties, ElementType, ReactNode } from 'react'
 import type { Space } from './Stack'
@@ -97,9 +98,7 @@ function SplitHandleView({ variant = 'line', disabled, className }: SplitHandleP
     >
       {variant === 'grip' ? (
         <div className="z-10 flex h-4 w-3 items-center justify-center rounded-full border bg-card group-data-[orientation=horizontal]:rotate-90">
-          <svg width="8" height="10" viewBox="0 0 8 10" fill="currentColor" className="text-muted-foreground" aria-hidden="true">
-            <circle cx="2" cy="2" r="1" /><circle cx="6" cy="2" r="1" /><circle cx="2" cy="5" r="1" /><circle cx="6" cy="5" r="1" /><circle cx="2" cy="8" r="1" /><circle cx="6" cy="8" r="1" />
-          </svg>
+          <GripVertical className="size-3 text-muted-foreground" aria-hidden="true" />
         </div>
       ) : null}
     </Separator>

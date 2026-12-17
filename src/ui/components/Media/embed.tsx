@@ -1,4 +1,4 @@
-import { SquareArrowOutUpRight } from 'lucide-react'
+import { SquareArrowOutUpRight } from '@/ui/icons'
 import { useEffect, useRef, useState } from 'react'
 export type EmbedAdapter = {
   kind?: 'page' | 'youtube' | 'vimeo' | 'document' | 'map' | 'app'

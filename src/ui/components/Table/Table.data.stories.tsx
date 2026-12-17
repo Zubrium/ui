@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ArrowUpDown, MoreHorizontal } from "lucide-react";
+import { ArrowUpDown, MoreHorizontal } from "@/ui/icons";
 import { Button } from "@/ui/primitives/actions/button";
 import { Checkbox } from "@/ui/primitives/forms/checkbox";
 import { Table } from "./index";

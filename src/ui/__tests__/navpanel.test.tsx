@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
-import { Home, Layers3 } from 'lucide-react'
+import { Home, Layers3 } from '@/ui/icons'
 import { Navigation, type NavigationItem as Item } from '@/ui/components/Navigation'
 
 const items: Item[] = [

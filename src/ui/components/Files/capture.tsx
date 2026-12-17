@@ -1,5 +1,5 @@
 import { AudioWaveform } from '../AudioWaveform'
-import { Camera, Mic, Monitor, Video, Pause, Play, Square, X, Circle } from 'lucide-react'
+import { Camera, Mic, Monitor, Video, Pause, Play, Square, X, Circle } from '@/ui/icons'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../primitives/actions/button'
 

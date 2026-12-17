@@ -1,4 +1,4 @@
-import { Grid2x2, RotateCcw, Volume2, Search } from 'lucide-react'
+import { Grid2x2, RotateCcw, Volume2, Search } from '@/ui/icons'
 import { useState } from 'react'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { Command, CommandsProvider, useCommand } from './index'

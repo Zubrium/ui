@@ -28,7 +28,8 @@
     "eslint.config.js",
     "components.json",
     "CHANGELOG.md",
-    "skills"
+    "skills",
+    "licenses/material-symbols"
   ],
   "exports": {
     ".": {
@@ -123,6 +124,11 @@
       "types": "./dist/ui/layouts/Collection/index.d.ts",
       "import": "./dist/layouts/collection.js",
       "default": "./dist/layouts/collection.js"
+    },
+    "./icons": {
+      "types": "./dist/ui/icons/index.d.ts",
+      "import": "./dist/icons.js",
+      "default": "./dist/icons.js"
     }
   },
   "main": "./dist/index.js",
@@ -150,9 +156,13 @@
     "test:storybook": "vitest run --project=storybook --maxWorkers=2",
     "test:storybook:watch": "vitest --project=storybook",
     "test:visual": "node test/browser.mjs --full",
-    "test:all": "npm run lint && npm run typecheck && npm test && npm run test:storybook && npm run build && npm run build-storybook && npm run test:hero && npm run test:typography-components && npm run test:typography && npm run test:photo && npm run test:gallery && npm run test:workflows && npm run test:browser -- --full",
+    "test:all": "npm run lint && npm run typecheck && npm test && npm run test:storybook && npm run build && npm run build-storybook && npm run test:corners && npm run test:navigation && npm run test:command && npm run test:menu && npm run test:hero && npm run test:typography-components && npm run test:typography && npm run test:photo && npm run test:gallery && npm run test:workflows && npm run test:browser -- --full",
     "test:typography-components": "node test/typography-components.mjs",
-    "build:ai": "node scripts/build-ai.mjs"
+    "test:corners": "node test/corners.mjs",
+    "build:ai": "node scripts/build-ai.mjs",
+    "test:navigation": "node test/navigation.mjs",
+    "test:command": "node test/command.mjs",
+    "test:menu": "node test/menu.mjs"
   },
   "peerDependencies": {
     "@fullcalendar/core": "^6.1.22",
@@ -194,7 +204,6 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
-    "lucide-react": "1.59.0",
     "react-colorful": "^5.9.0",
     "react-day-picker": "^10.0.2",
     "react-resizable-panels": "^4.27.2",

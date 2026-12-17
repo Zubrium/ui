@@ -6,7 +6,7 @@ import {
   Inbox,
   Search,
   Settings,
-} from "lucide-react";
+} from "@/ui/icons";
 import { Navigation } from "./index";
 import {
   Collapsible,
@@ -51,6 +51,32 @@ const items = [
   { title: "Поиск", icon: Search, url: "#" },
   { title: "Настройки", icon: Settings, url: "#" },
 ];
+
+export const Floating: Story = {
+  render: () => (
+    <SidebarProvider>
+      <Sidebar variant="floating" collapsible="icon">
+        <SidebarHeader><SidebarGroupLabel>Рабочее пространство</SidebarGroupLabel></SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {items.map(({ title, icon: Icon, ...item }) => (
+                  <SidebarMenuItem key={title}>
+                    <SidebarMenuButton isActive={'isActive' in item && item.isActive === true}>
+                      <Icon /><span>{title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset className="p-4"><SidebarTrigger /></SidebarInset>
+    </SidebarProvider>
+  ),
+};
 
 export const Default: Story = {
   render: () => (

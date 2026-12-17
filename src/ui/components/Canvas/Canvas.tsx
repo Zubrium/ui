@@ -14,7 +14,7 @@ import {
   Trash2,
   Scan,
   Download,
-} from 'lucide-react'
+} from '@/ui/icons'
 import { createElement, useId, useRef, useState, type PointerEvent } from 'react'
 import { Button } from '../../primitives/actions/button'
 import { Input } from '../../primitives/forms/input'

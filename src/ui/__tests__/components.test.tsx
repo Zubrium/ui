@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { ColorSwatchList, Navigation, ThemeToggle, getNavPanelPresetSizes } from '@/index'
-import { Home, Layers3 } from 'lucide-react'
+import { Home, Layers3 } from '@/ui/icons'
 const SidebarMenuSkeleton = Navigation.MenuSkeleton
 
 const items = [

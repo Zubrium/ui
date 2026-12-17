@@ -1,4 +1,4 @@
-import { Moon, Sun } from 'lucide-react'
+import { Moon, Sun } from '@/ui/icons'
 import { useColorTheme } from '@/hooks/useColorTheme'
 import { cn } from '@/lib/utils'
 import { Button } from '@/ui/primitives/actions/button'
@@ -36,7 +36,7 @@ export function ThemeToggle({
         tabIndex={visible ? 0 : -1}
         onClick={toggleTheme}
       >
-        <Icon aria-hidden="true" className="size-(--header-theme-icon-size)" strokeWidth={1.8} />
+        <Icon aria-hidden="true" className="size-(--header-theme-icon-size)" />
       </Button>
     </div>
   )

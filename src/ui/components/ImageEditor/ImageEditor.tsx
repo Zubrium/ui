@@ -1,6 +1,6 @@
 import { Range } from '../shared/range'
 import { Checkbox } from '../../primitives/forms/checkbox'
-import { Undo2, Redo2, FlipHorizontal2, FlipVertical2, RotateCw, Crop, ImageIcon, Images } from 'lucide-react'
+import { Undo2, Redo2, FlipHorizontal2, FlipVertical2, RotateCw, Crop, ImageIcon, Images } from '@/ui/icons'
 import { useEffect, useState, useRef } from 'react'
 import Cropper, { type Area } from 'react-easy-crop'
 import { Button } from '../../primitives/actions/button'

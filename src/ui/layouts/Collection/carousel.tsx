@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from '@/ui/icons'
 import { useEffect, useState, useRef, type ReactNode } from 'react'
 import useEmbla from 'embla-carousel-react'
 import { Button } from '../../primitives/actions/button'

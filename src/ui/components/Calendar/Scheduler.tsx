@@ -1,5 +1,5 @@
 import { Checkbox } from "../../primitives/forms/checkbox";
-import { Plus } from "lucide-react";
+import { Plus } from "@/ui/icons";
 import { useEffect, useRef, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
 import day from "@fullcalendar/daygrid";

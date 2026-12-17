@@ -1,6 +1,6 @@
 import { AudioWaveform } from '../AudioWaveform'
 import { Range } from '../shared/range'
-import { Music2, Play, Pause, SkipBack, SkipForward, PictureInPicture2, Volume2, VolumeX } from 'lucide-react'
+import { Music2, Play, Pause, SkipBack, SkipForward, PictureInPicture2, Volume2, VolumeX } from '@/ui/icons'
 import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { Button } from '../../primitives/actions/button'
 import { Photo } from './photo'

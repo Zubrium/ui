@@ -6,6 +6,7 @@ const { Trigger: DropdownMenuTrigger, Content: DropdownMenuContent, Group: Dropd
 
 function DropdownDemo() {
   const [showStatus, setShowStatus] = useState(true)
+  const [showDetails, setShowDetails] = useState(true)
   const [theme, setTheme] = useState('light')
   return (
     <Menu>
@@ -15,6 +16,9 @@ function DropdownDemo() {
           <DropdownMenuLabel>Вид</DropdownMenuLabel>
           <DropdownMenuCheckboxItem checked={showStatus} onCheckedChange={setShowStatus}>
             Показывать статус
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem checked={showDetails} onCheckedChange={setShowDetails}>
+            Показывать детали
           </DropdownMenuCheckboxItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

@@ -15,7 +15,7 @@ import {
   type RowSelectionState,
   type OnChangeFn,
 } from '@tanstack/react-table'
-import { ChevronDownIcon } from 'lucide-react'
+import { ChevronDownIcon } from '@/ui/icons'
 import { Button } from '@/ui/primitives/actions/button'
 import { Input } from '@/ui/primitives/forms/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './semantic'

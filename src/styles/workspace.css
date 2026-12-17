@@ -1,3 +1,18 @@
+/* Floating sidebars keep the selected row clear of the panel edge. */
+[data-variant="floating"] [data-slot="sidebar-inner"] { overflow: clip; }
+[data-variant="floating"] [data-slot="sidebar-menu-button"] {
+  --corner-outer: var(--radius-xl);
+  --corner-inset: var(--space-sm);
+  --choice-shadow: var(--shadow-soft-touch);
+  @apply ui-inset-corners;
+}
+[data-variant="floating"][data-state="expanded"] :is([data-slot="sidebar-header"], [data-slot="sidebar-footer"], [data-slot="sidebar-group"]) {
+  padding: calc(var(--space-sm) + var(--space-xs));
+}
+[data-variant="floating"][data-state="expanded"] [data-slot="sidebar-menu-button"] {
+  --corner-inset: calc(var(--space-sm) + var(--space-xs));
+}
+
 .ui-scheduler .fc {
   --fc-border-color: var(--color-border);
   --fc-page-bg-color: var(--surface-raised);
@@ -20,7 +35,7 @@
   gap: var(--space-sm);
 }
 .ui-scheduler .fc .fc-button {
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-pill); corner-shape: round;
   font-size: var(--type-small);
   box-shadow: var(--rim);
 }
@@ -109,6 +124,7 @@
   padding: var(--work-gap);
   background: var(--surface-raised);
   border-radius: calc(var(--work-radius) + var(--work-gap));
+  box-shadow: var(--shadow-relief);
 }
 .ui-tools {
   display: flex;
@@ -149,7 +165,7 @@
   padding-inline: var(--space-md) var(--space-sm);
   border-inline-end: var(--space-sm) solid transparent;
   background: var(--surface-control);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-pill); corner-shape: round;
   box-shadow: none;
 }
 .ui-module :where(select, summary):hover:not(:disabled) {
@@ -181,19 +197,19 @@
 .ui-module input[type="range"]::-webkit-slider-runnable-track {
   background: var(--range-track);
   height: var(--range-height);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-pill); corner-shape: round;
 }
 .ui-module input[type="range"]::-moz-range-track {
   background: var(--range-track);
   height: var(--range-height);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-pill); corner-shape: round;
 }
 .ui-module input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   background: var(--color-accent);
   width: var(--range-knob);
   height: var(--range-knob);
-  border-radius: 50%;
+  border-radius: 50%; corner-shape: round;
   box-shadow: var(--shadow-moving);
   margin-top: calc((var(--range-height) - var(--range-knob)) * 0.5);
 }
@@ -202,14 +218,14 @@
   width: var(--range-knob);
   height: var(--range-knob);
   border: none;
-  border-radius: 50%;
+  border-radius: 50%; corner-shape: round;
   box-shadow: var(--shadow-moving);
 }
 .ui-module input[type="color"] {
   height: var(--control-sm);
   width: var(--control-sm);
   cursor: pointer;
-  border-radius: 50%;
+  border-radius: 50%; corner-shape: round;
   overflow: hidden;
   padding: 4px;
   background: var(--surface-control);
@@ -219,7 +235,7 @@
 }
 .ui-module input[type="color"]::-webkit-color-swatch {
   border: 0;
-  border-radius: 50%;
+  border-radius: 50%; corner-shape: round;
 }
 .ui-module :where(details) {
   min-width: 0;
@@ -368,7 +384,7 @@
   display: inline-block;
   width: 0.55em;
   height: 0.55em;
-  border-radius: 50%;
+  border-radius: 50%; corner-shape: round;
   background: currentColor;
   margin-inline-end: 0.5em;
 }
@@ -389,7 +405,7 @@
 .ui-key {
   width: 0.68rem;
   height: 0.68rem;
-  border-radius: 50%;
+  border-radius: 50%; corner-shape: round;
 }
 .ui-report table {
   width: 100%;
@@ -427,7 +443,7 @@
 .ui-scheduler .fc .fc-button {
   margin: 0;
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-pill); corner-shape: round;
   background: transparent;
   box-shadow: none;
   height: var(--control-sm);
@@ -525,7 +541,7 @@
   display: block;
   width: 7px;
   height: 7px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-pill); corner-shape: round;
   background: var(--color-text-muted);
 }
 .ui-dot[aria-pressed="true"] i {
@@ -668,7 +684,7 @@
   background: transparent;
 }
 .ui-scheduler .fc .fc-day-today .fc-daygrid-day-number {
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-pill); corner-shape: round;
   background: var(--color-accent);
   color: var(--color-on-accent);
   min-width: var(--control-xs);
@@ -713,16 +729,18 @@
   gap: var(--space-sm);
   border-radius: calc(var(--radius-lg) + var(--space-sm));
   background: var(--surface-control);
-  box-shadow: var(--rim);
+  box-shadow: var(--shadow-relief);
 }
 .ui-attachment-browse {
+  --corner-outer: var(--radius-xl);
+  --corner-inset: var(--space-sm);
   display: grid;
   place-content: center;
   gap: var(--space-xs);
   padding: var(--space-md);
   min-height: 6rem;
   border: 1px dashed var(--color-text-muted);
-  border-radius: var(--radius-lg);
+  @apply ui-inset-corners;
   background: var(--surface-raised);
   cursor: pointer;
 }
@@ -845,7 +863,7 @@
   top: -3px;
   right: -3px;
   padding: 2px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-pill); corner-shape: round;
   background: var(--surface-solid);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -981,7 +999,7 @@
 .ui-attachment-image > small {
   font-size: .6875rem;
   padding: 2px 6px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-pill); corner-shape: round;
   background: color-mix(in srgb, var(--surface-solid) 88%, transparent);
 }
 .ui-attachments .ui-attachment-actions button {
@@ -1097,7 +1115,7 @@
   justify-self: center;
   background: var(--surface-solid);
 }
-.ui-capture-camera.ui-capture-video { border-radius: 50%; }
+.ui-capture-camera.ui-capture-video { border-radius: 50%; corner-shape: round; }
 .ui-capture-wave {
   height: 3rem;
   display: flex;
@@ -1109,7 +1127,7 @@
 .ui-capture-wave i {
   flex: 1;
   max-width: 4px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-pill); corner-shape: round;
   background: var(--color-accent);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1125,7 +1143,7 @@
 }
 .ui-capture-frame.ui-capture-round {
   padding: 3px;
-  border-radius: 50%;
+  border-radius: 50%; corner-shape: round;
   background: conic-gradient(var(--color-accent) var(--capture-progress, 0%), var(--surface-solid) 0);
 }
 .ui-capture-frame .ui-capture-camera:not([hidden]) {
@@ -1214,10 +1232,10 @@
   background: var(--surface-toggle);
   cursor: inherit;
 }
-.ui-choice-card input[type="radio"] { border-radius: 50%; }
+.ui-choice-card input[type="radio"] { border-radius: 50%; corner-shape: round; }
 .ui-choice-card input:checked { background: var(--surface-selected); border-color: var(--selected-ink); color: var(--selected-ink); }
 .ui-choice-card input:checked::after { content: ""; width: .45rem; height: .8rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
-.ui-choice-card input[type="radio"]:checked::after { width: .65rem; height: .65rem; border: 0; border-radius: 50%; background: currentColor; transform: none; }
+.ui-choice-card input[type="radio"]:checked::after { width: .65rem; height: .65rem; border: 0; border-radius: 50%; corner-shape: round; background: currentColor; transform: none; }
 .ui-rating-scale label { position: relative; justify-content: center; min-width: var(--control-md); min-height: var(--control-md); }
 .ui-rating-scale input { position: absolute; opacity: 0; }
 .ui-rating-scale input { width: 1px; height: 1px; }
@@ -1225,7 +1243,7 @@
 .ui-step-list, .ui-block-list ol { list-style: none; padding: 0; margin: 0; }
 .ui-step-list [data-state="current"] button, .ui-step-list [data-state="complete"] button { background: var(--surface-selected); color: var(--selected-ink); }
 .ui-step-list [data-state="current"] button span, .ui-step-list [data-state="complete"] button span {
-  border-radius: var(--radius-pill); background: var(--surface-raised); padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-pill); corner-shape: round; background: var(--surface-raised); padding: var(--space-xs) var(--space-sm);
 }
 .ui-step-list button:disabled { opacity: .6; cursor: not-allowed; }
 .ui-step-list [data-state="error"] button { background: var(--surface-destructive); color: var(--color-destructive); }
@@ -1248,7 +1266,7 @@
 }
 .ui-selection-point { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: var(--color-accent); stroke: var(--color-accent); stroke-width: .4; }
 .ui-replay-cursor { position: absolute; color: var(--color-accent); pointer-events: none; }
-.ui-replay-cursor[data-click="true"] { outline: 3px solid var(--color-accent); border-radius: 50%; }
+.ui-replay-cursor[data-click="true"] { outline: 3px solid var(--color-accent); border-radius: 50%; corner-shape: round; }
 .ui-site-window, .ui-replay-stage, .ui-selection-surface {
   background: var(--surface-control);
   border-radius: var(--radius-lg);

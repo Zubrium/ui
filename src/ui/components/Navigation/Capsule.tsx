@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ComponentType, Ref, TransitionEvent } from 'react'
 import { Link } from 'react-router'
 import { cn } from '@/lib/utils'
@@ -249,7 +249,8 @@ function NavLink({
         onNavigate?.(item)
       }}
       className={cn(
-        'relative flex shrink-0 items-center justify-center rounded-[var(--nav-radius-pill)] text-[var(--color-ink)] no-underline',
+        'relative flex shrink-0 items-center justify-center text-[var(--color-ink)] no-underline',
+        stacked ? 'ui-inset-corners' : 'rounded-[var(--nav-radius-pill)]',
         'hover:bg-[var(--nav-item-surface-hover)] hover:[box-shadow:var(--nav-shadow-item-hover)]',
         'active:scale-[.96]',
         'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--nav-focus-ring)]',
@@ -263,7 +264,12 @@ function NavLink({
       style={{
         ...linkStyle,
         ...(stacked
-          ? { maxWidth: 'none', minWidth: 0, width: '100%' }
+          ? {
+              maxWidth: 'none', minWidth: 0, width: '100%',
+              '--corner-outer': styles.radiusPanelStacked,
+              '--corner-inset': `calc(${Math.max(12, sizes.capsulePadding)}px + var(--border-width))`,
+              '--choice-shadow': styles.shadowItemActive,
+            } as CSSProperties
           : hidden
             ? { paddingLeft: 0 }
             : { paddingLeft: (sizes.itemSize - sizes.iconSize) / 2 }),
@@ -335,6 +341,24 @@ export function NavPanel({
   const sizes = sizesProp ?? getNavPanelPresetSizes(preset)
   const generatedId = useId()
   const resolvedNavigationId = navigationId ?? `primary-navigation-${generatedId}`
+  const navRef = useRef<HTMLElement>(null)
+  const [dropdownTop, setDropdownTop] = useState<number>()
+  useImperativeHandle(containerRef, () => navRef.current!, [])
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    if (!stacked || !nav) return
+    const measure = () => setDropdownTop(nav.getBoundingClientRect().bottom)
+    measure()
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
+    observer?.observe(nav)
+    window.addEventListener('resize', measure)
+    window.addEventListener('scroll', measure, true)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', measure, true)
+    }
+  }, [stacked, open])
   const [internalHoveredId, setInternalHoveredId] = useState<string | null>(null)
   const resolvedHoveredId = hoveredId !== undefined ? hoveredId : internalHoveredId
   const handleHoverChange = (id: string | null) => {
@@ -374,7 +398,7 @@ export function NavPanel({
 
   const panelStyle: CSSProperties = {
     ...style,
-    padding: sizes.capsulePadding,
+    padding: stacked ? Math.max(12, sizes.capsulePadding) : sizes.capsulePadding,
     gap: sizes.capsuleGap,
     borderRadius: stacked ? styles.radiusPanelStacked : styles.radiusPill,
     backdropFilter: `blur(${styles.blur})`,
@@ -430,7 +454,7 @@ export function NavPanel({
     }
 
     const dropdownStyle: CSSProperties = {
-      padding: sizes.capsulePadding,
+      padding: Math.max(12, sizes.capsulePadding),
       gap: sizes.capsuleGap,
       borderRadius: styles.radiusPanelStacked,
       backdropFilter: `blur(${styles.blur})`,
@@ -441,13 +465,14 @@ export function NavPanel({
     return (
       <nav
         id={resolvedNavigationId}
-        ref={containerRef}
+        ref={navRef}
         aria-label="Основная навигация"
         className="pointer-events-auto relative z-[1000] w-max"
         style={navigationStyle}
       >
         {skipLink ? <SkipLink {...skipLink} /> : null}
         <NavPanelSurface
+          data-corner="round"
           ref={ref}
           id={`${resolvedNavigationId}-items`}
           style={anchorStyle}
@@ -463,10 +488,12 @@ export function NavPanel({
           />
         </NavPanelSurface>
         <NavPanelDropdown
+          data-corner="smooth"
           id={`${resolvedNavigationId}-menu`}
           style={{
             position: 'fixed',
-            top: `calc(var(--header-top) + ${sizes.burgerSize + 2 * sizes.capsulePadding + 12}px)`,
+            top: dropdownTop === undefined ? undefined : `calc(${dropdownTop}px + var(--space-md))`,
+            visibility: dropdownTop === undefined ? 'hidden' : undefined,
             right: sizes.gutter,
             left: sizes.gutter,
             ...dropdownStyle,
@@ -503,13 +530,14 @@ export function NavPanel({
   return (
     <nav
       id={resolvedNavigationId}
-      ref={containerRef}
+      ref={navRef}
       aria-label="Основная навигация"
       className="pointer-events-auto relative z-[1000] w-max"
       style={navigationStyle}
     >
       {skipLink ? <SkipLink {...skipLink} /> : null}
       <NavPanelSurface
+        data-corner={stacked ? 'smooth' : 'round'}
         ref={ref}
         id={`${resolvedNavigationId}-items`}
         style={panelStyle}

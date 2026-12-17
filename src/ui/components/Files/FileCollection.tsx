@@ -1,7 +1,7 @@
 import {
   ChevronLeft, ChevronRight, Minus, ArrowDown, ArrowUp, Camera, Check, CloudUpload, Download, ExternalLink, File, FileText, GripVertical, Image as ImageIcon,
   Link as LinkIcon, Mic, Monitor, MoreHorizontal, Plus, Video, X,
-} from 'lucide-react'
+} from '@/ui/icons'
 import { Fragment, useLayoutEffect, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { Button, ButtonLink } from '../../primitives/actions/button'
 import { Dialog, DialogContent, DialogTitle } from '../Overlay/dialog'

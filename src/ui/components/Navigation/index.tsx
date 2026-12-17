@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/ui/primitives/navigation/tabs'
 import { NavPanel, getNavPanelPresetSizes, type Props as CapsuleProps, type Item } from './Capsule'
 import {
   Sidebar,
@@ -39,6 +40,10 @@ function NavigationRoot(props: NavigationProps) {
 }
 
 const Navigation = Object.assign(NavigationRoot, {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
   Provider: SidebarProvider,
   Sidebar,
   Content: SidebarContent,
@@ -67,3 +72,4 @@ const Navigation = Object.assign(NavigationRoot, {
 })
 
 export { Navigation, getNavPanelPresetSizes, type Item as NavigationItem }
+export { Tabs, TabsList, TabsTrigger, TabsContent, type TabsProps } from '@/ui/primitives/navigation/tabs'

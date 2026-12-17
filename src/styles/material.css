@@ -65,8 +65,31 @@
   width:var(--active-tab-width);
   height:var(--active-tab-height);
   border-radius:var(--radius-pill);
+  corner-shape:round;
   background:var(--surface-selected);
   box-shadow:var(--shadow-moving);
+  translate: var(--tab-drag-x, 0px) var(--tab-drag-y, 0px);
+}
+[data-slot=tabs-list][data-dragging] [data-slot=tabs-indicator] {
+  transition: none;
+  visibility: hidden;
+}
+[data-slot=tabs-list][data-dragging] > [role=tab][aria-selected=true] {
+  translate: var(--tab-drag-x, 0px) var(--tab-drag-y, 0px);
+  background-color: var(--surface-selected);
+  box-shadow: var(--shadow-moving);
+  z-index: 2;
+  cursor: grabbing;
+}
+[data-slot=tabs][data-swipe=true] > [data-slot=tabs-list] {
+  touch-action: pan-y;
+  user-select: none;
+}
+[data-slot=tabs][data-swipe=true] > [data-slot=tabs-list][aria-orientation=vertical] {
+  touch-action: pan-x;
+}
+[data-slot=tabs][data-swipe=true] > [data-slot=tabs-content] {
+  touch-action: pan-y;
 }
 @media (prefers-reduced-motion:no-preference) {
   [data-slot=tabs-indicator] {

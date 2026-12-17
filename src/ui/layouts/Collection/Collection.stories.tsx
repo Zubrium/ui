@@ -1,4 +1,4 @@
-import { Sunrise, Sun, Sunset, Moon, FileText } from 'lucide-react'
+import { Sunrise, Sun, Sunset, Moon, FileText } from '@/ui/icons'
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'

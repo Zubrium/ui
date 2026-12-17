@@ -7,6 +7,13 @@ const capsuleSurface = css`
     background-color: var(--surface);
     background-image: var(--nav-stroke);
     box-shadow: var(--nav-shadow-panel);
+    corner-shape: var(--ui-corner-shape);
+  }
+  &[data-corner="round"] {
+    corner-shape: round;
+  }
+  &[data-corner="smooth"] {
+    background-clip: padding-box;
   }
 `
 

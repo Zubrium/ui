@@ -1,5 +1,5 @@
 import { AudioWaveform } from '../AudioWaveform'
-import { FileText, Pause, Play } from 'lucide-react'
+import { FileText, Pause, Play } from '@/ui/icons'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../primitives/actions/button'
 import { Range } from '../shared/range'

@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { HexAlphaColorPicker, HexColorInput, HexColorPicker } from 'react-colorful'
-import { PipetteIcon } from 'lucide-react'
+import { PipetteIcon } from '@/ui/icons'
 import { cn } from '@/lib/utils'
 import { Button } from '@/ui/primitives/actions/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/primitives/overlays/popover'

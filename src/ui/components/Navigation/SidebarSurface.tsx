@@ -3,7 +3,7 @@
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { BREAKPOINTS } from '@/styles/breakpoints'
 import * as React from 'react'
-import { PanelLeftIcon } from 'lucide-react'
+import { PanelLeftIcon } from '@/ui/icons'
 import { cn } from '@/lib/utils'
 import { Button } from '@/ui/primitives/actions/button'
 import { Input } from '@/ui/primitives/forms/input'
@@ -199,7 +199,7 @@ function SidebarMenu({ className, ...props }: React.ComponentProps<'ul'>) { retu
 function SidebarMenuItem({ className, ...props }: React.ComponentProps<'li'>) { return <li data-slot="sidebar-menu-item" data-sidebar="menu-item" className={cn('group/menu-item relative', className)} {...props} /> }
 
 const sidebarMenuButtonVariants = ({ variant = 'default', size = 'default' }: { variant?: 'default' | 'outline'; size?: 'default' | 'sm' | 'lg' } = {}) => cn(
-  'peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-full ui-choice p-2 text-left text-sm ui-focus transition-[width,height,padding,background-color,color,box-shadow] duration-(--duration-fast) hover:bg-surface-hover hover:text-sidebar-accent-foreground active:bg-control-active active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0',
+  'peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-lg ui-choice p-2 text-left text-sm ui-focus transition-[width,height,padding,background-color,color,box-shadow] duration-(--duration-fast) hover:bg-surface-hover hover:text-sidebar-accent-foreground active:bg-control-active active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0',
   variant === 'outline' && 'border border-sidebar-border bg-card hover:border-input',
   size === 'sm' && 'h-(--control-sm) text-xs',
   size === 'default' && 'h-(--control-md) text-sm',

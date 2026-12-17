@@ -1,4 +1,4 @@
-import { GripVertical, Ellipsis } from 'lucide-react'
+import { GripVertical, Ellipsis } from '@/ui/icons'
 import {
   createContext,
   useCallback,
@@ -14,7 +14,7 @@ import { Button } from '../../primitives/actions/button'
 export type Action = {
   id: string
   label: string
-  icon?: import('lucide-react').LucideIcon
+  icon?: import('@/ui/icons').IconComponent
   aliases?: string[]
   shortcut?: string
   disabled?: boolean

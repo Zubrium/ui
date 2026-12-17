@@ -1,6 +1,6 @@
 import { useId, useState, type CSSProperties } from 'react'
 import { Toast } from '@base-ui/react/toast'
-import { Check, ChevronDown, Download, Layers, Moon, Plus, RotateCcw, Sun, SlidersHorizontal, Folder } from 'lucide-react'
+import { Check, ChevronDown, Download, Layers, Moon, Plus, RotateCcw, Sun, SlidersHorizontal, Folder } from '@/ui/icons'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import * as UI from '@/index'
 import { adjustments, alternateTokens, defaults, exportStudio, presets, studioTokens, type Adjustment, type Settings } from '@/styles/studio'

@@ -1,4 +1,4 @@
-import { ImageOff } from 'lucide-react'
+import { ImageOff } from '@/ui/icons'
 import { useState, useEffect, type CSSProperties } from 'react'
 import { Button } from '../../primitives/actions/button'
 import type { PhotoProps, PictureSource, PhotoSource } from '../shared/contracts'

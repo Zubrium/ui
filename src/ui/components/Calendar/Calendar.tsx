@@ -2,7 +2,7 @@
 
 import { ru } from 'react-day-picker/locale'
 import * as React from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, ChevronDown } from '@/ui/icons'
 import { DayPicker, getDefaultClassNames, type DayButton } from 'react-day-picker'
 import type { DateRange } from 'react-day-picker'
 import { format } from 'date-fns'

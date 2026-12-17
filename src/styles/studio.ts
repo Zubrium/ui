@@ -27,7 +27,7 @@ export type Settings = Record<Adjustment, number> & {
 const colors = { primary: '#245cba', alternate: '#087360' }
 export const defaults: Settings = {
   ...colors, material: 'soft', density: 'comfortable', angle: 35, shine: 100, width: 2,
-  depth: 100, blur: 4, offset: 3.5, matte: 82, tint: 14, radius: 16, panel: 28, press: 1, speed: 100,
+  depth: 100, blur: 4, offset: 3.5, matte: 82, tint: 14, radius: 16, panel: 32, press: 1, speed: 100,
 }
 
 export const presets: { name: string; settings: Settings }[] = [

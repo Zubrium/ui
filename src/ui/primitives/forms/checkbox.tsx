@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox'
 import { CheckboxGroup as CheckboxGroupPrimitive } from '@base-ui/react/checkbox-group'
-import { CheckIcon, MinusIcon } from 'lucide-react'
+import { CheckIcon, MinusIcon } from '@/ui/icons'
 import { withStateClassName } from '@/lib/utils'
 
 function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {

@@ -1,0 +1,8 @@
+Google Material Symbols Rounded
+Copyright Google LLC
+Licensed under the Apache License, Version 2.0.
+
+SVG paths are distributed as part of @material-symbols/svg-500 0.51.0
+(https://github.com/marella/material-symbols), an optimized distribution
+of Google Material Symbols (https://github.com/google/material-design-icons).
+Zubrium wraps the paths in React SVG components and maps names to UI actions.

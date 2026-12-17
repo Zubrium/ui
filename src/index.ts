@@ -14,3 +14,4 @@ export * from './ui/layouts'
 
 export type { ShowcaseItem, ShowcaseFact, ShowcaseKind } from './lib/showcase'
 export { ThemeScope, materialAccents, type Material, type Density, type MaterialAccent, primaryTokens, usePortalTheme, type ThemeScopeProps, type ThemeTokens, type Primary } from './styles/theme'
+export { Icon, type IconProps, type IconComponent, type SymbolName } from './ui/icons'

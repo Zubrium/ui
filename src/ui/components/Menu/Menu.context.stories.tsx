@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>
 export const Context: Story = {
   render: function Demo() {
     const [showBookmarks, setShowBookmarks] = useState(true)
-    const [showUrls, setShowUrls] = useState(false)
+    const [showUrls, setShowUrls] = useState(true)
     const [person, setPerson] = useState('pedro')
     return (
       <Menu mode="context">
