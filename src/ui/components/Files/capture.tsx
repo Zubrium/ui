@@ -3,19 +3,22 @@ import { Camera, Mic, Monitor, Video } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../primitives/actions/button'
 import { FilePicker, FilePreview } from './files'
-type Kind = 'photo' | 'audio' | 'video' | 'screen'
+export type CaptureKind = 'photo' | 'audio' | 'video' | 'screen'
 export function MediaCapture({
   onFile,
   maxSeconds = 120,
   showFilePicker = true,
+  initialKind,
 }: {
   onFile: (f: File) => void
   maxSeconds?: number
   showFilePicker?: boolean
+  initialKind?: CaptureKind
 }) {
-  const [kind, choose] = useState<Kind>('photo'),
+  const [kind, choose] = useState<CaptureKind>(initialKind ?? 'photo'),
     [status, set] = useState('idle'),
     [result, save] = useState<File>()
+  const [failure, setFailure] = useState('')
   const [delay, wait] = useState(0),
     [remaining, count] = useState(0),
     [actual, describe] = useState('')
@@ -48,6 +51,7 @@ export function MediaCapture({
   function reset() {
     release()
     save(undefined)
+    setFailure('')
     set('idle')
     time(0)
   }
@@ -56,10 +60,11 @@ export function MediaCapture({
     set('request')
     const token = version.current
     if (
-      !navigator.mediaDevices ||
+      !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
       (kind !== 'photo' && !window.MediaRecorder) ||
       (kind === 'screen' && !navigator.mediaDevices.getDisplayMedia)
     ) {
+      setFailure('Браузер не поддерживает эту запись. Выберите файл или другой браузер.')
       set('error')
       return
     }
@@ -98,14 +103,18 @@ export function MediaCapture({
               if (rec.current.state !== 'inactive') rec.current.stop()
             } else {
               release()
+              setFailure('Устройство отключено. Подключите его и повторите попытку.')
               set('error')
             }
           }),
       )
       set('ready')
-    } catch {
+    } catch (error) {
       if (token === version.current) {
         release()
+        setFailure(typeof error === 'object' && error !== null && 'name' in error && error.name === 'NotAllowedError'
+          ? 'Доступ к устройству запрещён. Разрешите доступ в настройках браузера.'
+          : 'Не удалось подключить устройство. Проверьте его и повторите попытку.')
         set('error')
       }
     }
@@ -126,10 +135,12 @@ export function MediaCapture({
       if (token !== version.current) return
       release()
       if (!blob?.size) {
+        setFailure('Не удалось сохранить запись. Повторите попытку.')
         set('error')
         return
       }
-      save(new File([blob], 'capture.' + blob.type.split('/')[1].split(';')[0], { type: blob.type }))
+      const subtype = blob.type.split('/')[1]?.split(';')[0] || 'webm'
+      save(new File([blob], 'capture.' + subtype, { type: blob.type }))
       set('done')
     }
     try {
@@ -170,14 +181,14 @@ export function MediaCapture({
         {status === 'recording' && <span className="ui-recording">Идёт запись</span>}
       </header>
       <fieldset className="ui-settings" disabled={status !== 'idle' && status !== 'error'}>
-        <label>
+        {!initialKind && <label>
           Режим
           <select
             aria-label="Режим"
             value={kind}
             onChange={(e) => {
               pick('')
-              choose(e.target.value as Kind)
+              choose(e.target.value as CaptureKind)
             }}
           >
             <option value="photo">Фото</option>
@@ -185,7 +196,7 @@ export function MediaCapture({
             <option value="video">Видео</option>
             <option value="screen">Экран</option>
           </select>
-        </label>
+        </label>}
         {kind !== 'screen' && (
           <label>
             Устройство
@@ -240,7 +251,7 @@ export function MediaCapture({
         playsInline
       />
       {status === 'request' && <span role="status">Запрос доступа…</span>}
-      {status === 'error' && <p role="alert">Запись недоступна. Проверьте разрешения или выберите файл.</p>}
+      {status === 'error' && <p role="alert">{failure}</p>}
       {status === 'countdown' && <span role="status">{remaining}</span>}
       {status === 'ready' && <span>{actual}</span>}
       {status === 'ready' && (

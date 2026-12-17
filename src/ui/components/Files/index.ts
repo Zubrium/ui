@@ -21,6 +21,7 @@ function FileInputRoot({ mode = 'button', children, ...props }: FileInputProps) 
 const FileInput = Object.assign(FileInputRoot, { Button: FilePicker, Dropzone })
 
 export { FileInput, UploadQueue, type FileQueue }
-export { MediaCapture } from './capture'
+export { MediaCapture, type CaptureKind } from './capture'
+export { Attachments, type AttachmentsProps, type Attachment, type SavedAttachment, type AttachmentLink } from './Attachments'
 export { useFileQueue, useUploadItems, type Limits, type UploadItem } from './queue'
 export type { Asset, UploadAdapter, UploadContext } from '../shared/contracts'

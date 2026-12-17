@@ -31,11 +31,15 @@ export class FileQueue {
   }
   configure(adapter?: UploadAdapter, limits: Limits = {}) {
     this.adapter = adapter
+    const changed = this.limits.maxBytes !== limits.maxBytes || this.limits.maxCount !== limits.maxCount ||
+      this.limits.accept?.join(',') !== limits.accept?.join(',')
     this.limits = limits
+    if (changed) this.publish([...this.rows])
     if (adapter && this.rows.some((r) => r.state === 'local'))
       this.publish(this.rows.map((r) => (r.state === 'local' ? { ...r, state: 'queued' } : r)))
     this.pump()
   }
+  getLimits = (): Readonly<Limits> => this.limits
   subscribe = (listener: () => void) => {
     this.listeners.add(listener)
     return () => {

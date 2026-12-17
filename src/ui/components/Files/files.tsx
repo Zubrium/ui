@@ -1,9 +1,10 @@
 import { Range } from '../shared/range'
 import { CloudUpload, FileText, ArrowUpAZ } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '../../primitives/actions/button'
 import { Dialog, DialogContent, DialogTitle } from '../Overlay/dialog'
 import { FileQueue, useUploadItems } from './queue'
+import { AttachmentPreview, uploadStateLabels, useObjectUrl } from './attachment-media'
 type Picker = { onFiles: (files: File[]) => void; accept?: string; multiple?: boolean; label?: string }
 export function FilePicker({ onFiles, accept, multiple = true, label = 'Выбрать файлы' }: Picker) {
   return (
@@ -46,23 +47,8 @@ export function Dropzone({ children, ...props }: Picker & { children?: ReactNode
   )
 }
 export function FilePreview({ file }: { file: File }) {
-  const [src, set] = useState('')
-  useEffect(() => {
-    const url = URL.createObjectURL(file)
-    queueMicrotask(() => set(url))
-    return () => URL.revokeObjectURL(url)
-  }, [file])
-  if (!src) return null
-  if (file.type.startsWith('image/'))
-    return <img src={src} alt={file.name} className="w-full object-contain" />
-  if (file.type.startsWith('video/'))
-    return <video controls playsInline className="max-h-[65dvh]" aria-label={file.name} src={src} />
-  if (file.type.startsWith('audio/')) return <audio controls aria-label={file.name} src={src} />
-  return (
-    <p>
-      {file.name} · {file.type} · {file.size} Б
-    </p>
-  )
+  const src = useObjectUrl(file)
+  return src ? <AttachmentPreview src={src} name={file.name} mime={file.type} bytes={file.size} /> : null
 }
 export function FileViewer({
   queue,
@@ -115,15 +101,6 @@ export function FileViewer({
     </Dialog>
   )
 }
-const labels = {
-  local: 'Выбран',
-  done: 'Готов',
-  sending: 'Отправка',
-  paused: 'Пауза',
-  queued: 'В очереди',
-  error: 'Ошибка',
-  cancelled: 'Отменён',
-}
 export function FileList({ queue }: { queue: FileQueue }) {
   const rows = useUploadItems(queue)
   const [id, select] = useState<string>()
@@ -151,7 +128,7 @@ export function FileList({ queue }: { queue: FileQueue }) {
             <small>
               {new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(r.file.size / 1024)} КБ
             </small>
-            <span role="status">{r.error || labels[r.state]}</span>
+            <span role="status">{r.error || uploadStateLabels[r.state]}</span>
             {r.state === 'sending' && (
               <progress aria-label={r.file.name} value={r.total ? r.sent : undefined} max={r.total} />
             )}

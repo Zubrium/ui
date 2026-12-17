@@ -6,7 +6,7 @@ export { Command, CommandsProvider, useCommand, useCommands, useShortcut, Comman
 export { Calendar, type CalendarProps, type ScheduleCalendarProps, type Appointment, type CalendarEdit } from './Calendar'
 export { Chart } from './Chart'
 export { Media, manifestVariants, pictureSources, embedProvider, type MediaProps, type ImageVariants, type PhotoVariantRequest, type EmbedAdapter, type MediaPlaybackProps, type Track, type PositionStore } from './Media'
-export { FileInput, UploadQueue, MediaCapture, useFileQueue, useUploadItems, type FileInputProps, type FileQueue, type UploadAdapter, type UploadItem, type Limits, type Asset, type UploadContext } from './Files'
+export { Attachments, FileInput, UploadQueue, MediaCapture, useFileQueue, useUploadItems, type AttachmentsProps, type Attachment, type SavedAttachment, type AttachmentLink, type CaptureKind, type FileInputProps, type FileQueue, type UploadAdapter, type UploadItem, type Limits, type Asset, type UploadContext } from './Files'
 export { Canvas, removeNodes, type CanvasMode, type Scene, type SceneNode } from './Canvas'
 export { Editor, type EditorDocument, type EditorInput, type EditorMode, type EditorNode, type EditorProps } from './TextEditor'
 export { ImageEditor, imageRecipe, renderImage, type ImageRecipe, type OutputFormat } from './ImageEditor'
