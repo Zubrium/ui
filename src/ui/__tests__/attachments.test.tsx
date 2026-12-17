@@ -39,7 +39,7 @@ describe('Files', () => {
       id: 'next', name: 'Next.jpg', mime: 'image/jpeg', bytes: 42, url: '/next.jpg',
     } }
     render(<Files queue={new FileQueue()} initialItems={[...saved, second]} />)
-    fireEvent.click(screen.getByLabelText('Открыть: Photo.jpg'))
+    fireEvent.click(screen.getByLabelText(/^Открыть: Photo\.jpg,/))
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByLabelText('Увеличить'))
     expect(dialog).toHaveTextContent('150%')
@@ -70,7 +70,7 @@ describe('Files', () => {
     const changed = vi.fn()
     render(<Files queue={queue} initialItems={saved} onChange={changed} />)
     expect(screen.getByRole('link', { name: 'Reference' })).toHaveAttribute('target', '_blank')
-    fireEvent.click(screen.getByRole('button', { name: 'Открыть: Photo.jpg' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Открыть: Photo\.jpg,/ }))
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
     expect(within(screen.getByRole('dialog')).getByRole('img')).toHaveAttribute('src', '/photo.jpg')
     fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }))

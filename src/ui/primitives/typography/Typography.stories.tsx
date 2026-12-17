@@ -47,3 +47,14 @@ export const Composition: Story = {
     </Anchor>
   </Section>,
 }
+
+export const Formatting: Story = {
+  render: () => <Section><Stack direction="column" gap="lg">
+    <Heading size="lg" typograf>{'"Онлайн-исследование" - итоги'}</Heading>
+    <Text size="lg" typograf lines={3}>{'В этом разделе - результаты исследования и комментарии команды.'}</Text>
+    <Text typograf={{ locale: 'en-US' }}>{'The team said "Hello" - and began.'}</Text>
+    <Text variant="overline">Исследование</Text>
+    <Text variant="quote" typograf>{'"Всё понятно", - отметил участник.'}</Text>
+    <Text variant="code">{'const value = 1'}</Text>
+  </Stack></Section>,
+}

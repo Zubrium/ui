@@ -87,7 +87,7 @@
     /* Lines & focus */
     --color-border: var(--color-hairline);
     --color-input: var(--color-hairline-strong);
-    --color-ring: var(--color-focus);
+    --color-ring: var(--color-focus-ring);
 
     /* Feedback */
     --color-info: var(--color-info);
@@ -124,7 +124,7 @@
     --color-sidebar-accent: var(--surface-accent);
     --color-sidebar-accent-foreground: var(--color-text);
     --color-sidebar-border: var(--color-hairline);
-    --color-sidebar-ring: var(--color-focus);
+    --color-sidebar-ring: var(--color-focus-ring);
 
     /* Charts (defaults, can be overridden per ChartContainer) */
     --color-chart-1: var(--color-chart-1);
@@ -158,7 +158,7 @@
 
 @utility ui-focus {
     &:focus-visible {
-        outline: var(--focus-width) solid var(--color-focus);
+        outline: var(--focus-width) solid var(--color-focus-ring);
         outline-offset: var(--focus-offset);
     }
 }
@@ -245,7 +245,7 @@
     }
 
     &:focus-visible {
-        outline: var(--focus-width) solid var(--color-focus);
+        outline: var(--focus-width) solid var(--color-focus-ring);
         outline-offset: calc(-1 * var(--focus-width));
     }
 }
@@ -282,7 +282,7 @@
 }
 
 .onix-color-picker .react-colorful__interactive:focus-visible {
-    outline: var(--focus-width) solid var(--color-focus);
+    outline: var(--focus-width) solid var(--color-focus-ring);
     outline-offset: var(--focus-offset);
 }
 
@@ -356,13 +356,23 @@
     border-width: 0;
     &:is(:focus, [aria-expanded=true]):not([aria-invalid=true], [data-invalid]) {
         background-color: var(--surface-raised);
-        outline: var(--focus-width) solid var(--selected-ink, var(--color-focus));
-        outline-offset: 1px;
+    }
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--rim), 0 0 0 1px var(--surface-focus-halo),
+            0 0 7px var(--focus-offset) var(--surface-focus-halo);
+    }
+    &:focus-visible:is([data-invalid], [aria-invalid=true]) {
+        box-shadow: var(--rim), inset 3px 0 var(--color-destructive),
+            0 0 0 var(--focus-width) var(--color-destructive);
     }
     &:is([data-invalid], [aria-invalid=true]) {
         box-shadow: var(--rim), inset 3px 0 var(--color-destructive);
     }
-    @media (forced-colors: active) { border: 1px solid ButtonText; }
+    @media (forced-colors: active) {
+        border: 1px solid ButtonText;
+        &:focus-visible { outline: var(--focus-width) solid Highlight; }
+    }
 }
 
 @keyframes ui-sheen {
@@ -386,7 +396,7 @@
     }
     [data-slot="button"][aria-busy=true] { cursor: progress; }
     [data-slot="chart"] .recharts-surface:focus-visible {
-        outline: var(--focus-width) solid var(--color-focus);
+        outline: var(--focus-width) solid var(--color-focus-ring);
     }
     @media (pointer: coarse) {
         :where([data-slot="button"], [data-slot="select-trigger"], [data-slot="tabs-trigger"], [data-slot="input"]) {

@@ -5,12 +5,13 @@ import { BubbleMenu, FloatingMenu } from '@tiptap/react/menus'
 import { StarterKit } from '@tiptap/starter-kit'
 import { Image } from '@tiptap/extension-image'
 import { TableKit } from '@tiptap/extension-table'
-import { Typography } from '@tiptap/extension-typography'
 import { Mention } from '@tiptap/extension-mention'
 import { Markdown } from '@tiptap/markdown'
 import { Mark, Node } from '@tiptap/core'
 import DOMPurify from 'dompurify'
-import { Textarea } from '../../primitives/forms/textarea'
+import { PlainEditor } from './PlainEditor'
+import { TypographyLanguage, useTypographyLanguage } from './TypographyLanguage'
+import { typographyExtension } from './typograf-extension'
 import { Button } from '../../primitives/actions/button'
 import { download } from '../shared/download'
 import type { EditorDocument, EditorInput, EditorNode, EditorProps } from './model'
@@ -112,24 +113,7 @@ export function EditorSurface(props: EditorProps) {
   if (props.mode === 'plain' && props.initial && props.initial.format !== 'text')
     return <p role="alert">Сначала экспортируйте документ в текстовый формат</p>
   if (props.mode === 'plain' && (!props.initial || props.initial.format === 'text'))
-    return (
-      <Textarea
-        aria-label={props.label}
-        readOnly={props.readOnly}
-        defaultValue={props.initial?.value ?? ''}
-        onChange={(e) =>
-          props.onChange?.({
-            version: 1,
-            content: {
-              type: 'doc',
-              content: e.target.value
-                .split('\n')
-                .map((text) => ({ type: 'paragraph', content: text ? [{ type: 'text', text }] : [] })),
-            },
-          })
-        }
-      />
-    )
+    return <PlainEditor {...props} />
   return <Composer {...props} />
 }
 function Composer({
@@ -137,12 +121,14 @@ function Composer({
   mode = 'blocks',
   label,
   readOnly = false,
+  typograf,
   onChange,
   pickAsset,
   resolveAsset,
   mention,
   comment,
 }: EditorProps) {
+  const { locale, choose, current, enabled } = useTypographyLanguage(typograf)
   const [error, fail] = useState('')
   const [url, link] = useState<string>()
   const [drag, grab] = useState<number>()
@@ -161,7 +147,7 @@ function Composer({
       Picture,
       Attachment,
       TableKit,
-      Typography,
+      typographyExtension(() => current.current),
       Mention,
       Markdown,
       Note,
@@ -302,6 +288,7 @@ function Composer({
         <>
           <div className="ui-tools">
             {marks}
+            {enabled && <TypographyLanguage locale={locale} onChange={choose} />}
             <select
               className="ui-entry max-w-48"
               aria-label="Блок"

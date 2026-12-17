@@ -431,7 +431,7 @@ function FileRow({
   }
   return (
     <EntrySource entry={entry}>{(src) => info!.mime.startsWith('image/') ? <>
-      <button type="button" className="ui-attachment-image" onClick={onPreview} aria-label={`Открыть: ${name}`}>
+      <button type="button" className="ui-attachment-image" onClick={onPreview} aria-label={`Открыть: ${name}, ${formatBytes(info!.bytes)}`}>
         {src ? <img src={src} alt="" draggable={false} /> : <ImageIcon aria-hidden="true" />}
         <small>{formatBytes(info!.bytes)}</small>
       </button>

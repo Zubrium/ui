@@ -30,3 +30,8 @@ export const Plain = {
     <Editor label="Заметка" mode="plain" initial={{ format: 'text', value: 'Текст без форматирования' }} />
   ),
 }
+
+export const Typograf = {
+  render: () => <Editor label="Документ" mode="rich" typograf={{ locale: 'ru' }}
+    initial={{ format: 'text', value: 'Введите текст с "кавычками" и тире - здесь.' }} />,
+}

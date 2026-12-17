@@ -46,12 +46,16 @@ export function Embed({
   origins,
   adapters = providers,
   ratio = 16 / 9,
+  onFrameLoad,
+  onFrameError,
 }: {
   src: string
   title: string
   origins: readonly string[]
   adapters?: EmbedAdapter[]
   ratio?: number
+  onFrameLoad?: () => void
+  onFrameError?: () => void
 }) {
   const frame = useRef<HTMLIFrameElement>(null)
   let url: URL | undefined, adapter: EmbedAdapter | undefined
@@ -91,6 +95,8 @@ export function Embed({
         key={href}
         ref={frame}
         loading="lazy"
+        onLoad={onFrameLoad}
+        onError={onFrameError}
         src={href}
         title={title}
         className="w-full rounded-2xl"

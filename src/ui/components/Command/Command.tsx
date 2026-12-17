@@ -46,7 +46,7 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
       <SearchIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       <CommandPrimitive.Input
         data-slot="command-input"
-        className={cn('ui-focus flex h-10 w-full min-w-0 rounded-md bg-transparent px-2 py-3 text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50', className)}
+        className={cn('flex h-10 w-full min-w-0 appearance-none border-0 bg-transparent px-2 py-3 text-sm shadow-none outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50', className)}
         {...props}
       />
     </div>

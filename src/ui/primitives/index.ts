@@ -27,5 +27,6 @@ export { Card, CardHeader, CardFooter, CardTitle, CardAction, CardDescription, C
 export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './display/collapsible'
 export { Separator } from './display/separator'
 export { Heading, Text, type HeadingProps, type TextProps, type HeadingLevel, type HeadingSize,
-  type TextVariant, type TypographyWeight, type TypographyLeading, type TypographyTracking,
+  type TextVariant, type TextSize, type TypographyWeight, type TypographyLeading, type TypographyTracking,
   type TypographyWrap, type TypographyMeasure } from './typography/Typography'
+export { formatTypography, type TypographyLocale, type TypografOptions } from '@/lib/typograf'
