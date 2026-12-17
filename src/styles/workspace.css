@@ -1058,15 +1058,6 @@
 }
 .ui-attachment-audio > button { transition: transform 160ms var(--ease-out), background-color 160ms; }
 .ui-attachment-audio > button:active { transform: scale(.93); }
-@media (prefers-reduced-motion: no-preference) {
-  .ui-attachment-audio[data-playing="true"] .ui-wave-bar {
-    animation: file-wave 900ms ease-in-out infinite alternate;
-  }
-}
-@keyframes file-wave {
-  from { transform: scaleY(.78); }
-  to { transform: scaleY(1.08); }
-}
 @media (prefers-reduced-motion: reduce) {
   .ui-attachment-list > [data-file-key], .ui-attachment-audio > button { transition: none; }
 }
@@ -1084,3 +1075,84 @@
 .ui-attachment-list > [data-drop-target="true"] {
   box-shadow: 0 0 0 2px var(--color-accent), var(--rim);
 }
+.ui-capture-inline {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--surface-control);
+  min-width: 0;
+}
+.ui-capture-heading, .ui-capture-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.ui-capture-heading > button { margin-inline-start: auto; }
+.ui-capture-camera:not([hidden]) {
+  width: min(100%, 20rem);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  justify-self: center;
+  background: var(--surface-solid);
+}
+.ui-capture-camera.ui-capture-video { border-radius: 50%; }
+.ui-capture-wave {
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+}
+.ui-capture-wave i {
+  flex: 1;
+  max-width: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-capture-inline { animation: file-reveal 180ms var(--ease-out); }
+  .ui-capture-wave i { transition: height 110ms ease-out; }
+}
+.ui-capture-frame:not([hidden]) {
+  width: min(100%, 20rem);
+  aspect-ratio: 1;
+  justify-self: center;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+.ui-capture-frame.ui-capture-round {
+  padding: 3px;
+  border-radius: 50%;
+  background: conic-gradient(var(--color-accent) var(--capture-progress, 0%), var(--surface-solid) 0);
+}
+.ui-capture-frame .ui-capture-camera:not([hidden]) {
+  width: 100%;
+  height: 100%;
+}
+.ui-capture-launchers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+.ui-capture-inline { border: 1px solid var(--color-border); box-shadow: var(--rim); }
+
+.ui-audio-waveform {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 2rem;
+  color: var(--color-text-muted);
+}
+.ui-audio-waveform svg { width: 100%; height: 100%; display: block; }
+.ui-audio-waveform rect { fill: currentColor; }
+.ui-audio-waveform rect[data-played="true"] { fill: var(--color-accent); }
+.ui-capture-wave.ui-audio-waveform { display: block; height: 3rem; }
+.ui-attachment-timeline .ui-audio-waveform { flex: 1; }
+
+.ui-media-wave { position: relative; flex: 1; min-width: 3rem; }
+.ui-media-wave input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.ui-media-wave:focus-within { outline: var(--focus-width) solid var(--color-focus); }

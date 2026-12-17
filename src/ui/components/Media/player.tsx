@@ -1,3 +1,4 @@
+import { AudioWaveform } from '../AudioWaveform'
 import { Range } from '../shared/range'
 import { Music2, Play, Pause, SkipBack, SkipForward, PictureInPicture2, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
@@ -12,6 +13,7 @@ export type Track = {
   src: string
   title: string
   version?: string
+  waveform?: readonly number[]
   poster?: string
   captions?: { src: string; lang: string; label: string }[]
   transcript?: string
@@ -225,7 +227,12 @@ function Transport({
           {Tag === 'audio' && (
             <div className="ui-timeline">
               <small>{clock(position)}</small>
-              <Range
+              {current.waveform?.length ? <div className="ui-media-wave">
+                <AudioWaveform peaks={current.waveform} progress={length ? position / length : 0} state={playing ? 'playing' : 'paused'} />
+                <Range min={0} step={0.1} max={length || 1} disabled={!length}
+                  aria-label="Позиция" aria-valuetext={clock(position)} value={position}
+                  onChange={e => { if (ref.current) ref.current.currentTime = +e.target.value; seekTo(+e.target.value) }} />
+              </div> : <Range
                 min={0}
                 step={0.1}
                 max={length}
@@ -237,7 +244,7 @@ function Transport({
                   ref.current!.currentTime = +e.target.value
                   seekTo(+e.target.value)
                 }}
-              />
+              />}
               <small>{clock(length)}</small>
             </div>
           )}

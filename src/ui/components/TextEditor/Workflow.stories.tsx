@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ImageEditor, imageRecipe, type ImageRecipe } from '../ImageEditor'
 import { Canvas, type Scene } from '../Canvas'
 import { Editor, type EditorDocument } from './index'
-import { FileInput, type Asset } from '../Files'
+import { type Asset } from '../Files'
 import { Media } from '../Media'
 import { Button } from '../../primitives/actions/button'
 import still from '../../../stories/fixtures/still.svg'
@@ -99,11 +99,11 @@ export const Illustration = {
         {error && <p role="alert">{error}</p>}
         {step === 0 && (
           <>
-            <FileInput
-              label="Своё изображение"
-              multiple={false}
-              accept="image/*"
-              onFiles={(files) => {
+            <label className="ui-raised inline-flex rounded-full bg-control px-4 py-2 cursor-pointer">
+              Своё изображение
+              <input type="file" className="sr-only" accept="image/*" onChange={(event) => {
+                const files = Array.from(event.currentTarget.files ?? [])
+                event.currentTarget.value = ''
                 const file = files[0]
                 if (!file) return
                 const request = ++generation.current
@@ -125,8 +125,8 @@ export const Illustration = {
                   .finally(() => {
                     if (request === generation.current) loading(false)
                   })
-              }}
-            />
+              }} />
+            </label>
             <Media kind="image" src={src || still} width={recipe.width} height={recipe.height} alt={recipe.alt} />
             <Button disabled={pending || !src} onClick={() => go(1)}>
               Обработать

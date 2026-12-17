@@ -11,18 +11,22 @@ import { MediaCapture, type CaptureKind } from './capture'
 import { AttachmentPreview, formatBytes, InlineAudio, uploadStateLabels, useObjectUrl } from './attachment-media'
 import { type FileQueue, type UploadItem, useUploadItems } from './queue'
 
-export type AttachmentLink = { type: 'link'; id: string; url: string; title: string }
-export type SavedAttachment = { type: 'asset'; asset: Asset } | AttachmentLink
-export type Attachment = { type: 'file'; item: UploadItem } | SavedAttachment
-export type AttachmentsProps = {
+export type FileLink = { type: 'link'; id: string; url: string; title: string }
+export type SavedFile = { type: 'asset'; asset: Asset } | FileLink
+export type FileItem = { type: 'file'; item: UploadItem } | SavedFile
+export type FileAction = 'file' | 'photo' | 'audio' | 'video' | 'screen' | 'link'
+export type FilesProps = {
+  capture?: { maxSeconds?: number; videoAudio?: boolean; quality?: 480 | 720 | 1080 }
+  actions?: readonly FileAction[]
   queue: FileQueue
-  initialItems?: readonly SavedAttachment[]
-  onChange?: (items: readonly Attachment[]) => void
+  initialItems?: readonly SavedFile[]
+  onChange?: (items: readonly FileItem[]) => void
   disabled?: boolean
 }
 
+const defaultActions: readonly FileAction[] = ['file', 'photo', 'audio', 'video', 'screen', 'link']
 const dragType = 'application/x-zubrium-attachment'
-const keyOf = (entry: Attachment) =>
+const keyOf = (entry: FileItem) =>
   entry.type === 'file' ? 'file:' + entry.item.id :
     entry.type === 'asset' ? 'asset:' + entry.asset.id : 'link:' + entry.id
 
@@ -39,14 +43,14 @@ export function webUrl(value: string) {
   }
 }
 
-function details(entry: Exclude<Attachment, AttachmentLink>) {
+function details(entry: Exclude<FileItem, FileLink>) {
   return entry.type === 'file'
     ? { name: entry.item.file.name, mime: entry.item.file.type, bytes: entry.item.file.size }
     : entry.asset
 }
 
 function EntrySource({ entry, children }: {
-  entry: Exclude<Attachment, AttachmentLink>
+  entry: Exclude<FileItem, FileLink>
   children: (src?: string) => React.ReactNode
 }) {
   const file = entry.type === 'file' ? entry.item.file : undefined
@@ -55,7 +59,7 @@ function EntrySource({ entry, children }: {
 }
 
 function LinkDialog({ link, onSave, onClose, focus }: {
-  link?: AttachmentLink
+  link?: FileLink
   onSave: (url: string, title: string) => void
   onClose: () => void
   focus: React.RefObject<HTMLElement | null>
@@ -87,14 +91,14 @@ function LinkDialog({ link, onSave, onClose, focus }: {
   )
 }
 
-export function Attachments({ queue, initialItems = [], onChange, disabled = false }: AttachmentsProps) {
+export function Files({ capture: captureOptions, actions = defaultActions, queue, initialItems = [], onChange, disabled = false }: FilesProps) {
   const files = useUploadItems(queue)
   const { maxBytes, maxCount, accept } = queue.getLimits()
   const hint = [
     maxBytes != null && Number.isFinite(maxBytes) && 'До ' + formatBytes(maxBytes) + ' на файл',
     maxCount != null && Number.isFinite(maxCount) && 'Можно добавить ещё ' + Math.max(0, maxCount - files.length),
   ].filter(Boolean).join(' · ')
-  const [saved, setSaved] = useState<readonly SavedAttachment[]>(() => {
+  const [saved, setSaved] = useState<readonly SavedFile[]>(() => {
     const seen = new Set<string>()
     return initialItems.filter((entry) => {
       const key = keyOf(entry)
@@ -136,9 +140,9 @@ export function Attachments({ queue, initialItems = [], onChange, disabled = fal
   const input = useRef<HTMLInputElement>(null)
   const addButton = useRef<HTMLButtonElement>(null)
   const entries = useMemo(() => {
-    const all: Attachment[] = [...saved, ...files.map((item): Attachment => ({ type: 'file', item }))]
+    const all: FileItem[] = [...saved, ...files.map((item): FileItem => ({ type: 'file', item }))]
     const byKey = new Map(all.map((entry) => [keyOf(entry), entry]))
-    const result: Attachment[] = []
+    const result: FileItem[] = []
     for (const key of order) {
       const entry = byKey.get(key)
       if (entry) { result.push(entry); byKey.delete(key) }
@@ -192,7 +196,7 @@ export function Attachments({ queue, initialItems = [], onChange, disabled = fal
     keys.splice(target, 0, ...keys.splice(index, 1))
     setOrder(keys)
   }
-  function remove(entry: Attachment) {
+  function remove(entry: FileItem) {
     if (disabled) return
     if (entry.type === 'file') queue.remove(entry.item.id)
     else setSaved((items) => items.filter((item) => keyOf(item) !== keyOf(entry)))
@@ -203,7 +207,7 @@ export function Attachments({ queue, initialItems = [], onChange, disabled = fal
       setSaved((items) => items.map((item) =>
         item.type === 'link' && keyOf(item) === linkEditor ? { ...item, url, title } : item))
     } else {
-      const entry: AttachmentLink = { type: 'link', id: crypto.randomUUID(), url, title }
+      const entry: FileLink = { type: 'link', id: crypto.randomUUID(), url, title }
       setSaved((items) => [...items, entry])
       // New links follow the current files, including files added outside this component.
       setOrder([...entries.map(keyOf), keyOf(entry)])
@@ -218,12 +222,12 @@ export function Attachments({ queue, initialItems = [], onChange, disabled = fal
     const next = gallery[position + step]
     if (next) setPreview(keyOf(next))
   }
-  const editedLink = saved.find((entry): entry is AttachmentLink =>
+  const editedLink = saved.find((entry): entry is FileLink =>
     entry.type === 'link' && keyOf(entry) === linkEditor)
   function dropFiles(e: DragEvent) {
     e.preventDefault()
     setDragging(false)
-    if (!disabled && !e.dataTransfer.types.includes(dragType)) addFiles(Array.from(e.dataTransfer.files))
+    if (!disabled && actions.includes('file') && !e.dataTransfer.types.includes(dragType)) addFiles(Array.from(e.dataTransfer.files))
   }
 
   function addMenu(tile: boolean) {
@@ -235,12 +239,12 @@ export function Attachments({ queue, initialItems = [], onChange, disabled = fal
             <Plus />{!tile && 'Добавить'}
           </Menu.Trigger>
           <Menu.Content>
-            <Menu.Item onClick={() => input.current?.click()}><File /> Файл</Menu.Item>
-            <Menu.Item onClick={() => setCapture('photo')}><Camera /> Фото</Menu.Item>
-            <Menu.Item onClick={() => setCapture('audio')}><Mic /> Аудио</Menu.Item>
-            <Menu.Item onClick={() => setCapture('video')}><Video /> Видео</Menu.Item>
-            <Menu.Item onClick={() => setCapture('screen')}><Monitor /> Запись экрана</Menu.Item>
-            <Menu.Item onClick={() => setLinkEditor('new')}><LinkIcon /> Веб-ссылка</Menu.Item>
+            {actions.includes('file') && <Menu.Item onClick={() => input.current?.click()}><File /> Файл</Menu.Item>}
+            {actions.includes('photo') && <Menu.Item onClick={() => setCapture('photo')}><Camera /> Фото</Menu.Item>}
+            {actions.includes('audio') && <Menu.Item onClick={() => setCapture('audio')}><Mic /> Аудио</Menu.Item>}
+            {actions.includes('video') && <Menu.Item onClick={() => setCapture('video')}><Video /> Видео</Menu.Item>}
+            {actions.includes('screen') && <Menu.Item onClick={() => setCapture('screen')}><Monitor /> Запись экрана</Menu.Item>}
+            {actions.includes('link') && <Menu.Item onClick={() => setLinkEditor('new')}><LinkIcon /> Веб-ссылка</Menu.Item>}
           </Menu.Content>
         </Menu>
     )
@@ -248,31 +252,43 @@ export function Attachments({ queue, initialItems = [], onChange, disabled = fal
   const lastPhoto = entries.findLastIndex(entry => entry.type !== 'link' && details(entry).mime.startsWith('image/'))
   return (
     <section className="ui-module ui-attachments" aria-label="Вложения">
-      <div
+      {actions.length > 0 && <div
         className="ui-attachment-drop"
         data-drag={dragging}
         onDragOver={(e) => {
-          if (!disabled && e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true) }
+          if (!disabled && actions.includes('file') && e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true) }
         }}
         onDragLeave={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false)
         }}
         onDrop={dropFiles}
       >
-        <button type="button" className="ui-attachment-browse" disabled={disabled} onClick={() => input.current?.click()}>
+        {actions.includes('file') && <button type="button" className="ui-attachment-browse" disabled={disabled} onClick={() => input.current?.click()}>
           <span><CloudUpload size={19} aria-hidden="true" /> Перетащите или выберите файлы</span>
           {hint && <small>{hint}</small>}
-        </button>
+        </button>}
         <div className="ui-attachment-sources">
-          {addMenu(false)}
-          <Button size="icon-sm" variant="neutral" aria-label="Записать аудио" title="Записать аудио"
-            disabled={disabled} onClick={() => setCapture('audio')}><Mic /></Button>
+          {actions.length > 0 && addMenu(false)}
+
         </div>
         <input ref={input} type="file" accept={accept?.join(",")} multiple={maxCount !== 1} hidden disabled={disabled} onChange={(e) => {
           addFiles(Array.from(e.target.files ?? []))
           e.target.value = ''
         }} />
-      </div>
+      </div>}
+      {actions.some(action => ['audio', 'video', 'photo'].includes(action)) && !capture && (
+        <div className="ui-capture-launchers" aria-label="Создать медиа">
+          {actions.includes('audio') && <Button variant="neutral" size="sm" disabled={disabled} onClick={() => setCapture('audio')}><Mic /> Диктовка</Button>}
+          {actions.includes('video') && <Button variant="neutral" size="sm" disabled={disabled} onClick={() => setCapture('video')}><Video /> Видеокружок</Button>}
+          {actions.includes('photo') && <Button variant="neutral" size="sm" disabled={disabled} onClick={() => setCapture('photo')}><Camera /> Камера</Button>}
+        </div>
+      )}
+      {capture && (
+        <MediaCapture key={capture} initialKind={capture} {...captureOptions} onCancel={() => setCapture(undefined)} onFile={(file) => {
+          addFiles([file])
+          setCapture(undefined)
+        }} />
+      )}
       {errors.length > 0 && <div role="alert" className="ui-attachment-errors">{errors.map((error, i) => <div key={i}>{error}</div>)}</div>}
       {entries.length > 0 && (
         <div className="ui-attachment-body">
@@ -312,30 +328,19 @@ export function Attachments({ queue, initialItems = [], onChange, disabled = fal
                     setDragged(undefined)
                     setOver(undefined)
                   }}>
-                  <AttachmentRow {...{ entry, queue, disabled }} active={activeAudio === key}
+                  <FileRow {...{ entry, queue, disabled }} active={activeAudio === key}
                     onPlay={() => setActiveAudio(key)} onPreview={() => setPreview(key)}
                     onEdit={() => setLinkEditor(key)} onRemove={() => remove(entry)}
                     onMoveUp={index > 0 ? () => move(key, index - 1) : undefined}
                     onMoveDown={index < entries.length - 1 ? () => move(key, index + 1) : undefined}
                   />
                 </li>
-                {index === lastPhoto && !disabled && <li>{addMenu(true)}</li>}
+                {index === lastPhoto && !disabled && actions.length > 0 && <li>{addMenu(true)}</li>}
                 </Fragment>
               )
             })}
           </ol>
         </div>
-      )}
-      {capture && (
-        <Dialog open onOpenChange={(open) => { if (!open) setCapture(undefined) }}>
-          <DialogContent finalFocus={addButton}>
-            <DialogTitle>{{ photo: 'Сделать фото', audio: 'Записать аудио', video: 'Записать видео', screen: 'Записать экран' }[capture]}</DialogTitle>
-            <MediaCapture key={capture} initialKind={capture} showFilePicker={false} onFile={(file) => {
-              addFiles([file])
-              setCapture(undefined)
-            }} />
-          </DialogContent>
-        </Dialog>
       )}
       {linkEditor && <LinkDialog key={linkEditor} link={editedLink} onSave={saveLink} onClose={() => setLinkEditor(undefined)} focus={addButton} />}
       <Dialog open={open && !!selected} onOpenChange={setOpen}>
@@ -372,10 +377,10 @@ export function Attachments({ queue, initialItems = [], onChange, disabled = fal
   )
 }
 
-function AttachmentRow({
+function FileRow({
   entry, queue, disabled, active, onPlay, onPreview, onEdit, onRemove, onMoveUp, onMoveDown,
 }: {
-  entry: Attachment; queue: FileQueue; disabled: boolean; active: boolean
+  entry: FileItem; queue: FileQueue; disabled: boolean; active: boolean
   onPlay: () => void; onPreview: () => void; onEdit: () => void; onRemove: () => void
   onMoveUp?: () => void; onMoveDown?: () => void
 }) {

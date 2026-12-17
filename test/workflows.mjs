@@ -87,26 +87,18 @@ try {
     await page.getByText("5 · Просмотр").waitFor();
     await page.locator(".tiptap img").evaluate((img) => img.decode());
   });
-  await check("components-files--queue", async () => {
-    await page
-      .locator("input[type=file]")
-      .setInputFiles("src/stories/fixtures/tone.mp3");
-    await click("Пауза");
-    await click("Продолжить");
+  await check("components-files--upload-states", async () => {
+    await click("Добавить примеры загрузки");
     await page.getByText("Готов", { exact: true }).waitFor();
+    await page.getByText("Нет соединения", { exact: true }).waitFor();
   });
-  await check("components-files--playback", async () => {
-    await page.getByLabel("Режим").selectOption("audio");
-    await click("Подключить");
-    await click("Начать запись");
+  await check("components-files--mixed", async () => {
+    await click("Диктовка");
+    await page.getByLabel("Остановить", { exact: true }).waitFor();
     await page.waitForTimeout(1000);
     await click("Остановить");
-    await click("Добавить");
-    await page.getByText("Готов", { exact: true }).waitFor();
-    await click("Старт");
-    await page.waitForFunction(
-      () => document.querySelector("audio")?.currentTime > 0,
-    );
+    await page.getByLabel(/Воспроизвести: capture/).click();
+    await page.waitForFunction(() => Array.from(document.querySelectorAll("audio")).some(a => a.currentTime > 0));
   });
   await check("components-command--commands", async () => {
     const grid = button("Сетка");

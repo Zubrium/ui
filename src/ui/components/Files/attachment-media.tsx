@@ -1,3 +1,4 @@
+import { AudioWaveform } from '../AudioWaveform'
 import { FileText, Pause, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../primitives/actions/button'
@@ -158,13 +159,7 @@ export function InlineAudio({
       <span className="ui-attachment-time">{clock(time)}</span>
       <div className="ui-attachment-timeline">
         {peaks && (
-          <svg aria-hidden="true" viewBox="0 0 240 32" preserveAspectRatio="none">
-            {peaks.map((peak, i) => {
-              const height = Math.max(2, Math.min(30, peak * 30))
-              return <rect className="ui-wave-bar" key={i} style={{ animationDelay: `${-(i % 9) * 0.11}s` }} x={i * 5 + 1} y={(32 - height) / 2} width="2.5" height={height} rx="1.25"
-                fill={i / peaks.length < fraction ? 'var(--color-accent)' : 'var(--color-text-muted)'} />
-            })}
-          </svg>
+          <AudioWaveform peaks={peaks} progress={fraction} state={playing ? 'playing' : 'paused'} />
         )}
         <Range
           aria-label={`Позиция: ${name}`}

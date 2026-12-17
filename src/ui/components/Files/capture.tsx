@@ -1,32 +1,30 @@
-import { Checkbox } from '../../primitives/forms/checkbox'
-import { Camera, Mic, Monitor, Video } from 'lucide-react'
+import { AudioWaveform } from '../AudioWaveform'
+import { Camera, Mic, Monitor, Video, Pause, Play, Square, X, Circle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../primitives/actions/button'
-import { FilePicker, FilePreview } from './files'
+
 export type CaptureKind = 'photo' | 'audio' | 'video' | 'screen'
 export function MediaCapture({
   onFile,
   maxSeconds = 120,
-  showFilePicker = true,
   initialKind,
+  onCancel,
+  videoAudio = true,
+  quality = 720,
 }: {
   onFile: (f: File) => void
   maxSeconds?: number
-  showFilePicker?: boolean
+  videoAudio?: boolean
+  quality?: 480 | 720 | 1080
+  onCancel?: () => void
   initialKind?: CaptureKind
 }) {
-  const [kind, choose] = useState<CaptureKind>(initialKind ?? 'photo'),
-    [status, set] = useState('idle'),
-    [result, save] = useState<File>()
+  const kind = initialKind ?? 'photo'
+  const [status, set] = useState('idle')
   const [failure, setFailure] = useState('')
-  const [delay, wait] = useState(0),
-    [remaining, count] = useState(0),
-    [actual, describe] = useState('')
-  const [audio, mic] = useState(false),
-    [height, quality] = useState(720),
-    [seconds, time] = useState(0)
-  const [devices, list] = useState<MediaDeviceInfo[]>([]),
-    [device, pick] = useState('')
+  const [seconds, time] = useState(0)
+  const [level, setLevel] = useState(0)
+  const swipe = useRef<number | null>(null)
   const video = useRef<HTMLVideoElement>(null),
     stream = useRef<MediaStream | null>(null),
     rec = useRef<MediaRecorder | null>(null),
@@ -50,7 +48,6 @@ export function MediaCapture({
   }, [status, seconds, maxSeconds])
   function reset() {
     release()
-    save(undefined)
     setFailure('')
     set('idle')
     time(0)
@@ -69,32 +66,19 @@ export function MediaCapture({
       return
     }
     try {
-      const options = device ? { deviceId: { exact: device } } : {}
+      const options = {}
       const tracks = await (kind === 'screen'
-        ? navigator.mediaDevices.getDisplayMedia({ video: true, audio })
+        ? navigator.mediaDevices.getDisplayMedia({ video: true, audio: true })
         : navigator.mediaDevices.getUserMedia({
-            video: kind === 'audio' ? false : { ...options, height: { ideal: height } },
-            audio: kind === 'audio' ? options : kind === 'video' && audio,
+            video: kind === 'audio' ? false : { ...options, height: { ideal: quality } },
+            audio: kind === 'audio' ? options : kind === 'video' && videoAudio,
           }))
       if (token !== version.current) {
         tracks.getTracks().forEach((t) => t.stop())
         return
       }
       stream.current = tracks
-      const settings = tracks.getVideoTracks()[0]?.getSettings()
-      describe(
-        [
-          settings?.width && settings.width + ' × ' + settings.height,
-          tracks.getAudioTracks().length ? 'Со звуком' : 'Без звука',
-        ]
-          .filter(Boolean)
-          .join(' · '),
-      )
       if (video.current) video.current.srcObject = tracks
-      void navigator.mediaDevices
-        .enumerateDevices()
-        .then(list)
-        .catch(() => {})
       tracks.getTracks().forEach(
         (t) =>
           (t.onended = () => {
@@ -109,6 +93,7 @@ export function MediaCapture({
           }),
       )
       set('ready')
+      if (kind === 'audio') start()
     } catch (error) {
       if (token === version.current) {
         release()
@@ -119,16 +104,31 @@ export function MediaCapture({
       }
     }
   }
-  async function countdown() {
-    const current = version.current
-    for (let n = delay; n > 0; n--) {
-      set('countdown')
-      count(n)
-      await new Promise((r) => setTimeout(r, 1000))
-      if (current !== version.current) return
+  useEffect(() => {
+    let mounted = true
+    if (initialKind !== 'screen') queueMicrotask(() => { if (mounted) void open() })
+    return () => { mounted = false; release() }
+    // A new capture session mounts with a new key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => {
+    if (status !== 'recording' || !stream.current?.getAudioTracks().length || !window.AudioContext || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const context = new AudioContext()
+    const analyser = context.createAnalyser()
+    analyser.fftSize = 256
+    context.createMediaStreamSource(stream.current).connect(analyser)
+    const samples = new Uint8Array(analyser.fftSize)
+    let frame = 0
+    const tick = () => {
+      analyser.getByteTimeDomainData(samples)
+      const rms = Math.sqrt(samples.reduce((sum, n) => sum + ((n - 128) / 128) ** 2, 0) / samples.length)
+      setLevel(Math.min(1, rms * 5))
+      frame = requestAnimationFrame(tick)
     }
-    start()
-  }
+    void context.resume().catch(() => {})
+    tick()
+    return () => { cancelAnimationFrame(frame); void context.close().catch(() => {}) }
+  }, [status])
   function start() {
     const token = version.current
     function finish(blob: Blob | null) {
@@ -140,16 +140,17 @@ export function MediaCapture({
         return
       }
       const subtype = blob.type.split('/')[1]?.split(';')[0] || 'webm'
-      save(new File([blob], 'capture.' + subtype, { type: blob.type }))
-      set('done')
+      onFile(new File([blob], 'capture.' + subtype, { type: blob.type }))
     }
     try {
       if (kind === 'photo') {
         const el = video.current!,
           canvas = document.createElement('canvas')
-        canvas.width = el.videoWidth
-        canvas.height = el.videoHeight
-        canvas.getContext('2d')!.drawImage(el, 0, 0)
+        const side = Math.min(el.videoWidth, el.videoHeight)
+        if (!side) { setFailure('Камера ещё не готова.'); return }
+        canvas.width = side
+        canvas.height = side
+        canvas.getContext('2d')!.drawImage(el, (el.videoWidth - side) / 2, (el.videoHeight - side) / 2, side, side, 0, 0, side, side)
         canvas.toBlob(finish, 'image/png')
         return
       }
@@ -165,149 +166,44 @@ export function MediaCapture({
       finish(null)
     }
   }
+  function cancel() {
+    release()
+    onCancel?.()
+  }
   return (
-    <div className="ui-module ui-workbench ui-record">
-      <header className="ui-tools">
-        {kind === 'audio' ? (
-          <Mic />
-        ) : kind === 'video' ? (
-          <Video />
-        ) : kind === 'screen' ? (
-          <Monitor />
-        ) : (
-          <Camera />
-        )}
-        <strong>Съёмка и запись</strong>
-        {status === 'recording' && <span className="ui-recording">Идёт запись</span>}
+    <section className="ui-capture-inline" aria-label="Запись медиа"
+      onTouchStart={e => { swipe.current = e.touches[0].clientX }}
+      onTouchEnd={e => {
+        if (swipe.current !== null && swipe.current - e.changedTouches[0].clientX > 90) cancel()
+        swipe.current = null
+      }}>
+      <header className="ui-capture-heading">
+        {kind === 'audio' ? <Mic /> : kind === 'video' ? <Video /> : kind === 'screen' ? <Monitor /> : <Camera />}
+        <strong>{{ audio: 'Диктовка', video: 'Видеокружок', photo: 'Фото', screen: 'Запись экрана' }[kind]}</strong>
+        <Button size="icon-sm" variant="ghost" aria-label="Отменить запись" onClick={cancel}><X /></Button>
       </header>
-      <fieldset className="ui-settings" disabled={status !== 'idle' && status !== 'error'}>
-        {!initialKind && <label>
-          Режим
-          <select
-            aria-label="Режим"
-            value={kind}
-            onChange={(e) => {
-              pick('')
-              choose(e.target.value as CaptureKind)
-            }}
-          >
-            <option value="photo">Фото</option>
-            <option value="audio">Микрофон</option>
-            <option value="video">Видео</option>
-            <option value="screen">Экран</option>
-          </select>
-        </label>}
-        {kind !== 'screen' && (
-          <label>
-            Устройство
-            <select aria-label="Устройство" onChange={(e) => pick(e.target.value)} value={device}>
-              <option value="">По умолчанию</option>
-              {devices
-                .filter((d) => d.kind === (kind === 'audio' ? 'audioinput' : 'videoinput'))
-                .map((d) => (
-                  <option key={d.deviceId} value={d.deviceId}>
-                    {d.label}
-                  </option>
-                ))}
-            </select>
-          </label>
-        )}
-        {kind !== 'audio' && kind !== 'screen' && (
-          <label>
-            Качество
-            <select aria-label="Качество" value={height} onChange={(e) => quality(+e.target.value)}>
-              {[480, 720, 1080].map((h) => (
-                <option key={h} value={h}>
-                  {h}p
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {(kind === 'video' || kind === 'screen') && (
-          <label>
-            <Checkbox checked={audio} onCheckedChange={mic} />
-            Со звуком
-          </label>
-        )}
-        <label>
-          Таймер
-          <select aria-label="Таймер" value={delay} onChange={(e) => wait(+e.target.value)}>
-            {[0, 3, 5, 10].map((v) => (
-              <option key={v} value={v}>
-                {v ? v + ' с' : 'Без таймера'}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button onClick={open}>Подключить</Button>
-      </fieldset>
-      <video
-        aria-label="Предпросмотр"
-        hidden={kind === 'audio' || !['ready', 'countdown', 'recording', 'paused'].includes(status)}
-        ref={video}
-        muted
-        autoPlay
-        playsInline
-      />
+      <div className={'ui-capture-frame ' + (kind === 'video' ? 'ui-capture-round' : '')}
+        hidden={kind === 'audio' || !['ready', 'recording', 'paused'].includes(status)}
+        style={{ '--capture-progress': (seconds / Math.max(1, maxSeconds) * 100) + '%' } as React.CSSProperties}>
+      <video ref={video} className={'ui-capture-camera ui-capture-' + kind}
+        hidden={kind === 'audio' || !['ready', 'recording', 'paused'].includes(status)}
+        muted autoPlay playsInline aria-label="Предпросмотр камеры" />
+      </div>
       {status === 'request' && <span role="status">Запрос доступа…</span>}
       {status === 'error' && <p role="alert">{failure}</p>}
-      {status === 'countdown' && <span role="status">{remaining}</span>}
-      {status === 'ready' && <span>{actual}</span>}
-      {status === 'ready' && (
-        <Button onClick={countdown}>{kind === 'photo' ? 'Снять' : 'Начать запись'}</Button>
-      )}
-      {['recording', 'paused'].includes(status) && (
-        <>
-          <span>
-            {seconds} / {maxSeconds} с
-          </span>
-          <Button
-            onClick={() => {
-              if (status === 'paused') {
-                rec.current?.resume()
-                set('recording')
-              } else {
-                rec.current?.pause()
-                set('paused')
-              }
-            }}
-          >
-            {status === 'paused' ? 'Продолжить' : 'Пауза'}
-          </Button>
-          <Button onClick={() => rec.current?.stop()}>Остановить</Button>
-        </>
-      )}
-      {result && (
-        <>
-          <FilePreview file={result} />
-          <Button
-            onClick={() => {
-              onFile(result)
-              reset()
-            }}
-          >
-            Добавить
-          </Button>
-        </>
-      )}
-      {status !== 'idle' && (
-        <Button variant="neutral" onClick={reset}>
-          {result ? 'Переснять' : 'Отмена'}
-        </Button>
-      )}
-      {showFilePicker && (
-        <FilePicker
-          label="Выбрать файл"
-          multiple={false}
-          onFiles={(files) => {
-            if (files[0]) {
-              reset()
-              onFile(files[0])
-            }
-          }}
-        />
-      )}
-    </div>
+      {((status === 'idle' && kind === 'screen') || status === 'error') &&
+        <Button onClick={open}>Подключить</Button>}
+      {kind === 'audio' && ['recording','paused'].includes(status) &&
+        <AudioWaveform className="ui-capture-wave" level={level} state={status === 'paused' ? 'paused' : 'recording'} />}
+      {status === 'ready' && <Button onClick={start}>{kind === 'photo' ? <><Circle /> Снять фото</> : 'Начать запись'}</Button>}
+      {['recording','paused'].includes(status) && <div className="ui-capture-controls">
+        <span role="timer">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>
+        <Button variant="neutral" size="icon-sm" aria-label={status === 'paused' ? 'Продолжить' : 'Пауза'} onClick={() => {
+          if (status === 'paused') { rec.current?.resume(); set('recording') }
+          else { rec.current?.pause(); set('paused') }
+        }}>{status === 'paused' ? <Play /> : <Pause />}</Button>
+        <Button size="icon-sm" aria-label="Остановить" onClick={() => rec.current?.stop()}><Square /></Button>
+      </div>}
+    </section>
   )
 }

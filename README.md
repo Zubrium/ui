@@ -225,7 +225,7 @@ STORY_FILTER=navpanel npm run test:browser -- --full --reference
 | [`/components/calendar`](src/ui/components/Calendar/Guide.mdx) | Calendar: date, range, schedule | FullCalendar modules, luxon, rrule |
 | [`/components/chart`](src/ui/components/Chart/Guide.mdx) | Chart: container и analytics | html-to-image для PNG |
 | [`/components/media`](src/ui/components/Media/Guide.mdx) | Media: image, audio, video, animation, embed | lottie-web для animation |
-| [`/components/files`](src/ui/components/Files/Guide.mdx) | FileInput и UploadQueue | Нет |
+| [`/components/files`](src/ui/components/Files/Guide.mdx) | Files | Нет |
 | [`/components/editor`](src/ui/components/TextEditor/Guide.mdx) | Editor | dompurify и Tiptap modules |
 | [`/components/image-editor`](src/ui/components/ImageEditor/Guide.mdx) | ImageEditor | react-easy-crop |
 | [`/components/canvas`](src/ui/components/Canvas/Guide.mdx) | Canvas | Нет |

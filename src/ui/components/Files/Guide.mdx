@@ -6,7 +6,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 `@zubrium/ui/components/files`
 
-`Attachments` combines file selection, drag-and-drop, media capture, web links, previews and upload states. It uses an application-owned `FileQueue`.
+`Files` combines file selection, drag-and-drop, media capture, web links, previews and upload states. It uses an application-owned `FileQueue`.
 
 ```tsx
 const queue = useFileQueue(adapter, {
@@ -15,28 +15,29 @@ const queue = useFileQueue(adapter, {
 })
 
 return (
-  <Attachments
+  <Files
     queue={queue}
+    actions={['file', 'photo', 'audio', 'link']}
     initialItems={[
       { type: 'link', id: 'reference', title: 'Материалы', url: 'https://example.com' },
     ]}
-    onChange={setAttachments}
+    onChange={setFiles}
   />
 )
 ```
 
 `initialItems` accepts saved assets and links and is read on mount. A saved asset has shape `{ type: 'asset', asset: Asset }`. The ordered `onChange` snapshot contains saved entries and `{ type: 'file', item: UploadItem }` for queue entries. It fires on structural changes and upload state transitions, excluding byte-only progress. Queue entries retain their IDs after upload. Use `disabled` to prevent changes while keeping previews available.
 
-The add menu opens a capture dialog for photos, audio, video or screen recording. Devices are requested only after connecting. A recording is previewed before adding. The queue uploads immediately when an adapter is present. Links accept HTTP/HTTPS and do not request page metadata. Removing a saved asset only changes the form; the application owns server deletion and authorization.
+The add menu opens an inline capture panel for photos, audio, video or screen recording. Devices are requested only after connecting. Stopping a recording or taking a photo adds it immediately. Cancel with the close button or swipe left. The queue uploads immediately when an adapter is present. Links accept HTTP/HTTPS and do not request page metadata. Removing a saved asset only changes the form; the application owns server deletion and authorization.
 
 Photos appear in a responsive grid. Documents, links and video use rows. Audio plays inline with a seek control and a waveform when local or same-origin audio can be decoded within the size limit. Other audio uses a regular seek slider. The actions menu supports keyboard reordering.
 
-## Lower-level components
+## Configuration
 
-`FileInput` switches between its compact button and drag-and-drop surface with `mode`. Both call `onFiles` and accept `accept`, `multiple`, and `label`.
+`actions` selects available additions from `file`, `photo`, `audio`, `video`, `screen` and `link`. All are enabled by default. Removing `file` also disables file drops. An empty array hides the add controls. The audio action includes a shortcut to recording.
 
-`useFileQueue` creates an application-local queue. Without an upload adapter, files stay local. `UploadQueue` displays progress, retry, pause, cancellation, ordering, and removal. Configure MIME/extension limits and concurrency with `Limits`; repeat content validation on the server.
+`useFileQueue` creates an application-local queue. Without an adapter, files stay local. Configure file limits and concurrency with `Limits`. Validate content on the server as well.
 
-The adapter receives an abort signal, request id, progress reporter, and checkpoint writer. Its `resume` operation enables continuation after a saved checkpoint. The application owns authorization, persistent sessions, and transport.
+The adapter receives an abort signal, request id, progress reporter and checkpoint writer. Its `resume` operation enables continuation after a saved checkpoint. The application owns authorization, persistent sessions and transport.
 
-`MediaCapture` can also be used independently. Pass `initialKind` to lock the capture mode and `showFilePicker={false}` when the surrounding workflow already provides file selection.
+Use `capture={{ maxSeconds: 120, videoAudio: true, quality: 720 }}` to configure recording duration, camera sound and quality.

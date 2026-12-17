@@ -1,85 +1,79 @@
-import { MediaCapture, UploadQueue, useFileQueue, useUploadItems, type UploadAdapter } from './index'
-import { useEffect, useMemo, useState } from 'react'
-import { Media } from '../Media'
+import { useState } from 'react'
+import { Files, useFileQueue, type FileItem, type SavedFile } from './index'
+import landscape from '../../../stories/fixtures/landscape-640.jpeg'
+import portrait from '../../../stories/fixtures/portrait-640.jpeg'
+import detail from '../../../stories/fixtures/landscape-320.jpeg'
+import video from '../../../stories/fixtures/sample.mp4'
+import audio from '../../../stories/fixtures/tone.mp3'
+import type { UploadAdapter } from './index'
+
 export default { title: 'Components/Files' }
-const send: UploadAdapter['upload'] = async (file, ctx) => {
-  for (let i = Number(ctx.checkpoint ?? 0) + 1; i <= 10; i++) {
+
+const saved: SavedFile[] = [
+  { type: 'asset', asset: { id: 'notes', name: 'Заметки.txt', mime: 'text/plain', bytes: 42, url: 'data:text/plain,Project%20notes' } },
+  { type: 'link', id: 'reference', title: 'Материалы проекта', url: 'https://example.com' },
+  { type: 'asset', asset: { id: 'audio', name: 'Аудиозаметка.mp3', mime: 'audio/mpeg', bytes: 12000, url: audio } },
+  { type: 'asset', asset: { id: 'photo1', name: 'Пейзаж.jpeg', mime: 'image/jpeg', bytes: 103000, url: landscape } },
+  { type: 'asset', asset: { id: 'photo2', name: 'Портрет.jpeg', mime: 'image/jpeg', bytes: 58000, url: portrait } },
+  { type: 'asset', asset: { id: 'photo3', name: 'Детали.jpeg', mime: 'image/jpeg', bytes: 82000, url: detail } },
+  { type: 'asset', asset: { id: 'video', name: 'Видео.mp4', mime: 'video/mp4', bytes: 450000, url: video } },
+]
+
+const upload: UploadAdapter['upload'] = async (file, context) => {
+  for (let step = 1; step <= 10; step++) {
     await new Promise((resolve) => setTimeout(resolve, 200))
-    ctx.signal.throwIfAborted()
-    ctx.report((file.size * i) / 10, file.size)
-    ctx.saveCheckpoint(String(i))
+    context.signal.throwIfAborted()
+    context.report(file.size * step / 10, file.size)
+    context.saveCheckpoint(String(step))
   }
-  return {
-    id: ctx.requestId,
-    name: file.name,
-    mime: file.type,
-    bytes: file.size,
-    url: '/local/' + ctx.requestId,
-  }
+  return { id: context.requestId, name: file.name, mime: file.type, bytes: file.size, url: '/demo/' + context.requestId }
 }
-const adapter: UploadAdapter = { upload: send, resume: send }
-export const Queue = {
+const adapter: UploadAdapter = { upload, resume: upload }
+
+export const Mixed = {
   render: function Example() {
-    const q = useFileQueue(adapter)
-    return <UploadQueue queue={q} />
-  },
-}
-export const Capture = {
-  render: function Example() {
-    const q = useFileQueue()
-    return (
-      <div className="grid gap-4">
-        <MediaCapture showFilePicker={false} onFile={(file) => q.add([file])} />
-        <UploadQueue queue={q} />
-      </div>
-    )
+    const queue = useFileQueue(adapter, { maxCount: 10, maxBytes: 50 * 1024 * 1024 })
+    return <div className="max-w-2xl"><Files queue={queue} initialItems={saved} /></div>
   },
 }
 
-export const Playback = {
+export const Empty = {
   render: function Example() {
-    const transport = useMemo<UploadAdapter>(
-      () => ({
-        ...adapter,
-        async upload(file, context) {
-          const asset = await send(file, context)
+    const queue = useFileQueue()
+    const [items, setItems] = useState<readonly FileItem[]>([])
+    return <div className="grid max-w-xl gap-3">
+      <Files queue={queue} onChange={setItems} />
+      <small role="status">Вложений в форме: {items.length}</small>
+    </div>
+  },
+}
+
+export const UploadStates = {
+  render: function Example() {
+    const queue = useFileQueue({
+      upload: async (file, context) => {
+        for (let step = 1; step <= 10; step++) {
+          await new Promise((resolve) => setTimeout(resolve, 300))
           context.signal.throwIfAborted()
-          return { ...asset, url: URL.createObjectURL(file) }
-        },
-        resume: undefined,
-      }),
-      [],
-    )
-    const q = useFileQueue(transport)
-    const items = useUploadItems(q)
-    const [urls] = useState(() => new Set<string>())
-    useEffect(() => {
-      const current = new Set(items.flatMap((r) => (r.asset ? [r.asset.url] : [])))
-      for (const url of urls)
-        if (!current.has(url)) {
-          URL.revokeObjectURL(url)
-          urls.delete(url)
+          context.report(file.size * step / 10, file.size)
+          if (step === 5 && file.name.includes('error')) throw Error('Нет соединения')
         }
-      current.forEach((url) => urls.add(url))
-    }, [items, urls])
-    useEffect(
-      () => () => {
-        urls.forEach((url) => URL.revokeObjectURL(url))
-        urls.clear()
+        return { id: context.requestId, name: file.name, mime: file.type, bytes: file.size, url: '/demo' }
       },
-      [urls],
-    )
-    const tracks = (kind: string) =>
-      items.flatMap((r) =>
-        r.asset?.mime.startsWith(kind) ? [{ id: r.asset.id, src: r.asset.url, title: r.asset.name }] : [],
-      )
-    return (
-      <div className="grid gap-5">
-        <MediaCapture showFilePicker={false} onFile={(file) => q.add([file])} />
-        <UploadQueue queue={q} />
-        {!!tracks('audio/').length && <Media kind="audio" tracks={tracks('audio/')} />}
-        {!!tracks('video/').length && <Media kind="video" tracks={tracks('video/')} />}
-      </div>
-    )
+    })
+    return <div className="grid gap-3">
+      <button type="button" onClick={() => queue.add([
+        new File(['report'], 'Отчёт.txt', { type: 'text/plain' }),
+        new File(['error'], 'error.txt', { type: 'text/plain' }),
+      ])}>Добавить примеры загрузки</button>
+      <Files queue={queue} />
+    </div>
+  },
+}
+
+export const Recording = {
+  render: function Example() {
+    const queue = useFileQueue()
+    return <div className="max-w-2xl"><Files queue={queue} actions={['audio', 'video', 'photo']} /></div>
   },
 }
